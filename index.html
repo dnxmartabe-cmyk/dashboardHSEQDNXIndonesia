@@ -225,7 +225,7 @@
   <header>
     <div>
       <h1>DASHBOARD HSEQ DNX INDONESIA</h1>
-      <span>Basis Rate: 1.000.000 Jam Kerja • Tahun Buku: Oktober – September • Sync Live Google Sheets</span>
+      <span>Basis Rate: 1.000.000 Jam Kerja • Tahun Buku (FY): Oktober – September</span>
     </div>
     <div class="badge-pill" id="badge-period">Memuat data dari Google Sheets...</div>
   </header>
@@ -275,30 +275,17 @@
 
       <div class="field" id="wrapMonth">
         <label>Bulan (Okt – Sept)</label>
-        <select id="filterMonth" onchange="fetchDashboardData()">
-          <option value="10">Oktober (Bulan 1 FY)</option>
-          <option value="11">November (Bulan 2 FY)</option>
-          <option value="12" selected>Desember (Bulan 3 FY)</option>
-          <option value="1">Januari (Bulan 4 FY)</option>
-          <option value="2">Februari (Bulan 5 FY)</option>
-          <option value="3">Maret (Bulan 6 FY)</option>
-          <option value="4">April (Bulan 7 FY)</option>
-          <option value="5">Mei (Bulan 8 FY)</option>
-          <option value="6">Juni (Bulan 9 FY)</option>
-          <option value="7">Juli (Bulan 10 FY)</option>
-          <option value="8">Agustus (Bulan 11 FY)</option>
-          <option value="9">September (Bulan 12 FY)</option>
-        </select>
+        <select id="filterMonth" onchange="fetchDashboardData()"></select>
       </div>
 
       <div class="field">
-        <label>Tahun Kalender</label>
-        <select id="filterYear" onchange="fetchDashboardData()">
-          <option value="2022">2022</option>
-          <option value="2023">2023</option>
-          <option value="2024">2024</option>
-          <option value="2025">2025</option>
-          <option value="2026" selected>2026</option>
+        <label>Tahun Kalender (FY)</label>
+        <select id="filterYear" onchange="onYearChange()">
+          <option value="2022">2022 (FY22)</option>
+          <option value="2023">2023 (FY23)</option>
+          <option value="2024">2024 (FY24)</option>
+          <option value="2025">2025 (FY25)</option>
+          <option value="2026" selected>2026 (FY26)</option>
         </select>
       </div>
 
@@ -385,10 +372,10 @@
       </table>
 
       <div class="grid-4">
-        <div class="chart-card"><div class="chart-title" id="t_hlt_m1">Take5 MTD</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_take5"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_hlt_m2">SAO MTD</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_sao"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_hlt_m3">Ripit MTD</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_ripit"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_hlt_m4">LCCV MTD</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_lccv"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_hlt_m1">Take5</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_take5"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_hlt_m2">SAO</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_sao"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_hlt_m3">Ripit</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_ripit"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_hlt_m4">LCCV</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_lccv"></canvas></div></div>
       </div>
     </div>
 
@@ -411,9 +398,9 @@
       </div>
 
       <div class="grid-4">
-        <div class="chart-card"><div class="chart-title" id="t_env_co2fy">CO2E FY (Ton)</div><div class="chart-wrap"><canvas id="c_env_co2_fy"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">CO2E Yearly (Ton)</div><div class="chart-wrap"><canvas id="c_env_co2_yr"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">YTD VS Last Year CO2E</div><div class="chart-wrap"><canvas id="c_env_co2_ytd"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_env_co2fy">CO2E (Ton)</div><div class="chart-wrap"><canvas id="c_env_co2_fy"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">CO2E Periode Sebelumnya (Ton)</div><div class="chart-wrap"><canvas id="c_env_co2_yr"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Periode Ini VS Tahun Lalu CO2E</div><div class="chart-wrap"><canvas id="c_env_co2_ytd"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Limbah B3 (Ton)</div><div class="chart-wrap"><canvas id="c_env_b3"></canvas></div></div>
       </div>
     </div>
@@ -456,7 +443,7 @@
       </div>
     </div>
 
-    <!-- PANEL INPUT DATA BULANAN LENGKAP -->
+    <!-- PANEL INPUT DATA BULANAN -->
     <div id="view-input" class="excel-sheet">
       <div class="form-card">
         <div class="form-sec-title" style="margin-top:0;">1. Identitas Pelaporan Site (Otomatis Tersinkron ke Nasional INDONESIA)</div>
@@ -474,20 +461,20 @@
             </select>
           </div>
           <div class="field">
-            <label>Bulan (FY Okt–Sep)</label>
+            <label>Bulan Kalender</label>
             <select id="inBulan">
-              <option value="10">Oktober (Bulan 1 FY)</option>
-              <option value="11">November (Bulan 2 FY)</option>
-              <option value="12" selected>Desember (Bulan 3 FY)</option>
-              <option value="1">Januari (Bulan 4 FY)</option>
-              <option value="2">Februari (Bulan 5 FY)</option>
-              <option value="3">Maret (Bulan 6 FY)</option>
-              <option value="4">April (Bulan 7 FY)</option>
-              <option value="5">Mei (Bulan 8 FY)</option>
-              <option value="6">Juni (Bulan 9 FY)</option>
-              <option value="7">Juli (Bulan 10 FY)</option>
-              <option value="8">Agustus (Bulan 11 FY)</option>
-              <option value="9">September (Bulan 12 FY)</option>
+              <option value="1">Januari</option>
+              <option value="2">Februari</option>
+              <option value="3">Maret</option>
+              <option value="4">April</option>
+              <option value="5">Mei</option>
+              <option value="6">Juni</option>
+              <option value="7">Juli</option>
+              <option value="8">Agustus</option>
+              <option value="9">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12" selected>Desember</option>
             </select>
           </div>
           <div class="field"><label>Tahun Kalender</label><input type="number" id="inTahun" value="2026"></div>
@@ -565,8 +552,7 @@
     Chart.register(ChartDataLabels);
 
     const SITE_CODES = ['SMO', 'BMO', 'MTB', 'BSS', 'BAS', 'GMO', 'MSM'];
-    const MONTHS_CAL = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const NAMA_BULAN_ID = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const NAMA_BULAN_ID = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
     const charts = {};
     let selectedSites = ['INDONESIA'];
@@ -575,8 +561,38 @@
 
     window.onload = function() {
       buildSiteMultiSelect();
+      updatePeriodLabels(12);
       fetchDashboardData();
     };
+
+    function updatePeriodLabels(selectedMonth = 12) {
+      const fy = Number(document.getElementById('filterYear').value);
+      const prevY = fy - 1;
+
+      const qSel = document.getElementById('filterQuarter');
+      const curQ = qSel.value || 'Q1';
+      qSel.innerHTML = `
+        <option value="Q1">Q1 (Okt – Des ${prevY})</option>
+        <option value="Q2">Q2 (Jan – Mar ${fy})</option>
+        <option value="Q3">Q3 (Apr – Jun ${fy})</option>
+        <option value="Q4">Q4 (Jul – Sep ${fy})</option>
+      `;
+      qSel.value = curQ;
+
+      const mSel = document.getElementById('filterMonth');
+      const fyOrder = [10, 11, 12, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+      mSel.innerHTML = fyOrder.map((m, idx) => {
+        const calY = m >= 10 ? prevY : fy;
+        return `<option value="${m}">${NAMA_BULAN_ID[m]} ${calY} (Bulan ${idx + 1} FY)</option>`;
+      }).join('');
+      mSel.value = String(selectedMonth);
+    }
+
+    function onYearChange() {
+      const curM = Number(document.getElementById('filterMonth').value || 12);
+      updatePeriodLabels(curM);
+      fetchDashboardData();
+    }
 
     function buildSiteMultiSelect() {
       const menu = document.getElementById('siteMenu');
@@ -655,7 +671,7 @@
       const range = document.getElementById('filterRange').value;
       const year = document.getElementById('filterYear').value;
       const quarter = document.getElementById('filterQuarter').value;
-      const month = document.getElementById('filterMonth').value;
+      const month = Number(document.getElementById('filterMonth').value);
 
       badge.innerText = `Menarik data ${sitesParam} dari Google Sheets...`;
 
@@ -665,9 +681,12 @@
         const json = await res.json();
         cachedPayload = json.data;
 
-        const periodText = range === 'Yearly' ? `FY${year.slice(-2)} (Okt ${Number(year)-1}–Sep ${year})`
-          : (range === 'Quarterly' ? `${quarter} FY${year.slice(-2)}` : `${NAMA_BULAN_ID[Number(month)]} ${year}`);
-        badge.innerText = `${sitesParam} • ${periodText} (Synced)`;
+        const fyShort = `FY${year.slice(-2)}`;
+        const calY = month >= 10 ? Number(year) - 1 : Number(year);
+        const periodText = range === 'Yearly'
+          ? `Yearly ${year} (Okt ${Number(year)-1}–Sep ${year})`
+          : (range === 'Quarterly' ? `${quarter} ${fyShort}` : `${NAMA_BULAN_ID[month]} ${calY} (${fyShort})`);
+        badge.innerText = `${sitesParam} • ${periodText}`;
 
         renderChartsFromPayload(cachedPayload);
       } catch (err) {
@@ -738,21 +757,22 @@
       const year = document.getElementById('filterYear').value;
       const quarter = document.getElementById('filterQuarter').value;
       const month = Number(document.getElementById('filterMonth').value);
-      const suffix = range === 'Yearly' ? `FY${year.slice(-2)}`
-        : (range === 'Quarterly' ? `${quarter}-${year.slice(-2)}` : `${MONTHS_CAL[month - 1]} ${year.slice(-2)}`);
+      const calY = month >= 10 ? Number(year) - 1 : Number(year);
+      const suffix = range === 'Yearly'
+        ? `Yearly ${year}`
+        : (range === 'Quarterly' ? `${quarter} FY${year.slice(-2)}` : `${NAMA_BULAN_ID[month].slice(0, 3)} ${String(calY).slice(-2)}`);
 
-      const mSeries = d.monthlySeries || [];
-      const mLabels = mSeries.map(x => `${MONTHS_CAL[x.month - 1]} ${String(x.year).slice(-2)}`);
+      const tSeries = d.trendSeries || [];
+      const tLabels = tSeries.map(x => x.label);
       const sArr = d.bySite || [];
       const sLabels = sArr.map(x => x.code);
 
       if (currentView === 'safety') {
-        drawChart('c_saf_take5', 'bar', mLabels, [{ data: mSeries.map(x => x.take5Pct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
-        drawChart('c_saf_sao', 'bar', mLabels, [{ data: mSeries.map(x => x.saoPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
-        drawChart('c_saf_ripit', 'bar', mLabels, [{ data: mSeries.map(x => x.ripitPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
-        drawChart('c_saf_lccv', 'bar', mLabels, [{ data: mSeries.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
+        drawChart('c_saf_take5', 'bar', tLabels, [{ data: tSeries.map(x => x.take5Pct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawChart('c_saf_sao', 'bar', tLabels, [{ data: tSeries.map(x => x.saoPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawChart('c_saf_ripit', 'bar', tLabels, [{ data: tSeries.map(x => x.ripitPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawChart('c_saf_lccv', 'bar', tLabels, [{ data: tSeries.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
 
-        // KPI Boxes (Langsung dari agregasi Google Sheets)
         const k = d.kpi;
         document.getElementById('kpi_misfire').innerText = k.freeMisfire;
         document.getElementById('kpi_bogged').innerText = k.freeBogged;
@@ -778,11 +798,9 @@
           'Employee Health...', 'Structural Failure', 'Safe Vehicle Op.'
         ];
         drawChart('c_saf_lccv_insp', 'bar', ccLabels, [{ data: d.lccvByCC || [], backgroundColor: barBlue, barPercentage: 0.55 }]);
-
-        // LCCV Progress by Site (100% cocok dengan KPI LCCV Actual!)
         drawChart('c_saf_lccv_site', 'bar', sLabels, [{ data: sArr.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.55 }], { horizontal: true });
 
-        drawChart('c_saf_gemba', 'bar', mLabels, [{ data: mSeries.map(x => x.gembaActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
+        drawChart('c_saf_gemba', 'bar', tLabels, [{ data: tSeries.map(x => x.gembaActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
         drawChart('c_saf_gemba_site', 'bar', sLabels, [{ data: sArr.map(x => x.gembaActual), backgroundColor: barBlue, barPercentage: 0.45 }]);
       }
 
@@ -796,10 +814,10 @@
         document.getElementById('hlt_kpi_se').innerText = sArr.reduce((sum, x) => sum + x.seIncident, 0);
         document.getElementById('hlt_kpi_site').innerText = selectedSites.includes('INDONESIA') ? 'INDONESIA' : selectedSites.join(', ');
 
-        drawChart('c_hlt_take5', 'bar', mLabels, [{ data: mSeries.map(x => x.take5Pct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
-        drawChart('c_hlt_sao', 'bar', mLabels, [{ data: mSeries.map(x => x.saoPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
-        drawChart('c_hlt_ripit', 'bar', mLabels, [{ data: mSeries.map(x => x.ripitPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
-        drawChart('c_hlt_lccv', 'bar', mLabels, [{ data: mSeries.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
+        drawChart('c_hlt_take5', 'bar', tLabels, [{ data: tSeries.map(x => x.take5Pct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawChart('c_hlt_sao', 'bar', tLabels, [{ data: tSeries.map(x => x.saoPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawChart('c_hlt_ripit', 'bar', tLabels, [{ data: tSeries.map(x => x.ripitPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawChart('c_hlt_lccv', 'bar', tLabels, [{ data: tSeries.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
 
         drawChart('c_hlt_mtd_take5', 'bar', sLabels, [{ data: sArr.map(x => x.take5Pct), backgroundColor: barBlue, barPercentage: 0.45 }], { isPercent: true, maxY: 120 });
         drawChart('c_hlt_mtd_sao', 'bar', sLabels, [{ data: sArr.map(x => x.saoPct), backgroundColor: barBlue, barPercentage: 0.45 }], { isPercent: true, maxY: 120 });
@@ -814,10 +832,10 @@
         document.getElementById('t_env_m4').innerText = `Energi Listrik MWh (${suffix})`;
         document.getElementById('t_env_co2fy').innerText = `CO2E (${suffix})`;
 
-        drawChart('c_env_insp', 'bar', mLabels, [{ data: mSeries.map(x => x.envInspPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
-        drawChart('c_env_air', 'bar', mLabels, [{ data: mSeries.map(x => x.air), backgroundColor: barBlue, barPercentage: 0.55 }]);
-        drawChart('c_env_solar', 'bar', mLabels, [{ data: mSeries.map(x => x.solar), backgroundColor: barBlue, barPercentage: 0.55 }]);
-        drawChart('c_env_listrik', 'bar', mLabels, [{ data: mSeries.map(x => x.listrik), backgroundColor: barBlue, barPercentage: 0.55 }]);
+        drawChart('c_env_insp', 'bar', tLabels, [{ data: tSeries.map(x => x.envInspPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawChart('c_env_air', 'bar', tLabels, [{ data: tSeries.map(x => x.air), backgroundColor: barBlue, barPercentage: 0.55 }]);
+        drawChart('c_env_solar', 'bar', tLabels, [{ data: tSeries.map(x => x.solar), backgroundColor: barBlue, barPercentage: 0.55 }]);
+        drawChart('c_env_listrik', 'bar', tLabels, [{ data: tSeries.map(x => x.listrik), backgroundColor: barBlue, barPercentage: 0.55 }]);
 
         drawChart('c_env_site_insp', 'bar', sLabels, [{ data: sArr.map(x => x.envInspPct), backgroundColor: barBlue, barPercentage: 0.45 }], { isPercent: true, maxY: 120 });
         drawChart('c_env_site_air', 'bar', sLabels, [{ data: sArr.map(x => x.air), backgroundColor: barBlue, barPercentage: 0.45 }]);
@@ -837,27 +855,27 @@
         document.getElementById('t_lag_se').innerText = `SE Incident (${suffix})`;
         document.getElementById('t_lag_inc').innerText = `Incident (${suffix})`;
 
-        drawChart('c_lag_trifr', 'line', mLabels, [{ data: mSeries.map(x => x.trifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
-        drawChart('c_lag_ltifr', 'line', mLabels, [{ data: mSeries.map(x => x.ltifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
-        drawChart('c_lag_faifr', 'line', mLabels, [{ data: mSeries.map(x => x.faifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
-        drawChart('c_lag_mtifr', 'line', mLabels, [{ data: mSeries.map(x => x.mtifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
+        drawChart('c_lag_trifr', 'line', tLabels, [{ data: tSeries.map(x => x.trifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
+        drawChart('c_lag_ltifr', 'line', tLabels, [{ data: tSeries.map(x => x.ltifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
+        drawChart('c_lag_faifr', 'line', tLabels, [{ data: tSeries.map(x => x.faifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
+        drawChart('c_lag_mtifr', 'line', tLabels, [{ data: tSeries.map(x => x.mtifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
 
-        drawChart('c_lag_se_m', 'bar', mLabels, [{ data: mSeries.map(x => x.seIncident), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_se_m', 'bar', tLabels, [{ data: tSeries.map(x => x.seIncident), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_se_s', 'bar', sLabels, [{ data: sArr.map(x => x.seIncident), backgroundColor: barBlue, barPercentage: 0.45 }]);
-        drawChart('c_lag_inc_m', 'bar', mLabels, [{ data: mSeries.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_inc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_inc_s', 'bar', sLabels, [{ data: sArr.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
         drawChart('c_lag_open_act', 'bar', sLabels, [{ data: sArr.map(x => x.openShaers), backgroundColor: barBlue, barPercentage: 0.45 }]);
         drawChart('c_lag_overdue', 'bar', sLabels, [{ data: sArr.map(x => x.overdueInv), backgroundColor: barBlue, barPercentage: 0.45 }]);
-        drawChart('c_lag_crude', 'bar', mLabels, [{ data: mSeries.map(x => x.crudeMorb), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
-        drawChart('c_lag_morb', 'line', mLabels, [{ data: mSeries.map(x => x.morbFreq), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
+        drawChart('c_lag_crude', 'bar', tLabels, [{ data: tSeries.map(x => x.crudeMorb), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawChart('c_lag_morb', 'line', tLabels, [{ data: tSeries.map(x => x.morbFreq), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
 
-        drawChart('c_lag_abs', 'line', mLabels, [{ data: mSeries.map(x => x.absSeverity), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
-        drawChart('c_lag_spell', 'line', mLabels, [{ data: mSeries.map(x => x.spellSeverity), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
-        drawChart('c_lag_pak', 'bar', mLabels, [{ data: mSeries.map(x => x.pakRate), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 100 });
-        drawChart('c_lag_work', 'bar', mLabels, [{ data: mSeries.map(x => x.workability), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawChart('c_lag_abs', 'line', tLabels, [{ data: tSeries.map(x => x.absSeverity), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
+        drawChart('c_lag_spell', 'line', tLabels, [{ data: tSeries.map(x => x.spellSeverity), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
+        drawChart('c_lag_pak', 'bar', tLabels, [{ data: tSeries.map(x => x.pakRate), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 100 });
+        drawChart('c_lag_work', 'bar', tLabels, [{ data: tSeries.map(x => x.workability), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
 
-        drawChart('c_lag_spill', 'bar', mLabels, [{ data: mSeries.map(x => x.spill), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_spill', 'bar', tLabels, [{ data: tSeries.map(x => x.spill), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_moc', 'bar', sLabels, [
           { label: 'MOC Open', data: sArr.map(x => x.mocOpen), backgroundColor: barBlue },
           { label: 'MOC Close', data: sArr.map(x => x.mocClose), backgroundColor: barOrange }
