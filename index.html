@@ -864,8 +864,11 @@
       const haz = Number(p.hazards || 0);
       const nmHaz = nm + haz;
 
+      const isZeroIncidentAndPd = (fat === 0 && lwc === 0 && fai === 0 && pd === 0);
+
       // Perhitungan Frank E. Bird Jr. & Germain (1966–1985): Rasio 1 : 10 : 30 : 600
       // Mengambil angka tertinggi pada puncak piramida aktual; jika 0, otomatis turun ke level bawahnya
+      let firstNonZeroIdx = 0;
       let unitBase = 1;
       let thFat = 0;
       let thLwc = 1;
@@ -878,6 +881,7 @@
       let nmHazSub = 'Rasio Teori: 600 (No Injury/Damage)';
 
       if (fat > 0) {
+        firstNonZeroIdx = 0;
         unitBase = fat;
         thFat = fat;
         thLwc = Math.round(unitBase * 1);
@@ -885,6 +889,7 @@
         thPd  = Math.round(unitBase * 30);
         thNmHaz = Math.round(unitBase * 600);
       } else if (lwc > 0) {
+        firstNonZeroIdx = 1;
         unitBase = lwc;
         thFat = 0;
         thLwc = lwc;
@@ -892,6 +897,7 @@
         thPd  = Math.round(unitBase * 30);
         thNmHaz = Math.round(unitBase * 600);
       } else if (fai > 0) {
+        firstNonZeroIdx = 2;
         unitBase = fai / 10;
         thFat = 0;
         thLwc = 0;
@@ -901,6 +907,7 @@
         lwcSub = 'Aktual = 0';
         faiSub = 'Basis Acuan (Rasio 10)';
       } else if (pd > 0) {
+        firstNonZeroIdx = 3;
         unitBase = pd / 30;
         thFat = 0;
         thLwc = 0;
@@ -911,6 +918,7 @@
         faiSub = 'Aktual = 0';
         pdSub  = 'Basis Acuan (Rasio 30)';
       } else if (nmHaz > 0) {
+        firstNonZeroIdx = 4;
         unitBase = nmHaz / 600;
         thFat = 0;
         thLwc = 0;
@@ -931,7 +939,7 @@
 
       // Acuan pembanding 6 tingkat untuk kemiringan Piramida Aktual
       const thRef = [
-        thFat,
+        Math.max(0.1, unitBase * 1),
         Math.max(0.1, unitBase * 1),
         Math.max(1, unitBase * 10),
         Math.max(1, unitBase * 30),
@@ -955,7 +963,10 @@
       html += `<text x="${cxTh}" y="22" text-anchor="middle" fill="#0F2537" font-weight="800" font-size="15">PIRAMIDA ACUAN TEORI</text>`;
       html += `<text x="${cxTh}" y="42" text-anchor="middle" fill="#334155" font-weight="700" font-size="13">Frank E. Bird Jr. &amp; Germain (1966–1985)</text>`;
 
-      // Gambar Piramida Aktual (trapesium mandiri per tingkat; lurus sejajar saat mendekati rasio teori)
+      // Gambar Piramida Aktual:
+      // 1) Jika Fatality, LWC/MTC/RWI, FAI, dan Property Damage semuanya 0 (hanya ada Near Miss & Hazards),
+      //    bentuk segitiga mengikuti Piramida Acuan Teori secara sempurna (sf = 1.0).
+      // 2) Tingkatan 0 di atas insiden aktual pertama juga tetap sf = 1.0 agar bagian atas tidak mengecil/terjepit.
       let lwcBotW = wBase * (2 / 6);
       let hazBotW = wBase;
 
@@ -966,7 +977,7 @@
         const wbId = wBase * ((i + 1) / 6);
 
         let sf = 1.0;
-        if (i > 0) {
+        if (!isZeroIncidentAndPd && i >= firstNonZeroIdx) {
           const r_i = Math.max(0.01, t.count / thRef[i]);
           sf = Math.pow(r_i, 0.16);
 
@@ -974,7 +985,7 @@
             const invRatio = (t.count + 1) / (actTiers[i + 1].count + 1);
             sf *= Math.min(1.45, Math.pow(invRatio, 0.35));
           }
-          if (i > 1 && t.count < actTiers[i - 1].count) {
+          if (i > firstNonZeroIdx && t.count < actTiers[i - 1].count) {
             const pinchRatio = (t.count + 1) / (actTiers[i - 1].count + 1);
             sf *= Math.max(0.68, Math.pow(pinchRatio, 0.25));
           }
