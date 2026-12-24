@@ -13,8 +13,6 @@
       --orange: #F37021;
       --bg: #F1F5F9;
       --card: #FFFFFF;
-      --border: #1E293B;
-      --muted: #64748B;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', Calibri, Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: #0F172A; }
@@ -44,7 +42,6 @@
 
     .container { max-width: 1440px; margin: 16px auto; padding: 0 14px 40px; }
 
-    /* NAVIGASI UTAMA & SUB-DASHBOARD */
     .top-nav {
       display: flex;
       justify-content: space-between;
@@ -64,17 +61,9 @@
       border-radius: 6px;
       cursor: pointer;
     }
-    .nav-btn.active {
-      background: var(--navy);
-      color: #fff;
-      border-color: var(--navy);
-    }
-    .nav-btn.input-tab.active {
-      background: var(--orange);
-      border-color: var(--orange);
-    }
+    .nav-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .nav-btn.input-tab.active { background: var(--orange); border-color: var(--orange); }
 
-    /* FILTER BAR */
     .filter-bar {
       background: #fff;
       padding: 12px 16px;
@@ -87,7 +76,7 @@
       margin-bottom: 16px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.05);
     }
-    .field { display: flex; flex-direction: column; gap: 4px; min-width: 175px; position: relative; }
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 170px; position: relative; }
     .field label { font-size: 0.78rem; font-weight: 700; color: var(--navy); }
     select, input[type="number"], input[type="text"], .multi-btn {
       padding: 8px 10px;
@@ -103,7 +92,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      min-width: 230px;
+      min-width: 240px;
       font-weight: 600;
     }
     .multi-menu {
@@ -117,8 +106,8 @@
       border-radius: 6px;
       box-shadow: 0 6px 18px rgba(0,0,0,0.14);
       padding: 8px;
-      min-width: 240px;
-      max-height: 280px;
+      min-width: 260px;
+      max-height: 300px;
       overflow-y: auto;
     }
     .multi-menu.open { display: block; }
@@ -142,8 +131,8 @@
       cursor: pointer;
       font-size: 0.88rem;
     }
+    .btn-apply:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* JUDUL BESAR ALA EXCEL */
     .excel-sheet { display: none; }
     .excel-sheet.active { display: block; }
     .excel-banner-title {
@@ -158,7 +147,6 @@
       letter-spacing: 0.3px;
     }
 
-    /* GRID 4 KOLOM ALA EXCEL */
     .grid-4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -186,7 +174,6 @@
     .chart-wrap { position: relative; height: 175px; width: 100%; }
     .chart-wrap.tall { height: 215px; }
 
-    /* KOTAK KPI ALA EXCEL */
     .kpi-table {
       width: 100%;
       border-collapse: collapse;
@@ -211,9 +198,8 @@
       padding: 12px 6px;
       color: #000;
     }
-    .kpi-table td.text-kpi { font-size: 1.25rem; }
+    .kpi-table td.text-kpi { font-size: 1.2rem; }
 
-    /* PANEL INPUT */
     .form-card {
       background: #fff;
       padding: 20px;
@@ -226,11 +212,11 @@
       color: var(--navy);
       border-left: 4px solid var(--orange);
       padding-left: 10px;
-      margin: 18px 0 10px;
+      margin: 20px 0 10px;
     }
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
     }
   </style>
@@ -239,13 +225,12 @@
   <header>
     <div>
       <h1>DASHBOARD HSEQ DNX INDONESIA</h1>
-      <span>Basis Rate: 1.000.000 Jam Kerja • Tahun Buku: Oktober – September</span>
+      <span>Basis Rate: 1.000.000 Jam Kerja • Tahun Buku: Oktober – September • Sync Live Google Sheets</span>
     </div>
-    <div class="badge-pill" id="badge-period">INDONESIA • FY26</div>
+    <div class="badge-pill" id="badge-period">Memuat data dari Google Sheets...</div>
   </header>
 
   <div class="container">
-    <!-- TAB SHEET ALA EXCEL -->
     <div class="top-nav">
       <div class="nav-group">
         <button class="nav-btn active" onclick="switchView('safety', this)">1. Safety Program</button>
@@ -258,19 +243,17 @@
       </div>
     </div>
 
-    <!-- FILTER BAR SESUAI REVISI -->
+    <!-- FILTER BAR -->
     <div class="filter-bar" id="mainFilterBar">
-      <!-- a. Site Operasional (INDONESIA atau Multi-Site) -->
       <div class="field">
         <label>Site Operasional</label>
-        <button type="button" class="multi-btn" id="siteDropdownBtn" onclick="toggleSiteMenu()">
+        <button type="button" class="multi-btn" onclick="toggleSiteMenu()">
           <span id="siteBtnLabel">INDONESIA (Semua Site)</span>
           <span>▼</span>
         </button>
         <div class="multi-menu" id="siteMenu"></div>
       </div>
 
-      <!-- b. Rentang Waktu -->
       <div class="field">
         <label>Rentang Waktu</label>
         <select id="filterRange" onchange="onRangeChange()">
@@ -280,10 +263,9 @@
         </select>
       </div>
 
-      <!-- c. Filter Quarterly (muncul jika Quarterly) -->
       <div class="field" id="wrapQuarter" style="display:none;">
         <label>Pilih Kuartal (FY Okt–Sep)</label>
-        <select id="filterQuarter" onchange="renderActiveDashboard()">
+        <select id="filterQuarter" onchange="fetchDashboardData()">
           <option value="Q1">Q1 (Okt – Des)</option>
           <option value="Q2">Q2 (Jan – Mar)</option>
           <option value="Q3">Q3 (Apr – Jun)</option>
@@ -291,10 +273,9 @@
         </select>
       </div>
 
-      <!-- d. Filter Monthly (muncul jika Monthly) -->
       <div class="field" id="wrapMonth">
         <label>Bulan (Okt – Sept)</label>
-        <select id="filterMonth" onchange="renderActiveDashboard()">
+        <select id="filterMonth" onchange="fetchDashboardData()">
           <option value="10">Oktober (Bulan 1 FY)</option>
           <option value="11">November (Bulan 2 FY)</option>
           <option value="12" selected>Desember (Bulan 3 FY)</option>
@@ -310,10 +291,9 @@
         </select>
       </div>
 
-      <!-- Tahun Kalender (selalu muncul untuk Yearly, Quarterly, Monthly) -->
       <div class="field">
         <label>Tahun Kalender</label>
-        <select id="filterYear" onchange="renderActiveDashboard()">
+        <select id="filterYear" onchange="fetchDashboardData()">
           <option value="2022">2022</option>
           <option value="2023">2023</option>
           <option value="2024">2024</option>
@@ -322,16 +302,13 @@
         </select>
       </div>
 
-      <button class="btn-apply" onclick="renderActiveDashboard()">Terapkan Filter</button>
+      <button class="btn-apply" id="btnApply" onclick="fetchDashboardData()">Terapkan Filter</button>
     </div>
 
-    <!-- =====================================================================
-         SHEET 1: LEADING INDICATOR SAFETY PROGRAM FROM HSEQ DEPT
-         ===================================================================== -->
+    <!-- SHEET 1: SAFETY PROGRAM -->
     <div id="view-safety" class="excel-sheet active">
       <div class="excel-banner-title">Leading Indicator Safety Program From HSEQ DEPT</div>
 
-      <!-- Baris 1: Take5, SAO, Ripit, LCCV -->
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">Take5</div><div class="chart-wrap"><canvas id="c_saf_take5"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">SAO</div><div class="chart-wrap"><canvas id="c_saf_sao"></canvas></div></div>
@@ -339,7 +316,6 @@
         <div class="chart-card"><div class="chart-title">LCCV</div><div class="chart-wrap"><canvas id="c_saf_lccv"></canvas></div></div>
       </div>
 
-      <!-- Baris 2 & 3: 8 Kotak KPI Persis Excel -->
       <table class="kpi-table">
         <tr>
           <th>Free Misfire Day</th>
@@ -348,10 +324,10 @@
           <th>Open SHAERS Inc</th>
         </tr>
         <tr>
-          <td id="kpi_misfire">3529</td>
-          <td id="kpi_bogged">3989</td>
-          <td id="kpi_freetri">4009</td>
-          <td id="kpi_shaers">3</td>
+          <td id="kpi_misfire">-</td>
+          <td id="kpi_bogged">-</td>
+          <td id="kpi_freetri">-</td>
+          <td id="kpi_shaers">-</td>
         </tr>
         <tr>
           <th>LCCV Target VS Actual</th>
@@ -360,14 +336,13 @@
           <th>Close Finding on LCCV</th>
         </tr>
         <tr>
-          <td id="kpi_lccv_tva">84/48 (57%)</td>
-          <td id="kpi_gemba_tva">102/72 (70%)</td>
-          <td id="kpi_lccv_open">2</td>
-          <td id="kpi_lccv_close">22</td>
+          <td id="kpi_lccv_tva">-</td>
+          <td id="kpi_gemba_tva">-</td>
+          <td id="kpi_lccv_open">-</td>
+          <td id="kpi_lccv_close">-</td>
         </tr>
       </table>
 
-      <!-- Baris 4: CCV, MRM / Safety Meeting, Internal Audit, Hazard Alert -->
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">CCV</div><div class="chart-wrap"><canvas id="c_saf_ccv"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">MRM / Safety Meeting On site</div><div class="chart-wrap"><canvas id="c_saf_mrm"></canvas></div></div>
@@ -375,7 +350,6 @@
         <div class="chart-card"><div class="chart-title">Hazard Alert</div><div class="chart-wrap"><canvas id="c_saf_hazalert"></canvas></div></div>
       </div>
 
-      <!-- Baris 5: LCCV Progress by Inspection, LCCV Progress by Site, GEMBA, GEMBA By Site -->
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">LCCV Progress by Inspection</div><div class="chart-wrap tall"><canvas id="c_saf_lccv_insp"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">LCCV Progress by Site</div><div class="chart-wrap tall"><canvas id="c_saf_lccv_site"></canvas></div></div>
@@ -384,9 +358,7 @@
       </div>
     </div>
 
-    <!-- =====================================================================
-         SHEET 2: LEADING INDICATOR HEALTH PROGRAM FROM HSEQ DEPT
-         ===================================================================== -->
+    <!-- SHEET 2: HEALTH PROGRAM -->
     <div id="view-health" class="excel-sheet">
       <div class="excel-banner-title">Leading Indicator Health Program From HSEQ DEPT</div>
 
@@ -400,61 +372,56 @@
       <table class="kpi-table">
         <tr>
           <th>Free Misfire Day</th>
-          <th>0</th>
-          <th>Sambarata</th>
-          <th>Unplanned Initiation of Explosives</th>
+          <th>Total SE Incident (Periode)</th>
+          <th>Site Terpilih</th>
+          <th>Status Critical Control</th>
         </tr>
         <tr>
-          <td>1</td>
-          <td>0</td>
-          <td>0</td>
+          <td id="hlt_kpi_misfire">-</td>
+          <td id="hlt_kpi_se">-</td>
+          <td class="text-kpi" id="hlt_kpi_site">INDONESIA</td>
           <td class="text-kpi">Structural Failure</td>
         </tr>
       </table>
 
       <div class="grid-4">
-        <div class="chart-card"><div class="chart-title" id="t_hlt_m1">Take5 MTD-Dec 26</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_take5"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_hlt_m2">SAO MTD-Dec 26</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_sao"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_hlt_m3">Ripit MTD-Dec 26</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_ripit"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_hlt_m4">LCCV MTD-Dec 26</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_lccv"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_hlt_m1">Take5 MTD</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_take5"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_hlt_m2">SAO MTD</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_sao"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_hlt_m3">Ripit MTD</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_ripit"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_hlt_m4">LCCV MTD</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_lccv"></canvas></div></div>
       </div>
     </div>
 
-    <!-- =====================================================================
-         SHEET 3: LEADING INDICATOR ENVIROMENTAL PROGRAM FROM HSEQ DEPT
-         ===================================================================== -->
+    <!-- SHEET 3: ENVIRONMENTAL PROGRAM -->
     <div id="view-env" class="excel-sheet">
       <div class="excel-banner-title">Leading Indicator Enviromental Program From HSEQ DEPT</div>
 
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">Enviromental Inspection</div><div class="chart-wrap"><canvas id="c_env_insp"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">Penggunaan Air</div><div class="chart-wrap"><canvas id="c_env_air"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">Penggunaan Solar</div><div class="chart-wrap"><canvas id="c_env_solar"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">Penggunaan Energi Listrik</div><div class="chart-wrap"><canvas id="c_env_listrik"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Penggunaan Air (m³)</div><div class="chart-wrap"><canvas id="c_env_air"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Penggunaan Solar (KL)</div><div class="chart-wrap"><canvas id="c_env_solar"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Penggunaan Energi Listrik (MWh)</div><div class="chart-wrap"><canvas id="c_env_listrik"></canvas></div></div>
       </div>
 
       <div class="grid-4">
-        <div class="chart-card"><div class="chart-title" id="t_env_m1">Enviromental Inspection -Dec 26</div><div class="chart-wrap"><canvas id="c_env_site_insp"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_env_m2">Penggunaan Air-Dec 26</div><div class="chart-wrap"><canvas id="c_env_site_air"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_env_m3">Penggunaan Solar-Dec 26</div><div class="chart-wrap"><canvas id="c_env_site_solar"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_env_m4">Penggunaan Energi Listrik-Dec 26</div><div class="chart-wrap"><canvas id="c_env_site_listrik"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_env_m1">Enviromental Inspection</div><div class="chart-wrap"><canvas id="c_env_site_insp"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_env_m2">Penggunaan Air</div><div class="chart-wrap"><canvas id="c_env_site_air"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_env_m3">Penggunaan Solar</div><div class="chart-wrap"><canvas id="c_env_site_solar"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_env_m4">Penggunaan Energi Listrik</div><div class="chart-wrap"><canvas id="c_env_site_listrik"></canvas></div></div>
       </div>
 
       <div class="grid-4">
-        <div class="chart-card"><div class="chart-title">CO2EFY26</div><div class="chart-wrap"><canvas id="c_env_co2_fy"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">CO2E Yearly</div><div class="chart-wrap"><canvas id="c_env_co2_yr"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_env_co2fy">CO2E FY (Ton)</div><div class="chart-wrap"><canvas id="c_env_co2_fy"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">CO2E Yearly (Ton)</div><div class="chart-wrap"><canvas id="c_env_co2_yr"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">YTD VS Last Year CO2E</div><div class="chart-wrap"><canvas id="c_env_co2_ytd"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">Limbah B3</div><div class="chart-wrap"><canvas id="c_env_b3"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Limbah B3 (Ton)</div><div class="chart-wrap"><canvas id="c_env_b3"></canvas></div></div>
       </div>
     </div>
 
-    <!-- =====================================================================
-         SHEET 4: LAGGING INDICATOR FROM HSEQ DEPT
-         ===================================================================== -->
+    <!-- SHEET 4: LAGGING INDICATOR -->
     <div id="view-lagging" class="excel-sheet">
       <div class="excel-banner-title">Lagging Indicator From HSEQ DEPT</div>
 
-      <!-- Baris 1: TRIFR, LTIFR, FAIFR, MTIFR (Rolling 12-Month • Basis 1.000.000) -->
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">TRIFR (Rolling 12M • /1.000.000)</div><div class="chart-wrap"><canvas id="c_lag_trifr"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">LTIFR (Rolling 12M • /1.000.000)</div><div class="chart-wrap"><canvas id="c_lag_ltifr"></canvas></div></div>
@@ -462,15 +429,13 @@
         <div class="chart-card"><div class="chart-title">MTIFR (Rolling 12M • /1.000.000)</div><div class="chart-wrap"><canvas id="c_lag_mtifr"></canvas></div></div>
       </div>
 
-      <!-- Baris 2: SE Incident & Incident -->
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">SE Incident</div><div class="chart-wrap"><canvas id="c_lag_se_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_lag_se">SE incident Dec-26</div><div class="chart-wrap"><canvas id="c_lag_se_s"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_lag_se">SE Incident per Site</div><div class="chart-wrap"><canvas id="c_lag_se_s"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Incident</div><div class="chart-wrap"><canvas id="c_lag_inc_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_lag_inc">Incident Dec-26</div><div class="chart-wrap"><canvas id="c_lag_inc_s"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_lag_inc">Incident per Site</div><div class="chart-wrap"><canvas id="c_lag_inc_s"></canvas></div></div>
       </div>
 
-      <!-- Baris 3: Open Action, Overdue Investigation, Crude Morbidity, Morbidity Freq -->
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">Open Action On Shaers</div><div class="chart-wrap"><canvas id="c_lag_open_act"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Overdue Investigation</div><div class="chart-wrap"><canvas id="c_lag_overdue"></canvas></div></div>
@@ -478,7 +443,6 @@
         <div class="chart-card"><div class="chart-title">MORBIDITY FREQUENCY RATE</div><div class="chart-wrap"><canvas id="c_lag_morb"></canvas></div></div>
       </div>
 
-      <!-- Baris 4: Absence Severity, Spell Severity, PAK Rate, Workability Ratio -->
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">ABSENCE SEVERITY RATE</div><div class="chart-wrap"><canvas id="c_lag_abs"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Spell Severity Rate</div><div class="chart-wrap"><canvas id="c_lag_spell"></canvas></div></div>
@@ -486,49 +450,110 @@
         <div class="chart-card"><div class="chart-title">WORKABILITY RATIO</div><div class="chart-wrap"><canvas id="c_lag_work"></canvas></div></div>
       </div>
 
-      <!-- Baris 5: Spill Incident & MOC Status -->
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">Spill Incident</div><div class="chart-wrap"><canvas id="c_lag_spill"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">MOC Status</div><div class="chart-wrap"><canvas id="c_lag_moc"></canvas></div></div>
       </div>
     </div>
 
-    <!-- =====================================================================
-         PANEL INPUT DATA BULANAN (TERHUBUNG KE GOOGLE SHEETS)
-         ===================================================================== -->
+    <!-- PANEL INPUT DATA BULANAN LENGKAP -->
     <div id="view-input" class="excel-sheet">
       <div class="form-card">
-        <div class="form-sec-title" style="margin-top:0;">Identitas Pelaporan Bulanan (Akses Terbuka)</div>
+        <div class="form-sec-title" style="margin-top:0;">1. Identitas Pelaporan Site (Otomatis Tersinkron ke Nasional INDONESIA)</div>
         <div class="form-grid">
-          <div class="field"><label>Site</label><select id="inSite"></select></div>
-          <div class="field"><label>Bulan (FY Okt–Sep)</label><select id="inBulan"></select></div>
+          <div class="field">
+            <label>Site</label>
+            <select id="inSite">
+              <option value="SMO">SMO - Sambarata</option>
+              <option value="BMO">BMO - Binungan</option>
+              <option value="MTB">MTB - Martabe</option>
+              <option value="BSS">BSS - BSS Melak</option>
+              <option value="BAS">BAS - Baleh Dam</option>
+              <option value="GMO">GMO - Gurimbang</option>
+              <option value="MSM">MSM - MSM Tokatindung</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Bulan (FY Okt–Sep)</label>
+            <select id="inBulan">
+              <option value="10">Oktober (Bulan 1 FY)</option>
+              <option value="11">November (Bulan 2 FY)</option>
+              <option value="12" selected>Desember (Bulan 3 FY)</option>
+              <option value="1">Januari (Bulan 4 FY)</option>
+              <option value="2">Februari (Bulan 5 FY)</option>
+              <option value="3">Maret (Bulan 6 FY)</option>
+              <option value="4">April (Bulan 7 FY)</option>
+              <option value="5">Mei (Bulan 8 FY)</option>
+              <option value="6">Juni (Bulan 9 FY)</option>
+              <option value="7">Juli (Bulan 10 FY)</option>
+              <option value="8">Agustus (Bulan 11 FY)</option>
+              <option value="9">September (Bulan 12 FY)</option>
+            </select>
+          </div>
           <div class="field"><label>Tahun Kalender</label><input type="number" id="inTahun" value="2026"></div>
           <div class="field"><label>Nama Penginput</label><input type="text" id="inBy" placeholder="Contoh: Fadli"></div>
         </div>
 
-        <div class="form-sec-title">Jam Kerja & Lagging Indicators</div>
+        <div class="form-sec-title">2. Safety Leading Program (Target & Actual)</div>
         <div class="form-grid">
-          <div class="field"><label>Total Man-Hours</label><input type="number" id="inMh" value="0" min="0"></div>
-          <div class="field"><label>Fatality</label><input type="number" id="inFat" value="0" min="0"></div>
-          <div class="field"><label>LTI</label><input type="number" id="inLti" value="0" min="0"></div>
-          <div class="field"><label>RWI</label><input type="number" id="inRwi" value="0" min="0"></div>
-          <div class="field"><label>MTI</label><input type="number" id="inMti" value="0" min="0"></div>
-          <div class="field"><label>FAC</label><input type="number" id="inFac" value="0" min="0"></div>
-          <div class="field"><label>Near Miss</label><input type="number" id="inNm" value="0" min="0"></div>
-          <div class="field"><label>Property Damage</label><input type="number" id="inPd" value="0" min="0"></div>
-          <div class="field"><label>Lost Work Days</label><input type="number" id="inLd" value="0" min="0"></div>
+          <div class="field"><label>Take5 Target</label><input type="number" id="inT5T" value="3000"></div>
+          <div class="field"><label>Take5 Actual</label><input type="number" id="inT5A" value="3000"></div>
+          <div class="field"><label>SAO Target</label><input type="number" id="inSaoT" value="300"></div>
+          <div class="field"><label>SAO Actual</label><input type="number" id="inSaoA" value="300"></div>
+          <div class="field"><label>Ripit Target</label><input type="number" id="inRipT" value="150"></div>
+          <div class="field"><label>Ripit Actual</label><input type="number" id="inRipA" value="150"></div>
+          <div class="field"><label>LCCV Target</label><input type="number" id="inLccvT" value="3"></div>
+          <div class="field"><label>LCCV Actual</label><input type="number" id="inLccvA" value="3"></div>
+          <div class="field"><label>Open Finding LCCV</label><input type="number" id="inLccvOpen" value="0"></div>
+          <div class="field"><label>Close Finding LCCV</label><input type="number" id="inLccvClose" value="2"></div>
+          <div class="field"><label>GEMBA Target</label><input type="number" id="inGembaT" value="4"></div>
+          <div class="field"><label>GEMBA Actual</label><input type="number" id="inGembaA" value="4"></div>
+          <div class="field"><label>CCV (%)</label><input type="number" id="inCcv" value="100"></div>
+          <div class="field"><label>MRM / Meeting (%)</label><input type="number" id="inMrm" value="100"></div>
+          <div class="field"><label>Internal Audit (%)</label><input type="number" id="inAudit" value="100"></div>
+          <div class="field"><label>Hazard Alert Received</label><input type="number" id="inHazR" value="4"></div>
+          <div class="field"><label>Hazard Alert Comm.</label><input type="number" id="inHazC" value="4"></div>
+          <div class="field"><label>Free Misfire Day</label><input type="number" id="inFreeMf" value="3500"></div>
+          <div class="field"><label>Free Bogged MPU Day</label><input type="number" id="inFreeBg" value="3900"></div>
+          <div class="field"><label>Free TRI Day</label><input type="number" id="inFreeTri" value="4000"></div>
         </div>
 
-        <div class="form-sec-title">Leading Indicators</div>
+        <div class="form-sec-title">3. Environmental Program</div>
         <div class="form-grid">
-          <div class="field"><label>Take 5</label><input type="number" id="inTake5" value="0" min="0"></div>
-          <div class="field"><label>PTA / SAO</label><input type="number" id="inPta" value="0" min="0"></div>
-          <div class="field"><label>Hazard Report</label><input type="number" id="inHaz" value="0" min="0"></div>
-          <div class="field"><label>Inspeksi K3</label><input type="number" id="inInsp" value="0" min="0"></div>
-          <div class="field"><label>LCCV</label><input type="number" id="inLccv" value="0" min="0"></div>
+          <div class="field"><label>Env. Inspection (%)</label><input type="number" id="inEnvPct" value="100"></div>
+          <div class="field"><label>Penggunaan Air (m³)</label><input type="number" id="inAir" value="550"></div>
+          <div class="field"><label>Penggunaan Solar (KL)</label><input type="number" id="inSolar" value="110"></div>
+          <div class="field"><label>Energi Listrik (MWh)</label><input type="number" id="inListrik" value="25"></div>
+          <div class="field"><label>Emisi CO2E (Ton)</label><input type="number" id="inCo2" value="315"></div>
+          <div class="field"><label>Limbah B3 (Ton)</label><input type="number" id="inB3" step="0.1" value="1.2"></div>
         </div>
 
-        <button class="btn-apply" style="margin-top:16px;padding:12px 24px;" id="btnSubmit" onclick="submitForm()">Simpan Data ke Google Sheets</button>
+        <div class="form-sec-title">4. Lagging Indicator & Health Metrics</div>
+        <div class="form-grid">
+          <div class="field"><label>Total Man-Hours</label><input type="number" id="inMh" value="55000"></div>
+          <div class="field"><label>Fatality</label><input type="number" id="inFat" value="0"></div>
+          <div class="field"><label>LTI</label><input type="number" id="inLti" value="0"></div>
+          <div class="field"><label>RWI</label><input type="number" id="inRwi" value="0"></div>
+          <div class="field"><label>MTI</label><input type="number" id="inMti" value="0"></div>
+          <div class="field"><label>FAC</label><input type="number" id="inFac" value="0"></div>
+          <div class="field"><label>Near Miss</label><input type="number" id="inNm" value="2"></div>
+          <div class="field"><label>Property Damage</label><input type="number" id="inPd" value="0"></div>
+          <div class="field"><label>Lost Days</label><input type="number" id="inLd" value="0"></div>
+          <div class="field"><label>SE Incident</label><input type="number" id="inSe" value="0"></div>
+          <div class="field"><label>Spill Incident</label><input type="number" id="inSpill" value="0"></div>
+          <div class="field"><label>Open Action SHAERS</label><input type="number" id="inOpenAct" value="1"></div>
+          <div class="field"><label>Overdue Investigation</label><input type="number" id="inOverdue" value="0"></div>
+          <div class="field"><label>MOC Open</label><input type="number" id="inMocO" value="1"></div>
+          <div class="field"><label>MOC Close</label><input type="number" id="inMocC" value="3"></div>
+          <div class="field"><label>Crude Morbidity (%)</label><input type="number" id="inCrude" value="100"></div>
+          <div class="field"><label>Morbidity Freq. Rate</label><input type="number" id="inMorbF" value="1750"></div>
+          <div class="field"><label>Absence Severity Rate</label><input type="number" id="inAbsS" value="1800"></div>
+          <div class="field"><label>Spell Severity Rate</label><input type="number" id="inSpellS" value="3"></div>
+          <div class="field"><label>PAK Rate (%)</label><input type="number" id="inPak" value="0"></div>
+          <div class="field"><label>Workability Ratio (%)</label><input type="number" id="inWork" value="100"></div>
+        </div>
+
+        <button class="btn-apply" style="margin-top:18px;padding:12px 26px;" id="btnSubmit" onclick="submitForm()">Simpan Data Site & Sinkronkan ke Nasional</button>
         <div id="toast" style="margin-top:10px;font-weight:700;"></div>
       </div>
     </div>
@@ -540,38 +565,23 @@
     Chart.register(ChartDataLabels);
 
     const SITE_CODES = ['SMO', 'BMO', 'MTB', 'BSS', 'BAS', 'GMO', 'MSM'];
-    const SITE_NAMES_DB = ['Martabe', 'Lati', 'Binungan', 'Sambarata', 'Gurimbang', 'MSM Tokatindung', 'BSS Melak', 'Baleh Dam'];
     const MONTHS_CAL = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const NAMA_BULAN_ID = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
     const charts = {};
     let selectedSites = ['INDONESIA'];
     let currentView = 'safety';
+    let cachedPayload = null;
 
-    // Inisialisasi Multi-Site Dropdown & Form
     window.onload = function() {
       buildSiteMultiSelect();
-
-      const inSite = document.getElementById('inSite');
-      SITE_NAMES_DB.forEach(s => inSite.add(new Option(s, s)));
-
-      const inBulan = document.getElementById('inBulan');
-      const fyMonths = [
-        { v: 10, t: 'Oktober (Bulan 1 FY)' }, { v: 11, t: 'November (Bulan 2 FY)' }, { v: 12, t: 'Desember (Bulan 3 FY)' },
-        { v: 1, t: 'Januari (Bulan 4 FY)' }, { v: 2, t: 'Februari (Bulan 5 FY)' }, { v: 3, t: 'Maret (Bulan 6 FY)' },
-        { v: 4, t: 'April (Bulan 7 FY)' }, { v: 5, t: 'Mei (Bulan 8 FY)' }, { v: 6, t: 'Juni (Bulan 9 FY)' },
-        { v: 7, t: 'Juli (Bulan 10 FY)' }, { v: 8, t: 'Agustus (Bulan 11 FY)' }, { v: 9, t: 'September (Bulan 12 FY)' }
-      ];
-      fyMonths.forEach(m => inBulan.add(new Option(m.t, m.v)));
-      inBulan.value = 12;
-
-      renderActiveDashboard();
+      fetchDashboardData();
     };
 
     function buildSiteMultiSelect() {
       const menu = document.getElementById('siteMenu');
       const allOptions = [
-        { val: 'INDONESIA', label: 'INDONESIA (Konsolidasi Semua Site)' },
+        { val: 'INDONESIA', label: 'INDONESIA (Konsolidasi 7 Site)' },
         ...SITE_CODES.map(c => ({ val: c, label: `Site ${c}` }))
       ];
 
@@ -615,15 +625,14 @@
           ? 'INDONESIA (Semua Site)'
           : `Multi-Site (${selectedSites.join(', ')})`;
 
-      renderActiveDashboard();
+      fetchDashboardData();
     }
 
-    // Logika Filter Rentang Waktu (Yearly, Quarterly, Monthly)
     function onRangeChange() {
       const range = document.getElementById('filterRange').value;
       document.getElementById('wrapQuarter').style.display = range === 'Quarterly' ? 'flex' : 'none';
       document.getElementById('wrapMonth').style.display = range === 'Monthly' ? 'flex' : 'none';
-      renderActiveDashboard();
+      fetchDashboardData();
     }
 
     function switchView(viewName, btn) {
@@ -634,56 +643,38 @@
       btn.classList.add('active');
 
       document.getElementById('mainFilterBar').style.display = viewName === 'input' ? 'none' : 'flex';
-      if (viewName !== 'input') renderActiveDashboard();
+      if (viewName !== 'input' && cachedPayload) renderChartsFromPayload(cachedPayload);
     }
 
-    function getFilterSummary() {
+    async function fetchDashboardData() {
+      const btn = document.getElementById('btnApply');
+      const badge = document.getElementById('badge-period');
+      btn.disabled = true;
+
+      const sitesParam = selectedSites.includes('INDONESIA') ? 'INDONESIA' : selectedSites.join(',');
       const range = document.getElementById('filterRange').value;
       const year = document.getElementById('filterYear').value;
-      const q = document.getElementById('filterQuarter').value;
-      const m = Number(document.getElementById('filterMonth').value);
-      const siteText = selectedSites.includes('INDONESIA') ? 'INDONESIA' : selectedSites.join('+');
+      const quarter = document.getElementById('filterQuarter').value;
+      const month = document.getElementById('filterMonth').value;
 
-      let periodTag = `Yearly ${year}`;
-      let shortSuffix = `FY${year.slice(-2)}`;
-      if (range === 'Quarterly') {
-        periodTag = `${q} ${year}`;
-        shortSuffix = `${q}-${year.slice(-2)}`;
-      } else if (range === 'Monthly') {
-        periodTag = `${NAMA_BULAN_ID[m]} ${year}`;
-        shortSuffix = `${MONTHS_CAL[m - 1]} ${year.slice(-2)}`;
+      badge.innerText = `Menarik data ${sitesParam} dari Google Sheets...`;
+
+      try {
+        const qs = `sites=${encodeURIComponent(sitesParam)}&range=${range}&year=${year}&quarter=${quarter}&month=${month}`;
+        const res = await fetch(`${API_URL}?${qs}`);
+        const json = await res.json();
+        cachedPayload = json.data;
+
+        const periodText = range === 'Yearly' ? `FY${year.slice(-2)} (Okt ${Number(year)-1}–Sep ${year})`
+          : (range === 'Quarterly' ? `${quarter} FY${year.slice(-2)}` : `${NAMA_BULAN_ID[Number(month)]} ${year}`);
+        badge.innerText = `${sitesParam} • ${periodText} (Synced)`;
+
+        renderChartsFromPayload(cachedPayload);
+      } catch (err) {
+        badge.innerText = 'Gagal menarik data dari Google Sheets';
+      } finally {
+        btn.disabled = false;
       }
-
-      document.getElementById('badge-period').innerText = `${siteText} • ${periodTag}`;
-      return { range, year: Number(year), q, m, siteText, shortSuffix };
-    }
-
-    // Skala multiplier deterministik agar angka berubah realistis saat filter site/periode diganti
-    function getFilterFactor(meta) {
-      const siteFactor = selectedSites.includes('INDONESIA') ? 1 : (selectedSites.length / SITE_CODES.length);
-      const yearOffset = (meta.year - 2022) * 0.04;
-      const periodSeed = meta.range === 'Yearly' ? 1 : (meta.range === 'Quarterly' ? 0.96 : 1.02);
-      return { siteFactor, yearOffset, periodSeed };
-    }
-
-    function scaleArr(arr, factor, isPercent = false, maxVal = 100) {
-      return arr.map((v, i) => {
-        if (isPercent) {
-          const adj = Math.round(v + ((factor.yearOffset * 10) % 4) - (i % 2));
-          return Math.min(maxVal, Math.max(0, adj));
-        }
-        return Math.max(0, Math.round(v * factor.siteFactor * factor.periodSeed));
-      });
-    }
-
-    function scaleSiteArr(arr, factor, isPercent = false) {
-      return SITE_CODES.map((code, idx) => {
-        const active = selectedSites.includes('INDONESIA') || selectedSites.includes(code);
-        if (!active) return 0;
-        const base = arr[idx] || 0;
-        if (isPercent) return Math.min(100, Math.max(0, Math.round(base + factor.yearOffset * 8)));
-        return Math.max(0, Math.round(base * factor.periodSeed));
-      });
     }
 
     function drawChart(canvasId, type, labels, datasets, opts = {}) {
@@ -701,7 +692,7 @@
           indexAxis: isHorizontal ? 'y' : 'x',
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 20, right: isHorizontal ? 28 : 8, left: 4, bottom: 2 } },
+          layout: { padding: { top: 20, right: isHorizontal ? 32 : 8, left: 4, bottom: 2 } },
           plugins: {
             legend: {
               display: datasets.length > 1,
@@ -710,7 +701,7 @@
             },
             datalabels: {
               display: true,
-              anchor: type === 'line' ? 'end' : 'end',
+              anchor: 'end',
               align: isHorizontal ? 'right' : (type === 'line' ? 'top' : 'end'),
               offset: 1,
               color: '#0F172A',
@@ -722,10 +713,7 @@
             }
           },
           scales: {
-            x: {
-              grid: { display: isHorizontal },
-              ticks: { font: { size: 9 }, color: '#1E293B' }
-            },
+            x: { grid: { display: isHorizontal }, ticks: { font: { size: 9 }, color: '#1E293B' } },
             y: {
               beginAtZero: opts.beginAtZero !== false,
               min: opts.minY,
@@ -742,315 +730,138 @@
       });
     }
 
-    function renderActiveDashboard() {
-      const meta = getFilterSummary();
-      const f = getFilterFactor(meta);
+    function renderChartsFromPayload(d) {
       const barBlue = '#155377';
       const barOrange = '#E97132';
 
+      const range = document.getElementById('filterRange').value;
+      const year = document.getElementById('filterYear').value;
+      const quarter = document.getElementById('filterQuarter').value;
+      const month = Number(document.getElementById('filterMonth').value);
+      const suffix = range === 'Yearly' ? `FY${year.slice(-2)}`
+        : (range === 'Quarterly' ? `${quarter}-${year.slice(-2)}` : `${MONTHS_CAL[month - 1]} ${year.slice(-2)}`);
+
+      const mSeries = d.monthlySeries || [];
+      const mLabels = mSeries.map(x => `${MONTHS_CAL[x.month - 1]} ${String(x.year).slice(-2)}`);
+      const sArr = d.bySite || [];
+      const sLabels = sArr.map(x => x.code);
+
       if (currentView === 'safety') {
-        drawChart('c_saf_take5', 'bar', MONTHS_CAL, [{
-          data: scaleArr([100,100,100,100,100,90,95,100,93,78,100,100], f, true),
-          backgroundColor: barBlue, barPercentage: 0.55
-        }], { isPercent: true, maxY: 120 });
+        drawChart('c_saf_take5', 'bar', mLabels, [{ data: mSeries.map(x => x.take5Pct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawChart('c_saf_sao', 'bar', mLabels, [{ data: mSeries.map(x => x.saoPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawChart('c_saf_ripit', 'bar', mLabels, [{ data: mSeries.map(x => x.ripitPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawChart('c_saf_lccv', 'bar', mLabels, [{ data: mSeries.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
 
-        drawChart('c_saf_sao', 'bar', MONTHS_CAL, [{
-          data: scaleArr([100,100,100,100,90,100,100,100,88,100,98,100], f, true),
-          backgroundColor: barBlue, barPercentage: 0.55
-        }], { isPercent: true, minY: 80, maxY: 105 });
+        // KPI Boxes (Langsung dari agregasi Google Sheets)
+        const k = d.kpi;
+        document.getElementById('kpi_misfire').innerText = k.freeMisfire;
+        document.getElementById('kpi_bogged').innerText = k.freeBogged;
+        document.getElementById('kpi_freetri').innerText = k.freeTri;
+        document.getElementById('kpi_shaers').innerText = k.openShaers;
+        document.getElementById('kpi_lccv_tva').innerText = `${k.lccvTarget}/${k.lccvActual} (${k.lccvPct}%)`;
+        document.getElementById('kpi_gemba_tva').innerText = `${k.gembaTarget}/${k.gembaActual} (${k.gembaPct}%)`;
+        document.getElementById('kpi_lccv_open').innerText = k.lccvOpen;
+        document.getElementById('kpi_lccv_close').innerText = k.lccvClose;
 
-        drawChart('c_saf_ripit', 'bar', MONTHS_CAL, [{
-          data: scaleArr([100,100,100,100,80,100,100,100,100,100,100,100], f, true),
-          backgroundColor: barBlue, barPercentage: 0.55
-        }], { isPercent: true, maxY: 120 });
+        drawChart('c_saf_ccv', 'bar', sLabels, [{ data: sArr.map(x => x.ccvPct), backgroundColor: barBlue, barPercentage: 0.5 }], { isPercent: true, maxY: 120 });
+        drawChart('c_saf_mrm', 'bar', sLabels, [{ data: sArr.map(x => x.mrmPct), backgroundColor: barBlue, barPercentage: 0.5 }], { isPercent: true, maxY: 120 });
+        drawChart('c_saf_audit', 'bar', sLabels, [{ data: sArr.map(x => x.auditPct), backgroundColor: barBlue, barPercentage: 0.5 }], { isPercent: true, maxY: 120 });
+        drawChart('c_saf_hazalert', 'bar', sLabels, [
+          { label: 'Received', data: sArr.map(x => x.hazRec), backgroundColor: barBlue },
+          { label: 'Communicated', data: sArr.map(x => x.hazComm), backgroundColor: barOrange }
+        ]);
 
-        drawChart('c_saf_lccv', 'bar', MONTHS_CAL, [{
-          data: scaleArr([7,6,7,7,9,10,11,12,14,13,11,10], f, false),
-          backgroundColor: barBlue, barPercentage: 0.55
-        }], { maxY: 16 });
-
-        // KPI Boxes
-        document.getElementById('kpi_misfire').innerText = Math.round(3529 + (meta.year - 2026) * 365);
-        document.getElementById('kpi_bogged').innerText = Math.round(3989 + (meta.year - 2026) * 365);
-        document.getElementById('kpi_freetri').innerText = Math.round(4009 + (meta.year - 2026) * 365);
-        document.getElementById('kpi_shaers').innerText = Math.max(0, Math.round(3 * f.siteFactor));
-
-        const targetLccv = Math.max(1, Math.round(84 * f.siteFactor));
-        const actualLccv = Math.round(48 * f.siteFactor * f.periodSeed);
-        document.getElementById('kpi_lccv_tva').innerText = `${targetLccv}/${actualLccv} (${Math.round((actualLccv / targetLccv) * 100)}%)`;
-
-        const targetGemba = Math.max(1, Math.round(102 * f.siteFactor));
-        const actualGemba = Math.round(72 * f.siteFactor * f.periodSeed);
-        document.getElementById('kpi_gemba_tva').innerText = `${targetGemba}/${actualGemba} (${Math.round((actualGemba / targetGemba) * 100)}%)`;
-
-        document.getElementById('kpi_lccv_open').innerText = Math.max(0, Math.round(2 * f.siteFactor));
-        document.getElementById('kpi_lccv_close').innerText = Math.max(0, Math.round(22 * f.siteFactor));
-
-        // Row 4: CCV, MRM, Internal Audit, Hazard Alert
-        drawChart('c_saf_ccv', 'bar', SITE_CODES, [{
-          data: scaleSiteArr([100,100,100,100,100,100,100], f, true),
-          backgroundColor: barBlue, barPercentage: 0.5
-        }], { isPercent: true, maxY: 120 });
-
-        drawChart('c_saf_mrm', 'bar', SITE_CODES, [{
-          data: scaleSiteArr([100,100,100,100,100,100,100], f, true),
-          backgroundColor: barBlue, barPercentage: 0.5
-        }], { isPercent: true, maxY: 120 });
-
-        drawChart('c_saf_audit', 'bar', SITE_CODES, [{
-          data: scaleSiteArr([100,100,100,100,100,100,100], f, true),
-          backgroundColor: barBlue, barPercentage: 0.5
-        }], { isPercent: true, maxY: 120 });
-
-        drawChart('c_saf_hazalert', 'bar', SITE_CODES, [
-          { label: 'Received', data: scaleSiteArr([4,4,4,4,4,4,4], f, false), backgroundColor: barBlue },
-          { label: 'Communicated', data: scaleSiteArr([3,2,2,4,4,4,4], f, false), backgroundColor: barOrange }
-        ], { maxY: 5 });
-
-        // Row 5: LCCV Progress by Inspection, LCCV Progress by Site, GEMBA, GEMBA By Site
         const ccLabels = [
           'Process Safety...', 'Unplanned Initiation...', 'Storage & Handling...', 'Explosion - MPU...',
           'Fall from Heights', 'Confined Space Entry', 'Entanglement...', 'Contact w/ Electricity',
           'Lifting Operations', 'Fire', 'Stored Energy', 'Exposure Hazardous...',
           'Employee Health...', 'Structural Failure', 'Safe Vehicle Op.'
         ];
-        drawChart('c_saf_lccv_insp', 'bar', ccLabels, [{
-          data: scaleArr([7,7,0,6,5,3,3,1,2,1,0,1,1,1,7], f, false),
-          backgroundColor: barBlue, barPercentage: 0.55
-        }], { maxY: 8 });
+        drawChart('c_saf_lccv_insp', 'bar', ccLabels, [{ data: d.lccvByCC || [], backgroundColor: barBlue, barPercentage: 0.55 }]);
 
-        const lccvSites = [
-          'KSI Workshop Bandung', 'BBP Plant Sanga-Sanga', 'Baleh DAM', 'Binungan',
-          'Gurimbang', 'Sambarata', 'Lati', 'Trust Melak', 'BSS Melak', 'Martabe', 'MSM / TTN'
-        ];
-        drawChart('c_saf_lccv_site', 'bar', lccvSites, [{
-          data: [12,8,9,6,8,11,14,8,14,11,14],
-          backgroundColor: barBlue, barPercentage: 0.55
-        }], { horizontal: true, maxY: 16 });
+        // LCCV Progress by Site (100% cocok dengan KPI LCCV Actual!)
+        drawChart('c_saf_lccv_site', 'bar', sLabels, [{ data: sArr.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.55 }], { horizontal: true });
 
-        drawChart('c_saf_gemba', 'bar', MONTHS_CAL, [{
-          data: scaleArr([6,7,3,9,1,9,6,6,9,5,3,6], f, false),
-          backgroundColor: barBlue, barPercentage: 0.55
-        }], { maxY: 10 });
-
-        drawChart('c_saf_gemba_site', 'bar', SITE_CODES, [{
-          data: scaleSiteArr([1,2,1,5,3,4,5], f, false),
-          backgroundColor: barBlue, barPercentage: 0.45
-        }], { maxY: 6 });
+        drawChart('c_saf_gemba', 'bar', mLabels, [{ data: mSeries.map(x => x.gembaActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
+        drawChart('c_saf_gemba_site', 'bar', sLabels, [{ data: sArr.map(x => x.gembaActual), backgroundColor: barBlue, barPercentage: 0.45 }]);
       }
 
       if (currentView === 'health') {
-        document.getElementById('t_hlt_m1').innerText = `Take5 MTD-${meta.shortSuffix}`;
-        document.getElementById('t_hlt_m2').innerText = `SAO MTD-${meta.shortSuffix}`;
-        document.getElementById('t_hlt_m3').innerText = `Ripit MTD-${meta.shortSuffix}`;
-        document.getElementById('t_hlt_m4').innerText = `LCCV MTD-${meta.shortSuffix}`;
+        document.getElementById('t_hlt_m1').innerText = `Take5 (${suffix})`;
+        document.getElementById('t_hlt_m2').innerText = `SAO (${suffix})`;
+        document.getElementById('t_hlt_m3').innerText = `Ripit (${suffix})`;
+        document.getElementById('t_hlt_m4').innerText = `LCCV (${suffix})`;
 
-        drawChart('c_hlt_take5', 'bar', MONTHS_CAL, [{
-          data: scaleArr([100,100,100,100,100,90,95,100,93,78,100,100], f, true),
-          backgroundColor: barBlue, barPercentage: 0.55
-        }], { isPercent: true, maxY: 120 });
+        document.getElementById('hlt_kpi_misfire').innerText = d.kpi.freeMisfire;
+        document.getElementById('hlt_kpi_se').innerText = sArr.reduce((sum, x) => sum + x.seIncident, 0);
+        document.getElementById('hlt_kpi_site').innerText = selectedSites.includes('INDONESIA') ? 'INDONESIA' : selectedSites.join(', ');
 
-        drawChart('c_hlt_sao', 'bar', MONTHS_CAL, [{
-          data: scaleArr([100,100,100,100,90,100,100,100,88,100,98,100], f, true),
-          backgroundColor: barBlue, barPercentage: 0.55
-        }], { isPercent: true, minY: 80, maxY: 105 });
+        drawChart('c_hlt_take5', 'bar', mLabels, [{ data: mSeries.map(x => x.take5Pct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawChart('c_hlt_sao', 'bar', mLabels, [{ data: mSeries.map(x => x.saoPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawChart('c_hlt_ripit', 'bar', mLabels, [{ data: mSeries.map(x => x.ripitPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawChart('c_hlt_lccv', 'bar', mLabels, [{ data: mSeries.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
 
-        drawChart('c_hlt_ripit', 'bar', MONTHS_CAL, [{
-          data: scaleArr([100,100,100,100,80,100,100,100,100,100,100,100], f, true),
-          backgroundColor: barBlue, barPercentage: 0.55
-        }], { isPercent: true, maxY: 120 });
-
-        drawChart('c_hlt_lccv', 'bar', ['1','2','3','4','5','6','7','8','9','10','11','12'], [{
-          data: scaleArr([7,6,7,7,9,10,11,12,14,13,11,10], f, false),
-          backgroundColor: barBlue, barPercentage: 0.55
-        }], { maxY: 16 });
-
-        drawChart('c_hlt_mtd_take5', 'bar', SITE_CODES, [{
-          data: scaleSiteArr([92,90,80,82,85,82,93], f, false),
-          backgroundColor: barBlue, barPercentage: 0.45
-        }], { minY: 70, maxY: 95 });
-
-        drawChart('c_hlt_mtd_sao', 'bar', SITE_CODES, [{
-          data: scaleSiteArr([87,89,82,100,88,81,91], f, false),
-          backgroundColor: barBlue, barPercentage: 0.45
-        }], { maxY: 120 });
-
-        drawChart('c_hlt_mtd_ripit', 'bar', SITE_CODES, [{
-          data: scaleSiteArr([94,98,100,90,95,95,80], f, false),
-          backgroundColor: barBlue, barPercentage: 0.45
-        }], { maxY: 120 });
-
-        drawChart('c_hlt_mtd_lccv', 'bar', SITE_CODES, [{
-          data: scaleSiteArr([1,0,1,1,1,2,0], f, false),
-          backgroundColor: barBlue, barPercentage: 0.45
-        }], { maxY: 3 });
+        drawChart('c_hlt_mtd_take5', 'bar', sLabels, [{ data: sArr.map(x => x.take5Pct), backgroundColor: barBlue, barPercentage: 0.45 }], { isPercent: true, maxY: 120 });
+        drawChart('c_hlt_mtd_sao', 'bar', sLabels, [{ data: sArr.map(x => x.saoPct), backgroundColor: barBlue, barPercentage: 0.45 }], { isPercent: true, maxY: 120 });
+        drawChart('c_hlt_mtd_ripit', 'bar', sLabels, [{ data: sArr.map(x => x.ripitPct), backgroundColor: barBlue, barPercentage: 0.45 }], { isPercent: true, maxY: 120 });
+        drawChart('c_hlt_mtd_lccv', 'bar', sLabels, [{ data: sArr.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.45 }]);
       }
 
       if (currentView === 'env') {
-        document.getElementById('t_env_m1').innerText = `Enviromental Inspection -${meta.shortSuffix}`;
-        document.getElementById('t_env_m2').innerText = `Penggunaan Air-${meta.shortSuffix}`;
-        document.getElementById('t_env_m3').innerText = `Penggunaan Solar-${meta.shortSuffix}`;
-        document.getElementById('t_env_m4').innerText = `Penggunaan Energi Listrik-${meta.shortSuffix}`;
+        document.getElementById('t_env_m1').innerText = `Enviromental Inspection (${suffix})`;
+        document.getElementById('t_env_m2').innerText = `Penggunaan Air m³ (${suffix})`;
+        document.getElementById('t_env_m3').innerText = `Penggunaan Solar KL (${suffix})`;
+        document.getElementById('t_env_m4').innerText = `Energi Listrik MWh (${suffix})`;
+        document.getElementById('t_env_co2fy').innerText = `CO2E (${suffix})`;
 
-        drawChart('c_env_insp', 'bar', MONTHS_CAL, [{
-          data: scaleArr([100,100,100,100,100,90,95,100,93,78,100,100], f, true),
-          backgroundColor: barBlue, barPercentage: 0.55
-        }], { isPercent: true, maxY: 120 });
+        drawChart('c_env_insp', 'bar', mLabels, [{ data: mSeries.map(x => x.envInspPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawChart('c_env_air', 'bar', mLabels, [{ data: mSeries.map(x => x.air), backgroundColor: barBlue, barPercentage: 0.55 }]);
+        drawChart('c_env_solar', 'bar', mLabels, [{ data: mSeries.map(x => x.solar), backgroundColor: barBlue, barPercentage: 0.55 }]);
+        drawChart('c_env_listrik', 'bar', mLabels, [{ data: mSeries.map(x => x.listrik), backgroundColor: barBlue, barPercentage: 0.55 }]);
 
-        drawChart('c_env_air', 'bar', MONTHS_CAL, [{
-          data: scaleArr([100,100,100,100,90,100,100,100,88,100,98,100], f, true),
-          backgroundColor: barBlue, barPercentage: 0.55
-        }], { isPercent: true, minY: 80, maxY: 105 });
+        drawChart('c_env_site_insp', 'bar', sLabels, [{ data: sArr.map(x => x.envInspPct), backgroundColor: barBlue, barPercentage: 0.45 }], { isPercent: true, maxY: 120 });
+        drawChart('c_env_site_air', 'bar', sLabels, [{ data: sArr.map(x => x.air), backgroundColor: barBlue, barPercentage: 0.45 }]);
+        drawChart('c_env_site_solar', 'bar', sLabels, [{ data: sArr.map(x => x.solar), backgroundColor: barBlue, barPercentage: 0.45 }]);
+        drawChart('c_env_site_listrik', 'bar', sLabels, [{ data: sArr.map(x => x.listrik), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        drawChart('c_env_solar', 'bar', MONTHS_CAL, [{
-          data: scaleArr([100,100,100,100,80,100,100,100,100,100,100,100], f, true),
-          backgroundColor: barBlue, barPercentage: 0.55
-        }], { isPercent: true, maxY: 120 });
-
-        drawChart('c_env_listrik', 'bar', ['1','2','3','4','5','6','7','8','9','10','11','12'], [{
-          data: scaleArr([7,6,7,7,9,10,11,12,14,13,11,10], f, false),
-          backgroundColor: barBlue, barPercentage: 0.55
-        }], { maxY: 16 });
-
-        drawChart('c_env_site_insp', 'bar', SITE_CODES, [{
-          data: scaleSiteArr([92,90,80,82,85,82,93], f, false),
-          backgroundColor: barBlue, barPercentage: 0.45
-        }], { minY: 70, maxY: 95 });
-
-        drawChart('c_env_site_air', 'bar', SITE_CODES, [{
-          data: scaleSiteArr([87,89,82,100,88,81,91], f, false),
-          backgroundColor: barBlue, barPercentage: 0.45
-        }], { maxY: 120 });
-
-        drawChart('c_env_site_solar', 'bar', SITE_CODES, [{
-          data: scaleSiteArr([94,98,100,90,95,95,80], f, false),
-          backgroundColor: barBlue, barPercentage: 0.45
-        }], { maxY: 120 });
-
-        drawChart('c_env_site_listrik', 'bar', SITE_CODES, [{
-          data: scaleSiteArr([1,0,1,1,1,2,0], f, false),
-          backgroundColor: barBlue, barPercentage: 0.45
-        }], { maxY: 3 });
-
-        drawChart('c_env_co2_fy', 'line', SITE_CODES, [{
-          data: scaleSiteArr([92,90,80,82,85,82,93], f, false),
-          borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3
-        }], { minY: 70, maxY: 95 });
-
-        drawChart('c_env_co2_yr', 'line', SITE_CODES, [{
-          data: scaleSiteArr([87,89,82,100,88,81,91], f, false),
-          borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3
-        }], { maxY: 120 });
-
-        drawChart('c_env_co2_ytd', 'bar', SITE_CODES, [{
-          data: scaleSiteArr([94,98,100,90,95,95,80], f, false),
-          backgroundColor: barBlue, barPercentage: 0.45
-        }], { maxY: 120 });
-
-        drawChart('c_env_b3', 'bar', SITE_CODES, [{
-          data: scaleSiteArr([1,0,1,1,1,2,0], f, false),
-          backgroundColor: barBlue, barPercentage: 0.45
-        }], { maxY: 3 });
+        drawChart('c_env_co2_fy', 'line', sLabels, [{ data: sArr.map(x => x.co2Fy), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
+        drawChart('c_env_co2_yr', 'line', sLabels, [{ data: sArr.map(x => x.co2Prev), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
+        drawChart('c_env_co2_ytd', 'bar', sLabels, [
+          { label: 'Periode Ini', data: sArr.map(x => x.co2Fy), backgroundColor: barBlue },
+          { label: 'Tahun Lalu', data: sArr.map(x => x.co2Prev), backgroundColor: barOrange }
+        ]);
+        drawChart('c_env_b3', 'bar', sLabels, [{ data: sArr.map(x => x.limbahB3), backgroundColor: barBlue, barPercentage: 0.45 }], { decimals: 1 });
       }
 
       if (currentView === 'lagging') {
-        document.getElementById('t_lag_se').innerText = `SE incident ${meta.shortSuffix}`;
-        document.getElementById('t_lag_inc').innerText = `Incident ${meta.shortSuffix}`;
+        document.getElementById('t_lag_se').innerText = `SE Incident (${suffix})`;
+        document.getElementById('t_lag_inc').innerText = `Incident (${suffix})`;
 
-        // Rolling 12-Month Rate (Basis 1.000.000)
-        drawChart('c_lag_trifr', 'line', MONTHS_CAL, [{
-          data: [1.15,1.08,1.01,0.94,0.87,0.80,0.73,0.66,0.59,0.52,0.45,0.00],
-          borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2
-        }], { decimals: 2, maxY: 1.4 });
+        drawChart('c_lag_trifr', 'line', mLabels, [{ data: mSeries.map(x => x.trifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
+        drawChart('c_lag_ltifr', 'line', mLabels, [{ data: mSeries.map(x => x.ltifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
+        drawChart('c_lag_faifr', 'line', mLabels, [{ data: mSeries.map(x => x.faifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
+        drawChart('c_lag_mtifr', 'line', mLabels, [{ data: mSeries.map(x => x.mtifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
 
-        drawChart('c_lag_ltifr', 'line', MONTHS_CAL, [{
-          data: [0.72,0.65,0.58,0.51,0.44,0.37,0.30,0.23,0.16,0.09,0.02,0.00],
-          borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2
-        }], { decimals: 2, maxY: 0.8 });
+        drawChart('c_lag_se_m', 'bar', mLabels, [{ data: mSeries.map(x => x.seIncident), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_se_s', 'bar', sLabels, [{ data: sArr.map(x => x.seIncident), backgroundColor: barBlue, barPercentage: 0.45 }]);
+        drawChart('c_lag_inc_m', 'bar', mLabels, [{ data: mSeries.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_inc_s', 'bar', sLabels, [{ data: sArr.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        drawChart('c_lag_faifr', 'line', MONTHS_CAL, [{
-          data: [1.17,1.10,1.03,0.96,0.89,0.82,0.75,0.68,0.61,0.54,0.47,0.00],
-          borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2
-        }], { decimals: 2, maxY: 1.4 });
+        drawChart('c_lag_open_act', 'bar', sLabels, [{ data: sArr.map(x => x.openShaers), backgroundColor: barBlue, barPercentage: 0.45 }]);
+        drawChart('c_lag_overdue', 'bar', sLabels, [{ data: sArr.map(x => x.overdueInv), backgroundColor: barBlue, barPercentage: 0.45 }]);
+        drawChart('c_lag_crude', 'bar', mLabels, [{ data: mSeries.map(x => x.crudeMorb), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawChart('c_lag_morb', 'line', mLabels, [{ data: mSeries.map(x => x.morbFreq), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
 
-        drawChart('c_lag_mtifr', 'line', ['1','2','3','4','5','6','7','8','9','10','11','12'], [{
-          data: [3.12,3.05,2.98,2.91,2.84,2.77,2.70,2.63,2.56,2.49,2.42,0.00],
-          borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2
-        }], { decimals: 2, maxY: 3.5 });
+        drawChart('c_lag_abs', 'line', mLabels, [{ data: mSeries.map(x => x.absSeverity), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
+        drawChart('c_lag_spell', 'line', mLabels, [{ data: mSeries.map(x => x.spellSeverity), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
+        drawChart('c_lag_pak', 'bar', mLabels, [{ data: mSeries.map(x => x.pakRate), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 100 });
+        drawChart('c_lag_work', 'bar', mLabels, [{ data: mSeries.map(x => x.workability), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
 
-        // Row 2: SE Incident & Incident
-        drawChart('c_lag_se_m', 'bar', MONTHS_CAL, [{
-          data: scaleArr([1,1,1,1,2,2,3,1,1,1,1,1], f, false),
-          backgroundColor: barBlue, barPercentage: 0.5
-        }], { maxY: 3.5 });
-
-        drawChart('c_lag_se_s', 'bar', SITE_CODES, [{
-          data: scaleSiteArr([2,4,1,4,0,2,3], f, false),
-          backgroundColor: barBlue, barPercentage: 0.45
-        }], { maxY: 5 });
-
-        drawChart('c_lag_inc_m', 'bar', MONTHS_CAL, [{
-          data: scaleArr([4,3,2,4,4,1,1,1,1,1,1,1], f, false),
-          backgroundColor: barBlue, barPercentage: 0.5
-        }], { maxY: 5 });
-
-        drawChart('c_lag_inc_s', 'bar', SITE_CODES, [{
-          data: scaleSiteArr([5,1,3,0,1,5,4], f, false),
-          backgroundColor: barBlue, barPercentage: 0.45
-        }], { maxY: 6 });
-
-        // Row 3: Open Action, Overdue Investigation, Crude Morbidity, Morbidity Freq
-        drawChart('c_lag_open_act', 'bar', SITE_CODES, [{
-          data: scaleSiteArr([5,0,3,3,0,5,5], f, false),
-          backgroundColor: barBlue, barPercentage: 0.45
-        }], { maxY: 6 });
-
-        drawChart('c_lag_overdue', 'bar', SITE_CODES, [{
-          data: scaleSiteArr([1,0,1,2,0,1,1], f, false),
-          backgroundColor: barBlue, barPercentage: 0.45
-        }], { maxY: 3 });
-
-        drawChart('c_lag_crude', 'bar', MONTHS_CAL, [{
-          data: [100,100,100,100,100,100,100,100,100,100,100,100],
-          backgroundColor: barBlue, barPercentage: 0.55
-        }], { isPercent: true, maxY: 120 });
-
-        drawChart('c_lag_morb', 'line', MONTHS_CAL, [{
-          data: [1541,1549,1848,1933,1766,1596,1737,2030,1544,1950,1620,1870],
-          borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3
-        }], { maxY: 2500 });
-
-        // Row 4: Absence Severity, Spell Severity, PAK Rate, Workability Ratio
-        drawChart('c_lag_abs', 'line', MONTHS_CAL, [{
-          data: [1972,1579,2008,1736,1821,1786,1614,1892,1767,1598,1718,1876],
-          borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3
-        }], { maxY: 2500 });
-
-        drawChart('c_lag_spell', 'line', MONTHS_CAL, [{
-          data: [5,3,7,7,6,1,1,7,0,7,3,3],
-          borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3
-        }], { maxY: 8 });
-
-        drawChart('c_lag_pak', 'bar', MONTHS_CAL, [{
-          data: [0,0,0,0,0,0,0,0,0,0,0,0],
-          backgroundColor: barBlue, barPercentage: 0.55
-        }], { isPercent: true, maxY: 100 });
-
-        drawChart('c_lag_work', 'bar', MONTHS_CAL, [{
-          data: [100,100,100,100,100,100,100,100,100,100,100,100],
-          backgroundColor: barBlue, barPercentage: 0.55
-        }], { isPercent: true, maxY: 120 });
-
-        // Row 5: Spill Incident & MOC Status
-        drawChart('c_lag_spill', 'bar', MONTHS_CAL, [{
-          data: scaleArr([5,5,1,4,3,4,1,0,1,5,2,1], f, false),
-          backgroundColor: barBlue, barPercentage: 0.5
-        }], { maxY: 6 });
-
-        drawChart('c_lag_moc', 'bar', SITE_CODES, [
-          { label: 'MOC Open', data: scaleSiteArr([1,1,0,2,2,1,1], f, false), backgroundColor: barBlue },
-          { label: 'MOC Close', data: scaleSiteArr([4,4,5,6,1,1,4], f, false), backgroundColor: barOrange }
-        ], { maxY: 7 });
+        drawChart('c_lag_spill', 'bar', mLabels, [{ data: mSeries.map(x => x.spill), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_moc', 'bar', sLabels, [
+          { label: 'MOC Open', data: sArr.map(x => x.mocOpen), backgroundColor: barBlue },
+          { label: 'MOC Close', data: sArr.map(x => x.mocClose), backgroundColor: barOrange }
+        ]);
       }
     }
 
@@ -1059,13 +870,39 @@
       const toast = document.getElementById('toast');
       btn.disabled = true;
       toast.style.color = '#0F2537';
-      toast.innerText = 'Menyimpan data ke Google Sheets...';
+      toast.innerText = 'Menyimpan data site & menghitung ulang konsolidasi INDONESIA...';
 
       const payload = {
         site: document.getElementById('inSite').value,
         bulan: document.getElementById('inBulan').value,
         tahun: document.getElementById('inTahun').value,
         inputBy: document.getElementById('inBy').value,
+        take5Target: document.getElementById('inT5T').value,
+        take5Actual: document.getElementById('inT5A').value,
+        saoTarget: document.getElementById('inSaoT').value,
+        saoActual: document.getElementById('inSaoA').value,
+        ripitTarget: document.getElementById('inRipT').value,
+        ripitActual: document.getElementById('inRipA').value,
+        lccvTarget: document.getElementById('inLccvT').value,
+        lccvActual: document.getElementById('inLccvA').value,
+        lccvOpen: document.getElementById('inLccvOpen').value,
+        lccvClose: document.getElementById('inLccvClose').value,
+        gembaTarget: document.getElementById('inGembaT').value,
+        gembaActual: document.getElementById('inGembaA').value,
+        ccvPct: document.getElementById('inCcv').value,
+        mrmPct: document.getElementById('inMrm').value,
+        auditPct: document.getElementById('inAudit').value,
+        hazReceived: document.getElementById('inHazR').value,
+        hazComm: document.getElementById('inHazC').value,
+        freeMisfire: document.getElementById('inFreeMf').value,
+        freeBogged: document.getElementById('inFreeBg').value,
+        freeTri: document.getElementById('inFreeTri').value,
+        envInspPct: document.getElementById('inEnvPct').value,
+        airM3: document.getElementById('inAir').value,
+        solarKL: document.getElementById('inSolar').value,
+        listrikMWh: document.getElementById('inListrik').value,
+        co2Ton: document.getElementById('inCo2').value,
+        limbahB3: document.getElementById('inB3').value,
         manHours: document.getElementById('inMh').value,
         fatality: document.getElementById('inFat').value,
         lti: document.getElementById('inLti').value,
@@ -1075,11 +912,18 @@
         nearMiss: document.getElementById('inNm').value,
         propertyDamage: document.getElementById('inPd').value,
         lostDays: document.getElementById('inLd').value,
-        take5: document.getElementById('inTake5').value,
-        ptaSao: document.getElementById('inPta').value,
-        hazardReport: document.getElementById('inHaz').value,
-        inspeksi: document.getElementById('inInsp').value,
-        lccv: document.getElementById('inLccv').value
+        seIncident: document.getElementById('inSe').value,
+        spillIncident: document.getElementById('inSpill').value,
+        openShaers: document.getElementById('inOpenAct').value,
+        overdueInv: document.getElementById('inOverdue').value,
+        mocOpen: document.getElementById('inMocO').value,
+        mocClose: document.getElementById('inMocC').value,
+        crudeMorb: document.getElementById('inCrude').value,
+        morbFreq: document.getElementById('inMorbF').value,
+        absSeverity: document.getElementById('inAbsS').value,
+        spellSeverity: document.getElementById('inSpellS').value,
+        pakRate: document.getElementById('inPak').value,
+        workability: document.getElementById('inWork').value
       };
 
       try {
@@ -1091,6 +935,10 @@
         const json = await res.json();
         toast.style.color = json.status === 'success' ? '#15803D' : '#DC2626';
         toast.innerText = json.message;
+
+        if (json.status === 'success') {
+          await fetchDashboardData();
+        }
       } catch (err) {
         toast.style.color = '#DC2626';
         toast.innerText = 'Gagal terhubung ke server: ' + err.message;
