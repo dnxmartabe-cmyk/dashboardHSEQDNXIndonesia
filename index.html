@@ -200,7 +200,7 @@
     }
     .kpi-table td.text-kpi { font-size: 1.2rem; }
 
-    /* PIRAMIDA INCIDENT */
+    /* INFOGRAFIS / PIRAMIDA INCIDENT */
     .pyramid-card {
       background: #EAE5DF;
       border: 2px solid #000;
@@ -261,7 +261,7 @@
     <div class="top-nav">
       <div class="nav-group">
         <button class="nav-btn active" onclick="switchView('lagging', this)">1. Lagging Indicator</button>
-        <button class="nav-btn" onclick="switchView('pyramid', this)">2. Piramida Incident</button>
+        <button class="nav-btn" onclick="switchView('pyramid', this)">2. Infografis</button>
         <button class="nav-btn" onclick="switchView('leading', this)">3. Leading Indicator</button>
         <button class="nav-btn" onclick="switchView('health', this)">4. Health Performance</button>
         <button class="nav-btn" onclick="switchView('env', this)">5. Environmental Performance</button>
@@ -285,7 +285,7 @@
       <div class="field">
         <label>Rentang Waktu</label>
         <select id="filterRange" onchange="onRangeChange()">
-          <option value="Yearly">Yearly</option>
+          <option value="Yearly">Yearly (Semua Tahun FY22–FY26)</option>
           <option value="Quarterly">Quarterly</option>
           <option value="Monthly" selected>Monthly</option>
         </select>
@@ -301,8 +301,13 @@
         </select>
       </div>
 
-      <div class="field">
-        <label>Tahun Kalender (FY)</label>
+      <div class="field" id="wrapMonth" style="display:flex;">
+        <label>Pilih Bulan</label>
+        <select id="filterMonth" onchange="fetchDashboardData()"></select>
+      </div>
+
+      <div class="field" id="wrapYear">
+        <label>Tahun Buku (FY)</label>
         <select id="filterYear" onchange="onYearChange()">
           <option value="2022">2022 (FY22)</option>
           <option value="2023">2023 (FY23)</option>
@@ -339,51 +344,51 @@
       </div>
     </div>
 
-    <!-- TAB 2: PIRAMIDA INCIDENT -->
+    <!-- TAB 2: INFOGRAFIS (PIRAMIDA INCIDENT) -->
     <div id="view-pyramid" class="excel-sheet">
-      <div class="excel-banner-title">Piramida Incident From HSEQ DEPT</div>
+      <div class="excel-banner-title">Infografis Piramida Incident From HSEQ DEPT</div>
       <div class="pyramid-card">
         <div class="pyramid-sub" id="pyr_subtitle">Total Jam Kerja: - Jam • Basis Frequency Rate: 1.000.000 Jam Kerja</div>
         <div class="pyramid-stage">
           <svg viewBox="0 0 920 560" width="920" height="560" style="max-width:100%; height:auto;">
             <!-- Tier 1: Fatality (Merah) -->
-            <polygon points="360,22 296,108 424,108" fill="#FF0000" stroke="#FFFFFF" stroke-width="3"/>
-            <text x="360" y="66" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">Fatality</text>
-            <text id="pyr_fat" x="360" y="92" text-anchor="middle" fill="#000000" font-weight="800" font-size="18">0</text>
+            <polygon points="360,22 418,108 302,108" fill="#FF0000" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+            <text x="360" y="68" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">Fatality</text>
+            <text id="pyr_fat" x="360" y="94" text-anchor="middle" fill="#000000" font-weight="800" font-size="18">0</text>
 
             <!-- Tier 2: LWC / MTC / RWI (Oranye) -->
-            <polygon points="296,108 424,108 232,194 488,194" fill="#F59E0B" stroke="#FFFFFF" stroke-width="3"/>
+            <polygon points="302,108 418,108 476,194 244,194" fill="#F59E0B" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
             <text x="360" y="133" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">LWC / MTC / RWI</text>
             <text id="pyr_lwc_cnt" x="360" y="160" text-anchor="middle" fill="#000000" font-weight="800" font-size="18">0</text>
             <text id="pyr_lwc_rate" x="360" y="182" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="13">(0.00)</text>
 
             <!-- Garis & Kotak Total Recordable Injuries / Incidents -->
-            <line x1="382" y1="26" x2="592" y2="26" stroke="#0F2537" stroke-width="2.5" stroke-dasharray="6,4"/>
-            <polygon points="592,21 603,26 592,31" fill="#0F2537"/>
-            <line x1="496" y1="190" x2="592" y2="190" stroke="#0F2537" stroke-width="2.5" stroke-dasharray="6,4"/>
-            <polygon points="592,185 603,190 592,195" fill="#0F2537"/>
+            <line x1="378" y1="26" x2="622" y2="26" stroke="#0F2537" stroke-width="2.5" stroke-dasharray="6,4"/>
+            <polygon points="622,21 633,26 622,31" fill="#0F2537"/>
+            <line x1="486" y1="190" x2="622" y2="190" stroke="#0F2537" stroke-width="2.5" stroke-dasharray="6,4"/>
+            <polygon points="622,185 633,190 622,195" fill="#0F2537"/>
 
-            <rect x="608" y="22" width="215" height="172" fill="#DE6B35" stroke="#5C2B14" stroke-width="2"/>
-            <text x="715" y="62" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="16">Total</text>
-            <text x="715" y="84" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="16">Recordable</text>
-            <text x="715" y="106" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="16">Injuries /</text>
-            <text x="715" y="128" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="16">Incidents</text>
-            <text id="pyr_tri_box" x="715" y="164" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="18">0 (0.00)</text>
+            <rect x="638" y="22" width="215" height="172" fill="#DE6B35" stroke="#5C2B14" stroke-width="2"/>
+            <text x="745" y="62" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="16">Total</text>
+            <text x="745" y="84" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="16">Recordable</text>
+            <text x="745" y="106" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="16">Injuries /</text>
+            <text x="745" y="128" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="16">Incidents</text>
+            <text id="pyr_tri_box" x="745" y="164" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="18">0 (0.00)</text>
 
             <!-- Tier 3: FAI (Biru) -->
-            <polygon points="232,194 488,194 168,280 552,280" fill="#0095D9" stroke="#FFFFFF" stroke-width="3"/>
+            <polygon points="244,194 476,194 534,280 186,280" fill="#0095D9" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
             <text x="360" y="220" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">FAI</text>
             <text id="pyr_fai_cnt" x="360" y="248" text-anchor="middle" fill="#000000" font-weight="800" font-size="18">0</text>
             <text id="pyr_fai_rate" x="360" y="270" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="13">(0.00)</text>
 
             <!-- Tier 4: Property Damage (Kuning) -->
-            <polygon points="168,280 552,280 104,366 616,366" fill="#FFD100" stroke="#FFFFFF" stroke-width="3"/>
+            <polygon points="186,280 534,280 592,366 128,366" fill="#FFD100" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
             <text x="360" y="306" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">Property Damage</text>
             <text id="pyr_pd_cnt" x="360" y="334" text-anchor="middle" fill="#000000" font-weight="800" font-size="18">0</text>
             <text id="pyr_pd_rate" x="360" y="356" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="13">(0.00)</text>
 
             <!-- Tier 5: Near Miss Report (Hijau Muda) -->
-            <polygon points="104,366 616,366 40,452 680,452" fill="#92BE55" stroke="#FFFFFF" stroke-width="3"/>
+            <polygon points="128,366 592,366 650,452 70,452" fill="#92BE55" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
             <text x="360" y="392" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">Near Miss Report</text>
             <text id="pyr_nm_cnt" x="360" y="420" text-anchor="middle" fill="#000000" font-weight="800" font-size="18">0</text>
             <text id="pyr_nm_rate" x="360" y="442" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="13">(0.00)</text>
@@ -394,15 +399,15 @@
             <text id="pyr_ratio" x="772" y="430" text-anchor="middle" fill="#0F2537" font-weight="800" font-size="15">1 : 0</text>
 
             <!-- Tier 6: Hazards Report (Hijau Tua) -->
-            <polygon points="40,452 680,452 -24,538 744,538" transform="translate(36,0) scale(0.90,1)" fill="#00B050" stroke="#FFFFFF" stroke-width="3"/>
+            <polygon points="70,452 650,452 708,538 12,538" fill="#00B050" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
             <text x="360" y="478" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">Hazards Report</text>
             <text id="pyr_haz_cnt" x="360" y="506" text-anchor="middle" fill="#000000" font-weight="800" font-size="20">0</text>
             <text id="pyr_haz_rate" x="360" y="528" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="13">(0.00)</text>
 
             <!-- Penunjuk & Kotak Inc. SE Hazards -->
-            <line x1="575" y1="504" x2="642" y2="474" stroke="#000000" stroke-width="3"/>
-            <rect x="646" y="458" width="225" height="36" fill="#FFFFFF" stroke="#000000" stroke-width="2.5"/>
-            <text id="pyr_se_haz" x="758" y="481" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">Inc. 0 SE Hazards</text>
+            <line x1="600" y1="504" x2="665" y2="474" stroke="#000000" stroke-width="3"/>
+            <rect x="668" y="458" width="225" height="36" fill="#FFFFFF" stroke="#000000" stroke-width="2.5"/>
+            <text id="pyr_se_haz" x="780" y="481" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">Inc. 0 SE Hazards</text>
           </svg>
         </div>
       </div>
@@ -446,7 +451,6 @@
         </tr>
       </table>
 
-      <!-- Baris Baru: Hazard, SE Hazard, Near Miss, SE Near Miss -->
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">Hazard (Jumlah Ripit)</div><div class="chart-wrap"><canvas id="c_lead_haz_m"></canvas></div></div>
         <div class="chart-card"><div class="chart-title" id="t_lead_haz_s">Hazard per Site</div><div class="chart-wrap"><canvas id="c_lead_haz_s"></canvas></div></div>
@@ -461,7 +465,6 @@
         <div class="chart-card"><div class="chart-title" id="t_lead_senm_s">SE Near Miss per Site</div><div class="chart-wrap"><canvas id="c_lead_senm_s"></canvas></div></div>
       </div>
 
-      <!-- Baris Pindahan dari Lagging: Open Action SHAERS, Overdue Investigation, MOC Status -->
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">Open Action On Shaers</div><div class="chart-wrap"><canvas id="c_lead_open_act"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Overdue Investigation</div><div class="chart-wrap"><canvas id="c_lead_overdue"></canvas></div></div>
@@ -516,7 +519,6 @@
         <div class="chart-card"><div class="chart-title" id="t_hlt_m4">LCCV</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_lccv"></canvas></div></div>
       </div>
 
-      <!-- 6 Indikator Kesehatan Pindahan dari Lagging -->
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">CRUDE MORBIDITY RATE</div><div class="chart-wrap"><canvas id="c_hlt_crude"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">MORBIDITY FREQUENCY RATE</div><div class="chart-wrap"><canvas id="c_hlt_morb"></canvas></div></div>
@@ -555,7 +557,6 @@
         <div class="chart-card"><div class="chart-title">Limbah B3 (Ton)</div><div class="chart-wrap"><canvas id="c_env_b3"></canvas></div></div>
       </div>
 
-      <!-- Spill Incident Pindahan dari Lagging -->
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">Spill Incident</div><div class="chart-wrap"><canvas id="c_env_spill_m"></canvas></div></div>
         <div class="chart-card"><div class="chart-title" id="t_env_spill_s">Spill Incident per Site</div><div class="chart-wrap"><canvas id="c_env_spill_s"></canvas></div></div>
@@ -682,6 +683,7 @@
     window.onload = function() {
       buildSiteMultiSelect();
       updateQuarterLabels();
+      updateMonthLabels();
       fetchDashboardData();
     };
 
@@ -699,8 +701,32 @@
       qSel.value = curQ;
     }
 
+    function updateMonthLabels() {
+      const fy = Number(document.getElementById('filterYear').value);
+      const prevY = fy - 1;
+      const mSel = document.getElementById('filterMonth');
+      const curM = mSel.value || 'ALL';
+      mSel.innerHTML = `
+        <option value="ALL">Semua Bulan (Okt ${prevY} – Sep ${fy})</option>
+        <option value="10">Oktober ${prevY}</option>
+        <option value="11">November ${prevY}</option>
+        <option value="12">Desember ${prevY}</option>
+        <option value="1">Januari ${fy}</option>
+        <option value="2">Februari ${fy}</option>
+        <option value="3">Maret ${fy}</option>
+        <option value="4">April ${fy}</option>
+        <option value="5">Mei ${fy}</option>
+        <option value="6">Juni ${fy}</option>
+        <option value="7">Juli ${fy}</option>
+        <option value="8">Agustus ${fy}</option>
+        <option value="9">September ${fy}</option>
+      `;
+      mSel.value = curM;
+    }
+
     function onYearChange() {
       updateQuarterLabels();
+      updateMonthLabels();
       fetchDashboardData();
     }
 
@@ -757,6 +783,8 @@
     function onRangeChange() {
       const range = document.getElementById('filterRange').value;
       document.getElementById('wrapQuarter').style.display = range === 'Quarterly' ? 'flex' : 'none';
+      document.getElementById('wrapMonth').style.display = range === 'Monthly' ? 'flex' : 'none';
+      document.getElementById('wrapYear').style.display = range === 'Yearly' ? 'none' : 'flex';
       fetchDashboardData();
     }
 
@@ -780,19 +808,24 @@
       const range = document.getElementById('filterRange').value;
       const year = document.getElementById('filterYear').value;
       const quarter = document.getElementById('filterQuarter').value;
+      const month = document.getElementById('filterMonth').value;
 
       badge.innerText = `Menarik data ${sitesParam} dari Google Sheets...`;
 
       try {
-        const qs = `sites=${encodeURIComponent(sitesParam)}&range=${range}&year=${year}&quarter=${quarter}`;
+        const qs = `sites=${encodeURIComponent(sitesParam)}&range=${range}&year=${year}&quarter=${quarter}&month=${month}&_t=${Date.now()}`;
         const res = await fetch(`${API_URL}?${qs}`);
         const json = await res.json();
         cachedPayload = json.data;
 
         const fyShort = `FY${year.slice(-2)}`;
-        const periodText = range === 'Quarterly'
-          ? `${quarter} ${fyShort}`
-          : `${range} ${fyShort} (Okt ${Number(year)-1}–Sep ${year})`;
+        let periodText = `Yearly (FY22 – FY26)`;
+        if (range === 'Quarterly') {
+          periodText = `${quarter} ${fyShort}`;
+        } else if (range === 'Monthly') {
+          const mLabel = document.getElementById('filterMonth').selectedOptions[0].text;
+          periodText = month === 'ALL' ? `Monthly ${fyShort} (Okt ${Number(year)-1}–Sep ${year})` : `${mLabel} (${fyShort})`;
+        }
         badge.innerText = `${sitesParam} • ${periodText}`;
 
         renderChartsFromPayload(cachedPayload);
@@ -895,7 +928,14 @@
       const range = document.getElementById('filterRange').value;
       const year = document.getElementById('filterYear').value;
       const quarter = document.getElementById('filterQuarter').value;
-      const suffix = range === 'Quarterly' ? `${quarter} FY${year.slice(-2)}` : `FY${year.slice(-2)}`;
+      const month = document.getElementById('filterMonth').value;
+      let suffix = 'FY22–FY26';
+      if (range === 'Quarterly') suffix = `${quarter} FY${year.slice(-2)}`;
+      else if (range === 'Monthly') {
+        suffix = month === 'ALL'
+          ? `FY${year.slice(-2)}`
+          : document.getElementById('filterMonth').selectedOptions[0].text;
+      }
 
       const tSeries = d.trendSeries || [];
       const tLabels = tSeries.map(x => x.label);
@@ -928,7 +968,7 @@
       if (currentView === 'pyramid' && d.pyramid) {
         const p = d.pyramid;
         document.getElementById('pyr_subtitle').innerText =
-          `Total Jam Kerja: ${p.manHours.toLocaleString('id-ID')} Jam • Basis Frequency Rate: 1.000.000 Jam Kerja`;
+          `Total Jam Kerja: ${p.manHours.toLocaleString('id-ID')} Jam • Basis Frequency Rate: 1.000.000 Jam Kerja (${suffix})`;
         document.getElementById('pyr_fat').textContent = p.fatality;
         document.getElementById('pyr_lwc_cnt').textContent = p.lwcMtcRwi;
         document.getElementById('pyr_lwc_rate').textContent = `(${p.lwcMtcRwiRate.toFixed(2)})`;
@@ -966,7 +1006,6 @@
         document.getElementById('kpi_lccv_open').innerText = k.lccvOpen;
         document.getElementById('kpi_lccv_close').innerText = k.lccvClose;
 
-        // Hazard, SE Hazard, Near Miss, SE Near Miss
         drawChart('c_lead_haz_m', 'bar', tLabels, [{ data: tSeries.map(x => x.ripitActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
         drawChart('c_lead_haz_s', 'bar', sLabels, [{ data: sArr.map(x => x.ripitActual), backgroundColor: barBlue, barPercentage: 0.45 }]);
         drawChart('c_lead_sehaz_m', 'bar', tLabels, [{ data: tSeries.map(x => x.seHazard), backgroundColor: barBlue, barPercentage: 0.55 }]);
@@ -977,7 +1016,6 @@
         drawChart('c_lead_senm_m', 'bar', tLabels, [{ data: tSeries.map(x => x.seNearMiss), backgroundColor: barBlue, barPercentage: 0.55 }]);
         drawChart('c_lead_senm_s', 'bar', sLabels, [{ data: sArr.map(x => x.seNearMiss), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        // Pindahan dari Lagging
         drawChart('c_lead_open_act', 'bar', sLabels, [{ data: sArr.map(x => x.openShaers), backgroundColor: barBlue, barPercentage: 0.45 }]);
         drawChart('c_lead_overdue', 'bar', sLabels, [{ data: sArr.map(x => x.overdueInv), backgroundColor: barBlue, barPercentage: 0.45 }]);
         drawChart('c_lead_moc', 'bar', sLabels, [
