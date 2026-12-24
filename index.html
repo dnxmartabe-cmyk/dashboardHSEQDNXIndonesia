@@ -243,7 +243,7 @@
       </div>
     </div>
 
-    <!-- FILTER BAR -->
+    <!-- FILTER BAR (Tanpa dropdown Bulan pada Monthly) -->
     <div class="filter-bar" id="mainFilterBar">
       <div class="field">
         <label>Site Operasional</label>
@@ -266,16 +266,11 @@
       <div class="field" id="wrapQuarter" style="display:none;">
         <label>Pilih Kuartal (FY Okt–Sep)</label>
         <select id="filterQuarter" onchange="fetchDashboardData()">
-          <option value="Q1">Q1 (Okt – Des)</option>
-          <option value="Q2">Q2 (Jan – Mar)</option>
-          <option value="Q3">Q3 (Apr – Jun)</option>
-          <option value="Q4">Q4 (Jul – Sep)</option>
+          <option value="Q1">Q1 (Okt – Des 2025)</option>
+          <option value="Q2">Q2 (Jan – Mar 2026)</option>
+          <option value="Q3">Q3 (Apr – Jun 2026)</option>
+          <option value="Q4">Q4 (Jul – Sep 2026)</option>
         </select>
-      </div>
-
-      <div class="field" id="wrapMonth">
-        <label>Bulan (Okt – Sept)</label>
-        <select id="filterMonth" onchange="fetchDashboardData()"></select>
       </div>
 
       <div class="field">
@@ -552,7 +547,6 @@
     Chart.register(ChartDataLabels);
 
     const SITE_CODES = ['SMO', 'BMO', 'MTB', 'BSS', 'BAS', 'GMO', 'MSM'];
-    const NAMA_BULAN_ID = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
     const charts = {};
     let selectedSites = ['INDONESIA'];
@@ -561,14 +555,13 @@
 
     window.onload = function() {
       buildSiteMultiSelect();
-      updatePeriodLabels(12);
+      updateQuarterLabels();
       fetchDashboardData();
     };
 
-    function updatePeriodLabels(selectedMonth = 12) {
+    function updateQuarterLabels() {
       const fy = Number(document.getElementById('filterYear').value);
       const prevY = fy - 1;
-
       const qSel = document.getElementById('filterQuarter');
       const curQ = qSel.value || 'Q1';
       qSel.innerHTML = `
@@ -578,19 +571,10 @@
         <option value="Q4">Q4 (Jul – Sep ${fy})</option>
       `;
       qSel.value = curQ;
-
-      const mSel = document.getElementById('filterMonth');
-      const fyOrder = [10, 11, 12, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-      mSel.innerHTML = fyOrder.map((m, idx) => {
-        const calY = m >= 10 ? prevY : fy;
-        return `<option value="${m}">${NAMA_BULAN_ID[m]} ${calY} (Bulan ${idx + 1} FY)</option>`;
-      }).join('');
-      mSel.value = String(selectedMonth);
     }
 
     function onYearChange() {
-      const curM = Number(document.getElementById('filterMonth').value || 12);
-      updatePeriodLabels(curM);
+      updateQuarterLabels();
       fetchDashboardData();
     }
 
@@ -647,7 +631,6 @@
     function onRangeChange() {
       const range = document.getElementById('filterRange').value;
       document.getElementById('wrapQuarter').style.display = range === 'Quarterly' ? 'flex' : 'none';
-      document.getElementById('wrapMonth').style.display = range === 'Monthly' ? 'flex' : 'none';
       fetchDashboardData();
     }
 
@@ -671,21 +654,19 @@
       const range = document.getElementById('filterRange').value;
       const year = document.getElementById('filterYear').value;
       const quarter = document.getElementById('filterQuarter').value;
-      const month = Number(document.getElementById('filterMonth').value);
 
       badge.innerText = `Menarik data ${sitesParam} dari Google Sheets...`;
 
       try {
-        const qs = `sites=${encodeURIComponent(sitesParam)}&range=${range}&year=${year}&quarter=${quarter}&month=${month}`;
+        const qs = `sites=${encodeURIComponent(sitesParam)}&range=${range}&year=${year}&quarter=${quarter}`;
         const res = await fetch(`${API_URL}?${qs}`);
         const json = await res.json();
         cachedPayload = json.data;
 
         const fyShort = `FY${year.slice(-2)}`;
-        const calY = month >= 10 ? Number(year) - 1 : Number(year);
-        const periodText = range === 'Yearly'
-          ? `Yearly ${year} (Okt ${Number(year)-1}–Sep ${year})`
-          : (range === 'Quarterly' ? `${quarter} ${fyShort}` : `${NAMA_BULAN_ID[month]} ${calY} (${fyShort})`);
+        const periodText = range === 'Quarterly'
+          ? `${quarter} ${fyShort}`
+          : `${range} ${fyShort} (Okt ${Number(year)-1}–Sep ${year})`;
         badge.innerText = `${sitesParam} • ${periodText}`;
 
         renderChartsFromPayload(cachedPayload);
@@ -756,11 +737,7 @@
       const range = document.getElementById('filterRange').value;
       const year = document.getElementById('filterYear').value;
       const quarter = document.getElementById('filterQuarter').value;
-      const month = Number(document.getElementById('filterMonth').value);
-      const calY = month >= 10 ? Number(year) - 1 : Number(year);
-      const suffix = range === 'Yearly'
-        ? `Yearly ${year}`
-        : (range === 'Quarterly' ? `${quarter} FY${year.slice(-2)}` : `${NAMA_BULAN_ID[month].slice(0, 3)} ${String(calY).slice(-2)}`);
+      const suffix = range === 'Quarterly' ? `${quarter} FY${year.slice(-2)}` : `FY${year.slice(-2)}`;
 
       const tSeries = d.trendSeries || [];
       const tLabels = tSeries.map(x => x.label);
