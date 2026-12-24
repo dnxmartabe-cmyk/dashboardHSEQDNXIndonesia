@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HSEQ Leading & Lagging Indicator (Preview Dummy 2022-2026)</title>
+  <title>Dashboard HSEQ DNX Indonesia</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
@@ -19,15 +19,6 @@
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
-    .demo-banner {
-      background: #FEF3C7;
-      color: #92400E;
-      text-align: center;
-      padding: 8px 16px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      border-bottom: 1px solid #F59E0B;
-    }
     header {
       background: var(--navy);
       color: #fff;
@@ -39,7 +30,7 @@
       flex-wrap: wrap;
       gap: 12px;
     }
-    header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.5px; }
+    header h1 { margin: 0; font-size: 1.3rem; letter-spacing: 0.5px; text-transform: uppercase; }
     header span { font-size: 0.85rem; color: #CBD5E1; }
     .badge-pill {
       background: rgba(243, 112, 33, 0.2);
@@ -105,6 +96,7 @@
       margin-top: 14px;
     }
     button.submit-btn:hover { background: var(--orange-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     .section-title {
       font-size: 0.95rem;
       font-weight: 700;
@@ -172,22 +164,18 @@
   </style>
 </head>
 <body>
-  <div class="demo-banner">
-    MODE SIMULASI DATA DUMMY (2022 – 2026) • Gunakan filter Bulan & Tahun untuk menguji perhitungan Rolling 12-Month & Tahun Buku Okt–Sep
-  </div>
-
   <header>
     <div>
-      <h1>HSEQ LEADING & LAGGING INDICATOR</h1>
-      <span>Basis Rate: 1.000.000 Jam Kerja | Tahun Buku: Oktober – September</span>
+      <h1>Dashboard HSEQ DNX Indonesia</h1>
+      <span>Leading & Lagging Indicator • Basis Rate: 1.000.000 Jam Kerja • Tahun Buku: Oktober – September</span>
     </div>
-    <div class="badge-pill" id="badge-period">Memuat periode...</div>
+    <div class="badge-pill" id="badge-period">Menghubungkan ke database...</div>
   </header>
 
   <div class="container">
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('dashboard', this)">Dashboard Kinerja</button>
-      <button class="tab-btn" onclick="switchTab('input', this)">Input Data Bulanan (Simulasi)</button>
+      <button class="tab-btn" onclick="switchTab('input', this)">Input Data Bulanan</button>
     </div>
 
     <!-- PANEL DASHBOARD -->
@@ -211,7 +199,7 @@
             <option value="2026" selected>2026</option>
           </select>
         </div>
-        <button class="primary" onclick="loadDashboard()">Refresh Data</button>
+        <button class="primary" id="btnFilter" onclick="loadDashboard()">Tampilkan Data</button>
       </div>
 
       <div class="section-title" id="title-rate">Lagging Indicator Rates (Rolling 12-Month • Pengali 1.000.000)</div>
@@ -293,40 +281,41 @@
         <div class="form-grid">
           <div class="field"><label>Site</label><select id="inSite"></select></div>
           <div class="field"><label>Bulan</label><select id="inBulan"></select></div>
-          <div class="field"><label>Tahun Kalender</label><input type="number" id="inTahun" value="2026" min="2022" max="2030"></div>
+          <div class="field"><label>Tahun Kalender</label><input type="number" id="inTahun" value="2026" min="2022" max="2035"></div>
           <div class="field"><label>Nama Penginput (Opsional)</label><input type="text" id="inBy" placeholder="Contoh: Fadli"></div>
         </div>
 
         <div class="section-title">Jam Kerja & Lagging Indicators</div>
         <div class="form-grid">
-          <div class="field"><label>Total Man-Hours</label><input type="number" id="inMh" value="45000" min="0"></div>
+          <div class="field"><label>Total Man-Hours</label><input type="number" id="inMh" value="0" min="0"></div>
           <div class="field"><label>Fatality</label><input type="number" id="inFat" value="0" min="0"></div>
           <div class="field"><label>LTI (Lost Time Injury)</label><input type="number" id="inLti" value="0" min="0"></div>
           <div class="field"><label>RWI (Restricted Work)</label><input type="number" id="inRwi" value="0" min="0"></div>
           <div class="field"><label>MTI (Medical Treatment)</label><input type="number" id="inMti" value="0" min="0"></div>
-          <div class="field"><label>FAC (First Aid Case)</label><input type="number" id="inFac" value="1" min="0"></div>
-          <div class="field"><label>Near Miss</label><input type="number" id="inNm" value="3" min="0"></div>
+          <div class="field"><label>FAC (First Aid Case)</label><input type="number" id="inFac" value="0" min="0"></div>
+          <div class="field"><label>Near Miss</label><input type="number" id="inNm" value="0" min="0"></div>
           <div class="field"><label>Property Damage</label><input type="number" id="inPd" value="0" min="0"></div>
           <div class="field"><label>Lost Work Days</label><input type="number" id="inLd" value="0" min="0"></div>
         </div>
 
         <div class="section-title">Leading Indicators</div>
         <div class="form-grid">
-          <div class="field"><label>Take 5</label><input type="number" id="inTake5" value="620" min="0"></div>
-          <div class="field"><label>PTA / SAO</label><input type="number" id="inPta" value="45" min="0"></div>
-          <div class="field"><label>Hazard Report</label><input type="number" id="inHaz" value="85" min="0"></div>
-          <div class="field"><label>Inspeksi K3</label><input type="number" id="inInsp" value="24" min="0"></div>
-          <div class="field"><label>LCCV</label><input type="number" id="inLccv" value="12" min="0"></div>
+          <div class="field"><label>Take 5</label><input type="number" id="inTake5" value="0" min="0"></div>
+          <div class="field"><label>PTA / SAO</label><input type="number" id="inPta" value="0" min="0"></div>
+          <div class="field"><label>Hazard Report</label><input type="number" id="inHaz" value="0" min="0"></div>
+          <div class="field"><label>Inspeksi K3</label><input type="number" id="inInsp" value="0" min="0"></div>
+          <div class="field"><label>LCCV</label><input type="number" id="inLccv" value="0" min="0"></div>
         </div>
 
-        <button class="submit-btn" onclick="submitDummyForm()">Simpan / Update Data Simulasi</button>
+        <button class="submit-btn" id="btnSubmit" onclick="submitForm()">Simpan Data Bulanan</button>
         <div id="toast"></div>
       </div>
     </div>
   </div>
 
   <script>
-    const SITES = ['Martabe', 'Lati', 'Binungan', 'Sambarata', 'Gurimbang', 'MSM Tokatindung', 'BSS Melak', 'Baleh Dam'];
+    const API_URL = 'https://script.google.com/macros/s/AKfycbz3xPv8KHQ_4y46o-HDPKP-DOUEW5eYO8ZZMVyop0ubwaaRyZEVejFn36ribu4Crl7U/exec';
+
     const NAMA_BULAN = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     const BULAN_FY_ORDER = [
       { v: 10, t: 'Oktober (Bulan 1 FY)' }, { v: 11, t: 'November (Bulan 2 FY)' }, { v: 12, t: 'Desember (Bulan 3 FY)' },
@@ -335,88 +324,36 @@
       { v: 7, t: 'Juli (Bulan 10 FY)' }, { v: 8, t: 'Agustus (Bulan 11 FY)' }, { v: 9, t: 'September (Bulan 12 FY)' }
     ];
 
-    // Generator angka pseudo-random deterministik agar konsisten setiap refresh
-    function seededRand(seed) {
-      const x = Math.sin(seed) * 10000;
-      return x - Math.floor(x);
-    }
-
-    // Bangun Database Dummy 2022 - 2026 (60 bulan x 8 site = 480 record)
-    const DUMMY_DB = [];
-    (function generateDummy2022to2026() {
-      let seed = 42;
-      const siteScale = {
-        'Martabe': 1.5, 'Lati': 1.2, 'Binungan': 1.1, 'Sambarata': 1.0,
-        'Gurimbang': 0.9, 'MSM Tokatindung': 1.1, 'BSS Melak': 0.85, 'Baleh Dam': 0.8
-      };
-
-      for (let y = 2022; y <= 2026; y++) {
-        for (let m = 1; m <= 12; m++) {
-          SITES.forEach(site => {
-            seed++;
-            const r1 = seededRand(seed * 1.1);
-            const r2 = seededRand(seed * 2.3);
-            const r3 = seededRand(seed * 3.7);
-            const sc = siteScale[site] || 1.0;
-
-            const manHours = Math.round((38000 + r1 * 18000) * sc);
-            // Insiden jarang terjadi agar rate realistis di kisaran 0.00 - 2.50
-            const lti = r2 > 0.975 ? 1 : 0;
-            const rwi = (r2 > 0.94 && r2 <= 0.975) ? 1 : 0;
-            const mti = (r2 > 0.90 && r2 <= 0.94) ? 1 : 0;
-            const fac = r3 > 0.65 ? Math.floor(r3 * 3) : 0;
-            const nearMiss = Math.floor((1 + r1 * 5) * sc);
-            const propDmg = r3 > 0.85 ? 1 : 0;
-            const lostDays = lti > 0 ? Math.floor(3 + r1 * 12) : 0;
-
-            DUMMY_DB.push({
-              id: `${site}_${y * 100 + m}`,
-              site: site,
-              tahun: y,
-              bulan: m,
-              periode: y * 100 + m,
-              manHours: manHours,
-              fatality: 0,
-              lti: lti,
-              rwi: rwi,
-              mti: mti,
-              fac: fac,
-              nearMiss: nearMiss,
-              propDmg: propDmg,
-              lostDays: lostDays,
-              take5: Math.round((450 + r2 * 300) * sc),
-              ptaSao: Math.round((30 + r1 * 25) * sc),
-              hazard: Math.round((55 + r3 * 45) * sc),
-              inspeksi: Math.round((16 + r2 * 12) * sc),
-              lccv: Math.round((8 + r1 * 8) * sc)
-            });
-          });
-        }
-      }
-    })();
-
     let chartRateInstance = null;
     let chartLeadingInstance = null;
 
-    window.onload = function() {
+    window.onload = async function() {
       const fBulan = document.getElementById('filterBulan');
       const iBulan = document.getElementById('inBulan');
       BULAN_FY_ORDER.forEach(b => {
         fBulan.add(new Option(b.t, b.v));
         iBulan.add(new Option(b.t, b.v));
       });
-      fBulan.value = 12; // Default Desember 2026
+      fBulan.value = 12;
       iBulan.value = 12;
 
-      const fSite = document.getElementById('filterSite');
-      const iSite = document.getElementById('inSite');
-      fSite.add(new Option('SEMUA SITE (KONSOLIDASI)', 'ALL'));
-      SITES.forEach(s => {
-        fSite.add(new Option(s, s));
-        iSite.add(new Option(s, s));
-      });
+      try {
+        const res = await fetch(`${API_URL}?action=sites`);
+        const json = await res.json();
+        const sites = json.sites || [];
 
-      loadDashboard();
+        const fSite = document.getElementById('filterSite');
+        const iSite = document.getElementById('inSite');
+        fSite.add(new Option('SEMUA SITE (KONSOLIDASI)', 'ALL'));
+        sites.forEach(s => {
+          fSite.add(new Option(s, s));
+          iSite.add(new Option(s, s));
+        });
+
+        await loadDashboard();
+      } catch (err) {
+        document.getElementById('badge-period').innerText = 'Gagal terhubung ke Google Sheets';
+      }
     };
 
     function switchTab(id, btn) {
@@ -426,104 +363,56 @@
       btn.classList.add('active');
     }
 
-    function getRollingStart(tahun, bulan) {
-      let y = tahun;
-      let m = bulan - 11;
-      if (m <= 0) { m += 12; y -= 1; }
-      return { y, m, periode: y * 100 + m };
-    }
+    async function loadDashboard() {
+      const btn = document.getElementById('btnFilter');
+      const badge = document.getElementById('badge-period');
+      btn.disabled = true;
+      badge.innerText = 'Memuat data dari Google Sheets...';
 
-    function calcRollingTrifrAt(siteFilter, tTahun, tBulan) {
-      const targetP = tTahun * 100 + tBulan;
-      const startP = getRollingStart(tTahun, tBulan).periode;
-      let mh = 0, rec = 0;
-      DUMMY_DB.forEach(r => {
-        if ((siteFilter === 'ALL' || r.site === siteFilter) && r.periode >= startP && r.periode <= targetP) {
-          mh += r.manHours;
-          rec += (r.fatality + r.lti + r.rwi + r.mti);
-        }
-      });
-      return mh > 0 ? Number(((rec * 1000000) / mh).toFixed(2)) : 0;
-    }
-
-    function loadDashboard() {
       const site = document.getElementById('filterSite').value;
-      const tBulan = Number(document.getElementById('filterBulan').value);
-      const tTahun = Number(document.getElementById('filterTahun').value);
-      const targetPeriode = tTahun * 100 + tBulan;
+      const bulan = document.getElementById('filterBulan').value;
+      const tahun = document.getElementById('filterTahun').value;
 
-      // Tahun Buku Oktober - September
-      const fyStartYear = tBulan >= 10 ? tTahun : tTahun - 1;
-      const fyStartPeriode = fyStartYear * 100 + 10;
-      const fyLabel = `FY${String(fyStartYear + 1).slice(-2)} (Okt ${fyStartYear} – Sep ${fyStartYear + 1})`;
+      try {
+        const url = `${API_URL}?action=dashboard&site=${encodeURIComponent(site)}&tahun=${tahun}&bulan=${bulan}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        const d = json.data;
 
-      // Rolling 12-Month
-      const rStart = getRollingStart(tTahun, tBulan);
-      const rollingLabel = `${NAMA_BULAN[rStart.m]} ${rStart.y} – ${NAMA_BULAN[tBulan]} ${tTahun}`;
+        badge.innerText = `${d.fyLabel} | Rolling: ${d.rollingLabel}`;
+        document.getElementById('title-rate').innerText = `Lagging Indicator Rates (Rolling 12-Month: ${d.rollingLabel} • Pengali 1.000.000)`;
+        document.getElementById('title-ytd').innerText = `Kumulatif Tahun Buku (${d.fyLabel} s.d. ${NAMA_BULAN[Number(bulan)]} ${tahun})`;
 
-      document.getElementById('badge-period').innerText = `${fyLabel} | Rolling: ${rollingLabel}`;
-      document.getElementById('title-rate').innerText = `Lagging Indicator Rates (Rolling 12-Month: ${rollingLabel} • Pengali 1.000.000)`;
-      document.getElementById('title-ytd').innerText = `Kumulatif Tahun Buku (${fyLabel} s.d. ${NAMA_BULAN[tBulan]} ${tTahun})`;
+        document.getElementById('val-trifr').innerText = d.rates.trifr;
+        document.getElementById('sub-trifr').innerText = `${d.rates.totRec} kasus (Fat+LTI+RWI+MTI) / 12 bln`;
 
-      const ytd = { manHours: 0, fatality: 0, lti: 0, rwi: 0, mti: 0, fac: 0, nearMiss: 0, propDmg: 0, lostDays: 0, take5: 0, ptaSao: 0, hazard: 0, inspeksi: 0, lccv: 0 };
-      const roll = { manHours: 0, fatality: 0, lti: 0, rwi: 0, mti: 0, lostDays: 0 };
+        document.getElementById('val-ltifr').innerText = d.rates.ltifr;
+        document.getElementById('sub-ltifr').innerText = `${d.rates.totLti} kasus (Fat+LTI) / 12 bln`;
 
-      const filtered = DUMMY_DB.filter(r => site === 'ALL' || r.site === site);
+        document.getElementById('val-sr').innerText = d.rates.sr;
+        document.getElementById('sub-sr').innerText = `${d.rates.lostDays} lost days / 12 bln`;
 
-      filtered.forEach(r => {
-        if (r.periode >= fyStartPeriode && r.periode <= targetPeriode) {
-          ytd.manHours += r.manHours;
-          ytd.fatality += r.fatality;
-          ytd.lti += r.lti;
-          ytd.rwi += r.rwi;
-          ytd.mti += r.mti;
-          ytd.fac += r.fac;
-          ytd.nearMiss += r.nearMiss;
-          ytd.propDmg += r.propDmg;
-          ytd.lostDays += r.lostDays;
-          ytd.take5 += r.take5;
-          ytd.ptaSao += r.ptaSao;
-          ytd.hazard += r.hazard;
-          ytd.inspeksi += r.inspeksi;
-          ytd.lccv += r.lccv;
-        }
-        if (r.periode >= rStart.periode && r.periode <= targetPeriode) {
-          roll.manHours += r.manHours;
-          roll.fatality += r.fatality;
-          roll.lti += r.lti;
-          roll.rwi += r.rwi;
-          roll.mti += r.mti;
-          roll.lostDays += r.lostDays;
-        }
-      });
+        document.getElementById('val-roll-mh').innerText = d.rates.rollingManHours.toLocaleString('id-ID');
 
-      const totRec = roll.fatality + roll.lti + roll.rwi + roll.mti;
-      const totLti = roll.fatality + roll.lti;
+        const y = d.ytd;
+        document.getElementById('val-ytd-mh').innerText = y.manHours.toLocaleString('id-ID');
+        document.getElementById('val-ytd-lti').innerText = `${y.fatality} / ${y.lti}`;
+        document.getElementById('val-ytd-med').innerText = `${y.rwi} / ${y.mti} / ${y.fac}`;
+        document.getElementById('val-ytd-nm').innerText = `${y.nearMiss} / ${y.propDmg}`;
+        document.getElementById('val-ytd-take5').innerText = y.take5.toLocaleString('id-ID');
+        document.getElementById('val-ytd-pta').innerText = y.ptaSao.toLocaleString('id-ID');
+        document.getElementById('val-ytd-haz').innerText = y.hazard.toLocaleString('id-ID');
+        document.getElementById('val-ytd-insp').innerText = `${y.inspeksi.toLocaleString('id-ID')} / ${y.lccv.toLocaleString('id-ID')}`;
 
-      document.getElementById('val-trifr').innerText = roll.manHours > 0 ? ((totRec * 1000000) / roll.manHours).toFixed(2) : '0.00';
-      document.getElementById('sub-trifr').innerText = `${totRec} kasus (Fat+LTI+RWI+MTI) / 12 bln`;
-
-      document.getElementById('val-ltifr').innerText = roll.manHours > 0 ? ((totLti * 1000000) / roll.manHours).toFixed(2) : '0.00';
-      document.getElementById('sub-ltifr').innerText = `${totLti} kasus (Fat+LTI) / 12 bln`;
-
-      document.getElementById('val-sr').innerText = roll.manHours > 0 ? ((roll.lostDays * 1000000) / roll.manHours).toFixed(2) : '0.00';
-      document.getElementById('sub-sr').innerText = `${roll.lostDays} lost days / 12 bln`;
-
-      document.getElementById('val-roll-mh').innerText = roll.manHours.toLocaleString('id-ID');
-
-      document.getElementById('val-ytd-mh').innerText = ytd.manHours.toLocaleString('id-ID');
-      document.getElementById('val-ytd-lti').innerText = `${ytd.fatality} / ${ytd.lti}`;
-      document.getElementById('val-ytd-med').innerText = `${ytd.rwi} / ${ytd.mti} / ${ytd.fac}`;
-      document.getElementById('val-ytd-nm').innerText = `${ytd.nearMiss} / ${ytd.propDmg}`;
-      document.getElementById('val-ytd-take5').innerText = ytd.take5.toLocaleString('id-ID');
-      document.getElementById('val-ytd-pta').innerText = ytd.ptaSao.toLocaleString('id-ID');
-      document.getElementById('val-ytd-haz').innerText = ytd.hazard.toLocaleString('id-ID');
-      document.getElementById('val-ytd-insp').innerText = `${ytd.inspeksi.toLocaleString('id-ID')} / ${ytd.lccv.toLocaleString('id-ID')}`;
-
-      renderChartsAndTable(site, tTahun, tBulan, fyStartPeriode);
+        renderChartsAndTable(d.series12 || []);
+      } catch (err) {
+        badge.innerText = 'Error memuat data dari Google Sheets';
+      } finally {
+        btn.disabled = false;
+      }
     }
 
-    function renderChartsAndTable(site, tTahun, tBulan, fyStartPeriode) {
+    function renderChartsAndTable(series12) {
       const labels = [];
       const trifrSeries = [];
       const take5Series = [];
@@ -531,46 +420,30 @@
       const tbody = document.getElementById('auditTableBody');
       tbody.innerHTML = '';
 
-      // Loop 12 bulan ke belakang s.d. bulan terpilih
-      for (let i = 11; i >= 0; i--) {
-        let y = tTahun;
-        let m = tBulan - i;
-        if (m <= 0) { m += 12; y -= 1; }
-        const p = y * 100 + m;
-        const label = `${NAMA_BULAN[m]} ${y}`;
+      series12.forEach(item => {
+        const label = `${NAMA_BULAN[item.bulan]} ${item.tahun}`;
         labels.push(label);
+        trifrSeries.push(item.rollingTrifr);
+        take5Series.push(item.take5);
+        hazardSeries.push(item.hazard);
 
-        const rows = DUMMY_DB.filter(r => (site === 'ALL' || r.site === site) && r.periode === p);
-        const agg = rows.reduce((acc, r) => {
-          acc.mh += r.manHours; acc.fat += r.fatality; acc.lti += r.lti;
-          acc.rwi += r.rwi; acc.mti += r.mti; acc.fac += r.fac;
-          acc.nm += r.nearMiss; acc.t5 += r.take5; acc.haz += r.hazard;
-          return acc;
-        }, { mh: 0, fat: 0, lti: 0, rwi: 0, mti: 0, fac: 0, nm: 0, t5: 0, haz: 0 });
-
-        const rTrifr = calcRollingTrifrAt(site, y, m);
-        trifrSeries.push(rTrifr);
-        take5Series.push(agg.t5);
-        hazardSeries.push(agg.haz);
-
-        const isCurrentFY = p >= fyStartPeriode;
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td><strong>${label}</strong></td>
-          <td>${isCurrentFY ? '<span class="tag-fy">Masuk YTD FY</span>' : '<span style="color:#94A3B8;font-size:0.75rem;">FY Sebelumnya (Rolling Only)</span>'}</td>
-          <td>${agg.mh.toLocaleString('id-ID')}</td>
-          <td>${agg.fat}</td>
-          <td>${agg.lti}</td>
-          <td>${agg.rwi}</td>
-          <td>${agg.mti}</td>
-          <td>${agg.fac}</td>
-          <td>${agg.nm}</td>
-          <td>${agg.t5.toLocaleString('id-ID')}</td>
-          <td>${agg.haz.toLocaleString('id-ID')}</td>
-          <td style="font-weight:700;color:#F37021;">${rTrifr.toFixed(2)}</td>
+          <td>${item.isCurrentFY ? '<span class="tag-fy">Masuk YTD FY</span>' : '<span style="color:#94A3B8;font-size:0.75rem;">FY Sebelumnya (Rolling Only)</span>'}</td>
+          <td>${item.manHours.toLocaleString('id-ID')}</td>
+          <td>${item.fatality}</td>
+          <td>${item.lti}</td>
+          <td>${item.rwi}</td>
+          <td>${item.mti}</td>
+          <td>${item.fac}</td>
+          <td>${item.nearMiss}</td>
+          <td>${item.take5.toLocaleString('id-ID')}</td>
+          <td>${item.hazard.toLocaleString('id-ID')}</td>
+          <td style="font-weight:700;color:#F37021;">${Number(item.rollingTrifr).toFixed(2)}</td>
         `;
         tbody.appendChild(tr);
-      }
+      });
 
       if (chartRateInstance) chartRateInstance.destroy();
       chartRateInstance = new Chart(document.getElementById('chartRate'), {
@@ -604,43 +477,53 @@
       });
     }
 
-    function submitDummyForm() {
-      const site = document.getElementById('inSite').value;
-      const bulan = Number(document.getElementById('inBulan').value);
-      const tahun = Number(document.getElementById('inTahun').value);
-      const periode = tahun * 100 + bulan;
-      const id = `${site}_${periode}`;
+    async function submitForm() {
+      const btn = document.getElementById('btnSubmit');
+      const toast = document.getElementById('toast');
+      btn.disabled = true;
+      toast.style.color = '#0F2537';
+      toast.innerText = 'Menyimpan data ke Google Sheets...';
 
-      const record = {
-        id: id,
-        site: site,
-        tahun: tahun,
-        bulan: bulan,
-        periode: periode,
-        manHours: Number(document.getElementById('inMh').value || 0),
-        fatality: Number(document.getElementById('inFat').value || 0),
-        lti: Number(document.getElementById('inLti').value || 0),
-        rwi: Number(document.getElementById('inRwi').value || 0),
-        mti: Number(document.getElementById('inMti').value || 0),
-        fac: Number(document.getElementById('inFac').value || 0),
-        nearMiss: Number(document.getElementById('inNm').value || 0),
-        propDmg: Number(document.getElementById('inPd').value || 0),
-        lostDays: Number(document.getElementById('inLd').value || 0),
-        take5: Number(document.getElementById('inTake5').value || 0),
-        ptaSao: Number(document.getElementById('inPta').value || 0),
-        hazard: Number(document.getElementById('inHaz').value || 0),
-        inspeksi: Number(document.getElementById('inInsp').value || 0),
-        lccv: Number(document.getElementById('inLccv').value || 0)
+      const payload = {
+        site: document.getElementById('inSite').value,
+        bulan: document.getElementById('inBulan').value,
+        tahun: document.getElementById('inTahun').value,
+        inputBy: document.getElementById('inBy').value,
+        manHours: document.getElementById('inMh').value,
+        fatality: document.getElementById('inFat').value,
+        lti: document.getElementById('inLti').value,
+        rwi: document.getElementById('inRwi').value,
+        mti: document.getElementById('inMti').value,
+        fac: document.getElementById('inFac').value,
+        nearMiss: document.getElementById('inNm').value,
+        propertyDamage: document.getElementById('inPd').value,
+        lostDays: document.getElementById('inLd').value,
+        take5: document.getElementById('inTake5').value,
+        ptaSao: document.getElementById('inPta').value,
+        hazardReport: document.getElementById('inHaz').value,
+        inspeksi: document.getElementById('inInsp').value,
+        lccv: document.getElementById('inLccv').value
       };
 
-      const idx = DUMMY_DB.findIndex(r => r.id === id);
-      if (idx >= 0) DUMMY_DB[idx] = record;
-      else DUMMY_DB.push(record);
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        toast.style.color = json.status === 'success' ? '#15803D' : '#DC2626';
+        toast.innerText = json.message;
 
-      const toast = document.getElementById('toast');
-      toast.style.color = '#15803D';
-      toast.innerText = `Data simulasi ${site} (${NAMA_BULAN[bulan]} ${tahun}) diperbarui! Silakan cek di tab Dashboard.`;
-      loadDashboard();
+        if (json.status === 'success') {
+          await loadDashboard();
+        }
+      } catch (err) {
+        toast.style.color = '#DC2626';
+        toast.innerText = 'Gagal terhubung ke server: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
     }
   </script>
 </body>
