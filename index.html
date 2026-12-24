@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HSEQ Leading & Lagging Indicator</title>
+  <style>
+    :root {
+      --navy: #0F2537;
+      --navy-light: #1B3B56;
+      --orange: #F37021;
+      --orange-hover: #D95B10;
+      --bg: #F4F6F9;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 16px 24px;
+      border-bottom: 4px solid var(--orange);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.5px; }
+    header span { font-size: 0.85rem; color: #CBD5E1; }
+    .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 10px 18px;
+      border: none;
+      background: #E2E8F0;
+      color: var(--navy);
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--orange); color: #fff; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .filter-bar {
+      background: var(--card);
+      padding: 14px 18px;
+      border-radius: 8px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 150px; }
+    .field label { font-size: 0.8rem; font-weight: 600; color: var(--navy); }
+    select, input {
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    button.primary {
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary:hover { background: var(--navy-light); }
+    button.submit-btn {
+      background: var(--orange);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.95rem;
+      margin-top: 14px;
+    }
+    button.submit-btn:hover { background: var(--orange-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 18px 0 10px;
+      border-left: 4px solid var(--orange);
+      padding-left: 10px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border-top: 3px solid var(--navy);
+    }
+    .card.rate { border-top-color: var(--orange); }
+    .card .label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .card .value { font-size: 1.65rem; font-weight: 700; color: var(--navy); margin: 6px 0; }
+    .card.rate .value { color: var(--orange); }
+    .card .sub { font-size: 0.75rem; color: var(--muted); }
+    .form-card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+    #toast { margin-top: 12px; font-weight: 600; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>HSEQ LEADING & LAGGING INDICATOR</h1>
+      <span>Basis Rate: 1.000.000 Jam Kerja | Tahun Buku: Oktober – September</span>
+    </div>
+    <span id="badge-period">Menghubungkan ke database...</span>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('dashboard', this)">Dashboard Kinerja</button>
+      <button class="tab-btn" onclick="switchTab('input', this)">Input Data Bulanan</button>
+    </div>
+
+    <!-- PANEL DASHBOARD -->
+    <div id="dashboard" class="panel active">
+      <div class="filter-bar">
+        <div class="field">
+          <label>Site Operasional</label>
+          <select id="filterSite"></select>
+        </div>
+        <div class="field">
+          <label>Bulan</label>
+          <select id="filterBulan"></select>
+        </div>
+        <div class="field">
+          <label>Tahun Kalender</label>
+          <input type="number" id="filterTahun">
+        </div>
+        <button class="primary" id="btnFilter" onclick="loadDashboard()">Tampilkan Data</button>
+      </div>
+
+      <div class="section-title" id="title-rate">Lagging Indicator Rates (Rolling 12-Month • Pengali 1.000.000)</div>
+      <div class="grid">
+        <div class="card rate">
+          <div class="label">TRIFR (Total Recordable Injury Freq. Rate)</div>
+          <div class="value" id="val-trifr">0.00</div>
+          <div class="sub">Fatality + LTI + RWI + MTI</div>
+        </div>
+        <div class="card rate">
+          <div class="label">LTIFR (Lost Time Injury Freq. Rate)</div>
+          <div class="value" id="val-ltifr">0.00</div>
+          <div class="sub">Fatality + LTI</div>
+        </div>
+        <div class="card rate">
+          <div class="label">SR (Severity Rate)</div>
+          <div class="value" id="val-sr">0.00</div>
+          <div class="sub">Lost Days per 1.000.000 Jam Kerja</div>
+        </div>
+        <div class="card rate">
+          <div class="label">Rolling 12-Month Man-Hours</div>
+          <div class="value" id="val-roll-mh">0</div>
+          <div class="sub">Denominator Perhitungan Rate</div>
+        </div>
+      </div>
+
+      <div class="section-title" id="title-ytd">Kumulatif Tahun Buku (YTD Oktober – September)</div>
+      <div class="grid">
+        <div class="card"><div class="label">YTD Man-Hours</div><div class="value" id="val-ytd-mh">0</div><div class="sub">Akumulasi FY</div></div>
+        <div class="card"><div class="label">Fatality / LTI</div><div class="value" id="val-ytd-lti">0 / 0</div><div class="sub">YTD Kasus</div></div>
+        <div class="card"><div class="label">RWI / MTI / FAC</div><div class="value" id="val-ytd-med">0 / 0 / 0</div><div class="sub">YTD Kasus</div></div>
+        <div class="card"><div class="label">Near Miss / Prop. Damage</div><div class="value" id="val-ytd-nm">0 / 0</div><div class="sub">YTD Insiden</div></div>
+        <div class="card"><div class="label">Take 5</div><div class="value" id="val-ytd-take5">0</div><div class="sub">Leading Indicator</div></div>
+        <div class="card"><div class="label">PTA / SAO</div><div class="value" id="val-ytd-pta">0</div><div class="sub">Leading Indicator</div></div>
+        <div class="card"><div class="label">Hazard Report</div><div class="value" id="val-ytd-haz">0</div><div class="sub">Leading Indicator</div></div>
+        <div class="card"><div class="label">Inspeksi K3 & LCCV</div><div class="value" id="val-ytd-insp">0 / 0</div><div class="sub">Leading Indicator</div></div>
+      </div>
+    </div>
+
+    <!-- PANEL INPUT -->
+    <div id="input" class="panel">
+      <div class="form-card">
+        <div class="section-title" style="margin-top:0;">Identitas Pelaporan (Akses Terbuka)</div>
+        <div class="form-grid">
+          <div class="field"><label>Site</label><select id="inSite"></select></div>
+          <div class="field"><label>Bulan</label><select id="inBulan"></select></div>
+          <div class="field"><label>Tahun Kalender</label><input type="number" id="inTahun"></div>
+          <div class="field"><label>Nama Penginput (Opsional)</label><input type="text" id="inBy" placeholder="Contoh: Fadli"></div>
+        </div>
+
+        <div class="section-title">Jam Kerja & Lagging Indicators</div>
+        <div class="form-grid">
+          <div class="field"><label>Total Man-Hours</label><input type="number" id="inMh" value="0" min="0"></div>
+          <div class="field"><label>Fatality</label><input type="number" id="inFat" value="0" min="0"></div>
+          <div class="field"><label>LTI (Lost Time Injury)</label><input type="number" id="inLti" value="0" min="0"></div>
+          <div class="field"><label>RWI (Restricted Work)</label><input type="number" id="inRwi" value="0" min="0"></div>
+          <div class="field"><label>MTI (Medical Treatment)</label><input type="number" id="inMti" value="0" min="0"></div>
+          <div class="field"><label>FAC (First Aid Case)</label><input type="number" id="inFac" value="0" min="0"></div>
+          <div class="field"><label>Near Miss</label><input type="number" id="inNm" value="0" min="0"></div>
+          <div class="field"><label>Property Damage</label><input type="number" id="inPd" value="0" min="0"></div>
+          <div class="field"><label>Lost Work Days</label><input type="number" id="inLd" value="0" min="0"></div>
+        </div>
+
+        <div class="section-title">Leading Indicators</div>
+        <div class="form-grid">
+          <div class="field"><label>Take 5</label><input type="number" id="inTake5" value="0" min="0"></div>
+          <div class="field"><label>PTA / SAO</label><input type="number" id="inPta" value="0" min="0"></div>
+          <div class="field"><label>Hazard Report</label><input type="number" id="inHaz" value="0" min="0"></div>
+          <div class="field"><label>Inspeksi K3</label><input type="number" id="inInsp" value="0" min="0"></div>
+          <div class="field"><label>LCCV</label><input type="number" id="inLccv" value="0" min="0"></div>
+        </div>
+
+        <button class="submit-btn" id="btnSubmit" onclick="submitForm()">Simpan Data Bulanan</button>
+        <div id="toast"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA (/exec)
+    const API_URL = 'https://script.google.com/macros/s/AKfycbz3xPv8KHQ_4y46o-HDPKP-DOUEW5eYO8ZZMVyop0ubwaaRyZEVejFn36ribu4Crl7U/exec';
+
+    const BULAN_LIST = [
+      { v: 10, t: 'Oktober (Bulan 1 FY)' }, { v: 11, t: 'November (Bulan 2 FY)' }, { v: 12, t: 'Desember (Bulan 3 FY)' },
+      { v: 1, t: 'Januari (Bulan 4 FY)' }, { v: 2, t: 'Februari (Bulan 5 FY)' }, { v: 3, t: 'Maret (Bulan 6 FY)' },
+      { v: 4, t: 'April (Bulan 7 FY)' }, { v: 5, t: 'Mei (Bulan 8 FY)' }, { v: 6, t: 'Juni (Bulan 9 FY)' },
+      { v: 7, t: 'Juli (Bulan 10 FY)' }, { v: 8, t: 'Agustus (Bulan 11 FY)' }, { v: 9, t: 'September (Bulan 12 FY)' }
+    ];
+
+    window.onload = async function() {
+      const now = new Date();
+      const curMonth = now.getMonth() + 1;
+      const curYear = now.getFullYear();
+
+      const fBulan = document.getElementById('filterBulan');
+      const iBulan = document.getElementById('inBulan');
+      BULAN_LIST.forEach(b => {
+        fBulan.add(new Option(b.t, b.v));
+        iBulan.add(new Option(b.t, b.v));
+      });
+      fBulan.value = curMonth;
+      iBulan.value = curMonth;
+      document.getElementById('filterTahun').value = curYear;
+      document.getElementById('inTahun').value = curYear;
+
+      try {
+        const res = await fetch(`${API_URL}?action=sites`);
+        const json = await res.json();
+        const sites = json.sites || [];
+
+        const fSite = document.getElementById('filterSite');
+        const iSite = document.getElementById('inSite');
+        fSite.add(new Option('SEMUA SITE (KONSOLIDASI)', 'ALL'));
+        sites.forEach(s => {
+          fSite.add(new Option(s, s));
+          iSite.add(new Option(s, s));
+        });
+
+        await loadDashboard();
+      } catch (err) {
+        document.getElementById('badge-period').innerText = 'Gagal terhubung ke API Apps Script';
+      }
+    };
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    async function loadDashboard() {
+      const btn = document.getElementById('btnFilter');
+      const badge = document.getElementById('badge-period');
+      btn.disabled = true;
+      badge.innerText = 'Memuat data...';
+
+      const site = document.getElementById('filterSite').value;
+      const bulan = document.getElementById('filterBulan').value;
+      const tahun = document.getElementById('filterTahun').value;
+
+      try {
+        const url = `${API_URL}?action=dashboard&site=${encodeURIComponent(site)}&tahun=${tahun}&bulan=${bulan}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        const d = json.data;
+
+        badge.innerText = `${d.fyLabel} | Rolling: ${d.rollingLabel}`;
+        document.getElementById('title-rate').innerText = `Lagging Indicator Rates (Rolling 12-Month: ${d.rollingLabel} • Pengali 1.000.000)`;
+        document.getElementById('title-ytd').innerText = `Kumulatif Tahun Buku (${d.fyLabel})`;
+
+        document.getElementById('val-trifr').innerText = d.rates.trifr;
+        document.getElementById('val-ltifr').innerText = d.rates.ltifr;
+        document.getElementById('val-sr').innerText = d.rates.sr;
+        document.getElementById('val-roll-mh').innerText = d.rates.rollingManHours.toLocaleString('id-ID');
+
+        const y = d.ytd;
+        document.getElementById('val-ytd-mh').innerText = y.manHours.toLocaleString('id-ID');
+        document.getElementById('val-ytd-lti').innerText = `${y.fatality} / ${y.lti}`;
+        document.getElementById('val-ytd-med').innerText = `${y.rwi} / ${y.mti} / ${y.fac}`;
+        document.getElementById('val-ytd-nm').innerText = `${y.nearMiss} / ${y.propDmg}`;
+        document.getElementById('val-ytd-take5').innerText = y.take5.toLocaleString('id-ID');
+        document.getElementById('val-ytd-pta').innerText = y.ptaSao.toLocaleString('id-ID');
+        document.getElementById('val-ytd-haz').innerText = y.hazard.toLocaleString('id-ID');
+        document.getElementById('val-ytd-insp').innerText = `${y.inspeksi.toLocaleString('id-ID')} / ${y.lccv.toLocaleString('id-ID')}`;
+      } catch (err) {
+        badge.innerText = 'Error memuat data';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function submitForm() {
+      const btn = document.getElementById('btnSubmit');
+      const toast = document.getElementById('toast');
+      btn.disabled = true;
+      toast.style.color = '#0F2537';
+      toast.innerText = 'Menyimpan data ke Google Sheets...';
+
+      const payload = {
+        site: document.getElementById('inSite').value,
+        bulan: document.getElementById('inBulan').value,
+        tahun: document.getElementById('inTahun').value,
+        inputBy: document.getElementById('inBy').value,
+        manHours: document.getElementById('inMh').value,
+        fatality: document.getElementById('inFat').value,
+        lti: document.getElementById('inLti').value,
+        rwi: document.getElementById('inRwi').value,
+        mti: document.getElementById('inMti').value,
+        fac: document.getElementById('inFac').value,
+        nearMiss: document.getElementById('inNm').value,
+        propertyDamage: document.getElementById('inPd').value,
+        lostDays: document.getElementById('inLd').value,
+        take5: document.getElementById('inTake5').value,
+        ptaSao: document.getElementById('inPta').value,
+        hazardReport: document.getElementById('inHaz').value,
+        inspeksi: document.getElementById('inInsp').value,
+        lccv: document.getElementById('inLccv').value
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        toast.style.color = json.status === 'success' ? '#15803D' : '#DC2626';
+        toast.innerText = json.message;
+
+        if (json.status === 'success') {
+          await loadDashboard();
+        }
+      } catch (err) {
+        toast.style.color = '#DC2626';
+        toast.innerText = 'Gagal terhubung ke server: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
