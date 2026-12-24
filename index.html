@@ -225,7 +225,7 @@
   <header>
     <div>
       <h1>DASHBOARD HSEQ DNX INDONESIA</h1>
-      <span>Basis Rate: 1.000.000 Jam Kerja • Tahun Buku (FY): Oktober – September</span>
+      <span>Basis Rate: 1.000.000 Jam Kerja (Rolling 12 Bulan) • Tahun Buku (FY): Oktober – September</span>
     </div>
     <div class="badge-pill" id="badge-period">Memuat data dari Google Sheets...</div>
   </header>
@@ -243,7 +243,7 @@
       </div>
     </div>
 
-    <!-- FILTER BAR (Tanpa dropdown Bulan pada Monthly) -->
+    <!-- FILTER BAR -->
     <div class="filter-bar" id="mainFilterBar">
       <div class="field">
         <label>Site Operasional</label>
@@ -414,25 +414,27 @@
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">SE Incident</div><div class="chart-wrap"><canvas id="c_lag_se_m"></canvas></div></div>
         <div class="chart-card"><div class="chart-title" id="t_lag_se">SE Incident per Site</div><div class="chart-wrap"><canvas id="c_lag_se_s"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">Incident</div><div class="chart-wrap"><canvas id="c_lag_inc_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Incident (Excl. Near Miss)</div><div class="chart-wrap"><canvas id="c_lag_inc_m"></canvas></div></div>
         <div class="chart-card"><div class="chart-title" id="t_lag_inc">Incident per Site</div><div class="chart-wrap"><canvas id="c_lag_inc_s"></canvas></div></div>
       </div>
 
       <div class="grid-4">
+        <div class="chart-card"><div class="chart-title">Near Miss</div><div class="chart-wrap"><canvas id="c_lag_nm_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_lag_nm">Near Miss per Site</div><div class="chart-wrap"><canvas id="c_lag_nm_s"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Open Action On Shaers</div><div class="chart-wrap"><canvas id="c_lag_open_act"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Overdue Investigation</div><div class="chart-wrap"><canvas id="c_lag_overdue"></canvas></div></div>
+      </div>
+
+      <div class="grid-4">
         <div class="chart-card"><div class="chart-title">CRUDE MORBIDITY RATE</div><div class="chart-wrap"><canvas id="c_lag_crude"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">MORBIDITY FREQUENCY RATE</div><div class="chart-wrap"><canvas id="c_lag_morb"></canvas></div></div>
-      </div>
-
-      <div class="grid-4">
         <div class="chart-card"><div class="chart-title">ABSENCE SEVERITY RATE</div><div class="chart-wrap"><canvas id="c_lag_abs"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Spell Severity Rate</div><div class="chart-wrap"><canvas id="c_lag_spell"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">PAK Rate</div><div class="chart-wrap"><canvas id="c_lag_pak"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">WORKABILITY RATIO</div><div class="chart-wrap"><canvas id="c_lag_work"></canvas></div></div>
       </div>
 
       <div class="grid-4">
+        <div class="chart-card"><div class="chart-title">PAK Rate</div><div class="chart-wrap"><canvas id="c_lag_pak"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">WORKABILITY RATIO</div><div class="chart-wrap"><canvas id="c_lag_work"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Spill Incident</div><div class="chart-wrap"><canvas id="c_lag_spill"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">MOC Status</div><div class="chart-wrap"><canvas id="c_lag_moc"></canvas></div></div>
       </div>
@@ -741,6 +743,10 @@
 
       const tSeries = d.trendSeries || [];
       const tLabels = tSeries.map(x => x.label);
+
+      const rSeries = d.rateTrendSeries || tSeries;
+      const rLabels = rSeries.map(x => x.label);
+
       const sArr = d.bySite || [];
       const sLabels = sArr.map(x => x.code);
 
@@ -831,27 +837,31 @@
       if (currentView === 'lagging') {
         document.getElementById('t_lag_se').innerText = `SE Incident (${suffix})`;
         document.getElementById('t_lag_inc').innerText = `Incident (${suffix})`;
+        document.getElementById('t_lag_nm').innerText = `Near Miss (${suffix})`;
 
-        drawChart('c_lag_trifr', 'line', tLabels, [{ data: tSeries.map(x => x.trifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
-        drawChart('c_lag_ltifr', 'line', tLabels, [{ data: tSeries.map(x => x.ltifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
-        drawChart('c_lag_faifr', 'line', tLabels, [{ data: tSeries.map(x => x.faifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
-        drawChart('c_lag_mtifr', 'line', tLabels, [{ data: tSeries.map(x => x.mtifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
+        // Grafik Rate menggunakan rolling 12 bulan berjalan (rLabels / rSeries)
+        drawChart('c_lag_trifr', 'line', rLabels, [{ data: rSeries.map(x => x.trifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
+        drawChart('c_lag_ltifr', 'line', rLabels, [{ data: rSeries.map(x => x.ltifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
+        drawChart('c_lag_faifr', 'line', rLabels, [{ data: rSeries.map(x => x.faifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
+        drawChart('c_lag_mtifr', 'line', rLabels, [{ data: rSeries.map(x => x.mtifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
 
         drawChart('c_lag_se_m', 'bar', tLabels, [{ data: tSeries.map(x => x.seIncident), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_se_s', 'bar', sLabels, [{ data: sArr.map(x => x.seIncident), backgroundColor: barBlue, barPercentage: 0.45 }]);
         drawChart('c_lag_inc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_inc_s', 'bar', sLabels, [{ data: sArr.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
+        drawChart('c_lag_nm_m', 'bar', tLabels, [{ data: tSeries.map(x => x.nearMiss), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_nm_s', 'bar', sLabels, [{ data: sArr.map(x => x.nearMiss), backgroundColor: barBlue, barPercentage: 0.45 }]);
         drawChart('c_lag_open_act', 'bar', sLabels, [{ data: sArr.map(x => x.openShaers), backgroundColor: barBlue, barPercentage: 0.45 }]);
         drawChart('c_lag_overdue', 'bar', sLabels, [{ data: sArr.map(x => x.overdueInv), backgroundColor: barBlue, barPercentage: 0.45 }]);
+
         drawChart('c_lag_crude', 'bar', tLabels, [{ data: tSeries.map(x => x.crudeMorb), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
         drawChart('c_lag_morb', 'line', tLabels, [{ data: tSeries.map(x => x.morbFreq), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
-
         drawChart('c_lag_abs', 'line', tLabels, [{ data: tSeries.map(x => x.absSeverity), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
         drawChart('c_lag_spell', 'line', tLabels, [{ data: tSeries.map(x => x.spellSeverity), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
+
         drawChart('c_lag_pak', 'bar', tLabels, [{ data: tSeries.map(x => x.pakRate), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 100 });
         drawChart('c_lag_work', 'bar', tLabels, [{ data: tSeries.map(x => x.workability), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
-
         drawChart('c_lag_spill', 'bar', tLabels, [{ data: tSeries.map(x => x.spill), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_moc', 'bar', sLabels, [
           { label: 'MOC Open', data: sArr.map(x => x.mocOpen), backgroundColor: barBlue },
