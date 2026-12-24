@@ -864,11 +864,7 @@
       const haz = Number(p.hazards || 0);
       const nmHaz = nm + haz;
 
-      const isZeroIncidentAndPd = (fat === 0 && lwc === 0 && fai === 0 && pd === 0);
-
-      // Perhitungan Frank E. Bird Jr. & Germain (1966–1985): Rasio 1 : 10 : 30 : 600
-      // Mengambil angka tertinggi pada puncak piramida aktual; jika 0, otomatis turun ke level bawahnya
-      let firstNonZeroIdx = 0;
+      // 1. Hitung angka Piramida Acuan Teori Frank E. Bird Jr. & Germain (1966–1985): Rasio 1 : 10 : 30 : 600
       let unitBase = 1;
       let thFat = 0;
       let thLwc = 1;
@@ -881,7 +877,6 @@
       let nmHazSub = 'Rasio Teori: 600 (No Injury/Damage)';
 
       if (fat > 0) {
-        firstNonZeroIdx = 0;
         unitBase = fat;
         thFat = fat;
         thLwc = Math.round(unitBase * 1);
@@ -889,7 +884,6 @@
         thPd  = Math.round(unitBase * 30);
         thNmHaz = Math.round(unitBase * 600);
       } else if (lwc > 0) {
-        firstNonZeroIdx = 1;
         unitBase = lwc;
         thFat = 0;
         thLwc = lwc;
@@ -897,7 +891,6 @@
         thPd  = Math.round(unitBase * 30);
         thNmHaz = Math.round(unitBase * 600);
       } else if (fai > 0) {
-        firstNonZeroIdx = 2;
         unitBase = fai / 10;
         thFat = 0;
         thLwc = 0;
@@ -907,7 +900,6 @@
         lwcSub = 'Aktual = 0';
         faiSub = 'Basis Acuan (Rasio 10)';
       } else if (pd > 0) {
-        firstNonZeroIdx = 3;
         unitBase = pd / 30;
         thFat = 0;
         thLwc = 0;
@@ -918,7 +910,6 @@
         faiSub = 'Aktual = 0';
         pdSub  = 'Basis Acuan (Rasio 30)';
       } else if (nmHaz > 0) {
-        firstNonZeroIdx = 4;
         unitBase = nmHaz / 600;
         thFat = 0;
         thLwc = 0;
@@ -931,21 +922,25 @@
         nmHazSub = 'Basis Acuan (Rasio 600)';
       }
 
+      // 2. Rasio proporsional langsung (Aktual ÷ Acuan Teori) untuk setiap trapesium:
+      // - Jika angka acuan = 0 (tingkat di atas kejadian pertama), proporsinya = 1.0 (100% segitiga acuan)
+      // - Jika Property Damage acuan = 10 & aktual = 1 -> proporsi = 1 / 10 = 0.10 (10% lebar acuan)
+      // - Untuk Near Miss Report & Hazards Report -> dijumlahkan dulu (nm + haz), lalu dibagi thNmHaz
+      // - Batas maksimal skala lebar 1.35 (135%) agar tidak bertabrakan dengan kotak kanan
+      const MAX_SCALE = 1.35;
+      const rFat   = thFat > 0   ? Math.min(MAX_SCALE, fat / thFat)     : 1.0;
+      const rLwc   = thLwc > 0   ? Math.min(MAX_SCALE, lwc / thLwc)     : 1.0;
+      const rFai   = thFai > 0   ? Math.min(MAX_SCALE, fai / thFai)     : 1.0;
+      const rPd    = thPd > 0    ? Math.min(MAX_SCALE, pd / thPd)       : 1.0;
+      const rNmHaz = thNmHaz > 0 ? Math.min(MAX_SCALE, nmHaz / thNmHaz) : 1.0;
+
+      const scaleByTier = [rFat, rLwc, rFai, rPd, rNmHaz, rNmHaz];
+
       const cxAct = 345;
       const cxTh  = 1145;
       const wBase = 520;
       const yTop  = 58;
       const tierH = 85;
-
-      // Acuan pembanding 6 tingkat untuk kemiringan Piramida Aktual
-      const thRef = [
-        Math.max(0.1, unitBase * 1),
-        Math.max(0.1, unitBase * 1),
-        Math.max(1, unitBase * 10),
-        Math.max(1, unitBase * 30),
-        Math.max(1, unitBase * 60),
-        Math.max(1, unitBase * 540)
-      ];
 
       const actTiers = [
         { label: 'Fatality', count: fat, rate: null, color: '#FF0000' },
@@ -963,37 +958,21 @@
       html += `<text x="${cxTh}" y="22" text-anchor="middle" fill="#0F2537" font-weight="800" font-size="15">PIRAMIDA ACUAN TEORI</text>`;
       html += `<text x="${cxTh}" y="42" text-anchor="middle" fill="#334155" font-weight="700" font-size="13">Frank E. Bird Jr. &amp; Germain (1966–1985)</text>`;
 
-      // Gambar Piramida Aktual:
-      // 1) Jika Fatality, LWC/MTC/RWI, FAI, dan Property Damage semuanya 0 (hanya ada Near Miss & Hazards),
-      //    bentuk segitiga mengikuti Piramida Acuan Teori secara sempurna (sf = 1.0).
-      // 2) Tingkatan 0 di atas insiden aktual pertama juga tetap sf = 1.0 agar bagian atas tidak mengecil/terjepit.
+      // Gambar Piramida Aktual berbasis proporsi langsung dari Segitiga Acuan
       let lwcBotW = wBase * (2 / 6);
       let hazBotW = wBase;
 
       actTiers.forEach((t, i) => {
         const y1 = yTop + i * tierH;
         const y2 = y1 + tierH;
-        const wtId = wBase * (i / 6);
-        const wbId = wBase * ((i + 1) / 6);
 
-        let sf = 1.0;
-        if (!isZeroIncidentAndPd && i >= firstNonZeroIdx) {
-          const r_i = Math.max(0.01, t.count / thRef[i]);
-          sf = Math.pow(r_i, 0.16);
+        // Lebar dasar dari Segitiga Acuan Teori pada posisi tingkat ke-i
+        const wtAcuan = wBase * (i / 6);
+        const wbAcuan = wBase * ((i + 1) / 6);
 
-          if (i < 5 && t.count > actTiers[i + 1].count && actTiers[i + 1].count >= 0) {
-            const invRatio = (t.count + 1) / (actTiers[i + 1].count + 1);
-            sf *= Math.min(1.45, Math.pow(invRatio, 0.35));
-          }
-          if (i > firstNonZeroIdx && t.count < actTiers[i - 1].count) {
-            const pinchRatio = (t.count + 1) / (actTiers[i - 1].count + 1);
-            sf *= Math.max(0.68, Math.pow(pinchRatio, 0.25));
-          }
-          sf = Math.max(0.55, Math.min(1.38, sf));
-        }
-
-        const wt = i === 0 ? 0 : wtId * sf;
-        const wb = wbId * sf;
+        const sf = scaleByTier[i];
+        const wt = wtAcuan * sf;
+        const wb = wbAcuan * sf;
 
         if (i === 1) lwcBotW = wb;
         if (i === 5) hazBotW = wb;
@@ -1003,7 +982,9 @@
         const x2R = cxAct + wb / 2;
         const x2L = cxAct - wb / 2;
 
-        html += `<polygon points="${x1L},${y1} ${x1R},${y1} ${x2R},${y2} ${x2L},${y2}" fill="${t.color}" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>`;
+        if (wb > 0) {
+          html += `<polygon points="${x1L},${y1} ${x1R},${y1} ${x2R},${y2} ${x2L},${y2}" fill="${t.color}" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>`;
+        }
 
         if (t.rate === null) {
           html += `<text x="${cxAct}" y="${y1 + 43}" text-anchor="middle" fill="#000000" font-weight="800" font-size="13.5">${t.label}</text>`;
@@ -1021,7 +1002,7 @@
       const triY = yTop + 2;
       html += `<line x1="${cxAct + 16}" y1="${yTop + 8}" x2="${triX - 10}" y2="${yTop + 8}" stroke="#0F2537" stroke-width="2.5" stroke-dasharray="6,4"/>`;
       html += `<polygon points="${triX - 10},${yTop + 3} ${triX},${yTop + 8} ${triX - 10},${yTop + 13}" fill="#0F2537"/>`;
-      html += `<line x1="${Math.round(cxAct + lwcBotW / 2 + 8)}" y1="${triY + triH - 6}" x2="${triX - 10}" y2="${triY + triH - 6}" stroke="#0F2537" stroke-width="2.5" stroke-dasharray="6,4"/>`;
+      html += `<line x1="${Math.round(cxAct + Math.max(24, lwcBotW / 2) + 8)}" y1="${triY + triH - 6}" x2="${triX - 10}" y2="${triY + triH - 6}" stroke="#0F2537" stroke-width="2.5" stroke-dasharray="6,4"/>`;
       html += `<polygon points="${triX - 10},${triY + triH - 11} ${triX},${triY + triH - 6} ${triX - 10},${triY + triH - 1}" fill="#0F2537"/>`;
 
       html += `<rect x="${triX}" y="${triY}" width="180" height="${triH}" fill="#DE6B35" stroke="#5C2B14" stroke-width="2"/>`;
@@ -1034,14 +1015,14 @@
       // Kotak Inc. SE Hazards
       const seX = 645;
       const seY = yTop + tierH * 5 + 22;
-      html += `<line x1="${Math.round(cxAct + hazBotW * 0.36)}" y1="${seY + 26}" x2="${seX}" y2="${seY + 18}" stroke="#000000" stroke-width="3"/>`;
+      html += `<line x1="${Math.round(cxAct + Math.max(40, hazBotW * 0.36))}" y1="${seY + 26}" x2="${seX}" y2="${seY + 18}" stroke="#000000" stroke-width="3"/>`;
       html += `<rect x="${seX}" y="${seY}" width="180" height="36" fill="#FFFFFF" stroke="#000000" stroke-width="2.5"/>`;
       html += `<text x="${seX + 90}" y="${seY + 23}" text-anchor="middle" fill="#000000" font-weight="800" font-size="13.5">Inc. ${p.seHazards} SE Hazards</text>`;
 
       // Garis pemisah vertikal
       html += `<line x1="855" y1="20" x2="855" y2="${yTop + tierH * 6 + 10}" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="4,4"/>`;
 
-      // Gambar Piramida Acuan Teori (Selalu segitiga simetris proporsional)
+      // Gambar Piramida Acuan Teori (Selalu segitiga simetris proporsional 100%)
       const thBands = [
         { bStart: 0, bEnd: 1, label: 'Fatality', val: thFat, sub: null, color: '#FF0000' },
         { bStart: 1, bEnd: 2, label: 'LWC / MTC / RWI', val: thLwc, sub: lwcSub, color: '#F59E0B' },
