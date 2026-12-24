@@ -204,25 +204,14 @@
     .pyramid-card {
       background: #EAE5DF;
       border: 2px solid #000;
-      padding: 20px 14px 28px;
+      padding: 18px 12px 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
-    .pyramid-sub {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 12px;
-      background: #fff;
-      padding: 6px 16px;
-      border: 1px solid #94A3B8;
-      border-radius: 20px;
-      text-align: center;
-    }
     .pyramid-stage {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1420px;
       overflow-x: auto;
       display: flex;
       justify-content: center;
@@ -345,13 +334,12 @@
       </div>
     </div>
 
-    <!-- TAB 2: INFOGRAFIS (PIRAMIDA INCIDENT DINAMIS FRANK BIRD) -->
+    <!-- TAB 2: INFOGRAFIS (PIRAMIDA AKTUAL VS ACUAN TEORI FRANK BIRD & GERMAIN) -->
     <div id="view-pyramid" class="excel-sheet">
       <div class="excel-banner-title">Infografis Piramida Incident From HSEQ DEPT</div>
       <div class="pyramid-card">
-        <div class="pyramid-sub" id="pyr_subtitle">Total Jam Kerja: - Jam • Basis Frequency Rate: 1.000.000 Jam Kerja</div>
         <div class="pyramid-stage">
-          <svg id="pyramidSvg" viewBox="0 0 1120 568" width="1120" height="568" style="max-width:100%; height:auto;"></svg>
+          <svg id="pyramidSvg" viewBox="0 0 1440 600" width="1440" height="600" style="max-width:100%; height:auto;"></svg>
         </div>
       </div>
     </div>
@@ -868,90 +856,216 @@
       const svg = document.getElementById('pyramidSvg');
       if (!svg) return;
 
-      const cx = 520;
-      const tiers = [
-        { label: 'Fatality', count: Number(p.fatality || 0), rate: null, color: '#FF0000' },
-        { label: 'LWC / MTC / RWI', count: Number(p.lwcMtcRwi || 0), rate: Number(p.lwcMtcRwiRate || 0), color: '#F59E0B' },
-        { label: 'FAI', count: Number(p.fai || 0), rate: Number(p.faiRate || 0), color: '#0095D9' },
-        { label: 'Property Damage', count: Number(p.propertyDamage || 0), rate: Number(p.propertyDamageRate || 0), color: '#FFD100' },
-        { label: 'Near Miss Report', count: Number(p.nearMiss || 0), rate: Number(p.nearMissRate || 0), color: '#92BE55' },
-        { label: 'Hazards Report', count: Number(p.hazards || 0), rate: Number(p.hazardsRate || 0), color: '#00B050' }
+      const fat = Number(p.fatality || 0);
+      const lwc = Number(p.lwcMtcRwi || 0);
+      const fai = Number(p.fai || 0);
+      const pd  = Number(p.propertyDamage || 0);
+      const nm  = Number(p.nearMiss || 0);
+      const haz = Number(p.hazards || 0);
+      const nmHaz = nm + haz;
+
+      // Perhitungan Frank E. Bird Jr. & Germain (1966–1985): Rasio 1 : 10 : 30 : 600
+      // Mengambil angka tertinggi pada puncak piramida aktual; jika 0, otomatis turun ke level bawahnya
+      let unitBase = 1;
+      let thFat = 0;
+      let thLwc = 1;
+      let thFai = 10;
+      let thPd  = 30;
+      let thNmHaz = 600;
+      let lwcSub = 'Basis Rasio: 1';
+      let faiSub = 'Rasio Teori: 10';
+      let pdSub  = 'Rasio Teori: 30';
+      let nmHazSub = 'Rasio Teori: 600 (No Injury/Damage)';
+
+      if (fat > 0) {
+        unitBase = fat;
+        thFat = fat;
+        thLwc = Math.round(unitBase * 1);
+        thFai = Math.round(unitBase * 10);
+        thPd  = Math.round(unitBase * 30);
+        thNmHaz = Math.round(unitBase * 600);
+      } else if (lwc > 0) {
+        unitBase = lwc;
+        thFat = 0;
+        thLwc = lwc;
+        thFai = Math.round(unitBase * 10);
+        thPd  = Math.round(unitBase * 30);
+        thNmHaz = Math.round(unitBase * 600);
+      } else if (fai > 0) {
+        unitBase = fai / 10;
+        thFat = 0;
+        thLwc = 0;
+        thFai = fai;
+        thPd  = Math.round(unitBase * 30);
+        thNmHaz = Math.round(unitBase * 600);
+        lwcSub = 'Aktual = 0';
+        faiSub = 'Basis Acuan (Rasio 10)';
+      } else if (pd > 0) {
+        unitBase = pd / 30;
+        thFat = 0;
+        thLwc = 0;
+        thFai = 0;
+        thPd  = pd;
+        thNmHaz = Math.round(unitBase * 600);
+        lwcSub = 'Aktual = 0';
+        faiSub = 'Aktual = 0';
+        pdSub  = 'Basis Acuan (Rasio 30)';
+      } else if (nmHaz > 0) {
+        unitBase = nmHaz / 600;
+        thFat = 0;
+        thLwc = 0;
+        thFai = 0;
+        thPd  = 0;
+        thNmHaz = nmHaz;
+        lwcSub = 'Aktual = 0';
+        faiSub = 'Aktual = 0';
+        pdSub  = 'Aktual = 0';
+        nmHazSub = 'Basis Acuan (Rasio 600)';
+      }
+
+      const cxAct = 345;
+      const cxTh  = 1145;
+      const wBase = 520;
+      const yTop  = 58;
+      const tierH = 85;
+
+      // Acuan pembanding 6 tingkat untuk kemiringan Piramida Aktual
+      const thRef = [
+        thFat,
+        Math.max(0.1, unitBase * 1),
+        Math.max(1, unitBase * 10),
+        Math.max(1, unitBase * 30),
+        Math.max(1, unitBase * 60),
+        Math.max(1, unitBase * 540)
       ];
 
-      const maxCount = Math.max(...tiers.map(t => t.count), 1);
+      const actTiers = [
+        { label: 'Fatality', count: fat, rate: null, color: '#FF0000' },
+        { label: 'LWC / MTC / RWI', count: lwc, rate: Number(p.lwcMtcRwiRate || 0), color: '#F59E0B' },
+        { label: 'FAI', count: fai, rate: Number(p.faiRate || 0), color: '#0095D9' },
+        { label: 'Property Damage', count: pd, rate: Number(p.propertyDamageRate || 0), color: '#FFD100' },
+        { label: 'Near Miss Report', count: nm, rate: Number(p.nearMissRate || 0), color: '#92BE55' },
+        { label: 'Hazards Report', count: haz, rate: Number(p.hazardsRate || 0), color: '#00B050' }
+      ];
 
-      // Lebar dinamis proporsional terhadap jumlah aktual (skala logaritmik agar perbedaan 1 vs 3 terlihat jelas & 995 tetap proporsional)
-      const widths = tiers.map(t => {
-        if (t.count <= 0) return 140;
-        const norm = Math.log10(t.count + 1) / Math.log10(maxCount + 1);
-        return Math.round(165 + (660 - 165) * norm);
-      });
-
-      const yTopStart = 22;
-      const tierH = 87;
       let html = '';
 
-      tiers.forEach((t, i) => {
-        const y1 = yTopStart + i * tierH;
-        const y2 = y1 + tierH;
-        const wBot = widths[i];
-        const wTop = (i === 0) ? (t.count > 0 ? Math.round(wBot * 0.45) : 0) : widths[i - 1];
+      // Judul masing-masing piramida
+      html += `<text x="${cxAct}" y="30" text-anchor="middle" fill="#0F2537" font-weight="800" font-size="16">PIRAMIDA AKTUAL (KONDISI LAPANGAN)</text>`;
+      html += `<text x="${cxTh}" y="22" text-anchor="middle" fill="#0F2537" font-weight="800" font-size="15">PIRAMIDA ACUAN TEORI</text>`;
+      html += `<text x="${cxTh}" y="42" text-anchor="middle" fill="#334155" font-weight="700" font-size="13">Frank E. Bird Jr. &amp; Germain (1966–1985)</text>`;
 
-        const x1L = cx - wTop / 2;
-        const x1R = cx + wTop / 2;
-        const x2R = cx + wBot / 2;
-        const x2L = cx - wBot / 2;
+      // Gambar Piramida Aktual (trapesium mandiri per tingkat; lurus sejajar saat mendekati rasio teori)
+      let lwcBotW = wBase * (2 / 6);
+      let hazBotW = wBase;
+
+      actTiers.forEach((t, i) => {
+        const y1 = yTop + i * tierH;
+        const y2 = y1 + tierH;
+        const wtId = wBase * (i / 6);
+        const wbId = wBase * ((i + 1) / 6);
+
+        let sf = 1.0;
+        if (i > 0) {
+          const r_i = Math.max(0.01, t.count / thRef[i]);
+          sf = Math.pow(r_i, 0.16);
+
+          if (i < 5 && t.count > actTiers[i + 1].count && actTiers[i + 1].count >= 0) {
+            const invRatio = (t.count + 1) / (actTiers[i + 1].count + 1);
+            sf *= Math.min(1.45, Math.pow(invRatio, 0.35));
+          }
+          if (i > 1 && t.count < actTiers[i - 1].count) {
+            const pinchRatio = (t.count + 1) / (actTiers[i - 1].count + 1);
+            sf *= Math.max(0.68, Math.pow(pinchRatio, 0.25));
+          }
+          sf = Math.max(0.55, Math.min(1.38, sf));
+        }
+
+        const wt = i === 0 ? 0 : wtId * sf;
+        const wb = wbId * sf;
+
+        if (i === 1) lwcBotW = wb;
+        if (i === 5) hazBotW = wb;
+
+        const x1L = cxAct - wt / 2;
+        const x1R = cxAct + wt / 2;
+        const x2R = cxAct + wb / 2;
+        const x2L = cxAct - wb / 2;
 
         html += `<polygon points="${x1L},${y1} ${x1R},${y1} ${x2R},${y2} ${x2L},${y2}" fill="${t.color}" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>`;
 
         if (t.rate === null) {
-          html += `<text x="${cx}" y="${y1 + 44}" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">${t.label}</text>`;
-          html += `<text x="${cx}" y="${y1 + 70}" text-anchor="middle" fill="#000000" font-weight="800" font-size="19">${t.count}</text>`;
+          html += `<text x="${cxAct}" y="${y1 + 43}" text-anchor="middle" fill="#000000" font-weight="800" font-size="13.5">${t.label}</text>`;
+          html += `<text x="${cxAct}" y="${y1 + 69}" text-anchor="middle" fill="#000000" font-weight="800" font-size="18.5">${t.count}</text>`;
         } else {
-          html += `<text x="${cx}" y="${y1 + 25}" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">${t.label}</text>`;
-          html += `<text x="${cx}" y="${y1 + 52}" text-anchor="middle" fill="#000000" font-weight="800" font-size="19">${t.count}</text>`;
-          html += `<text x="${cx}" y="${y1 + 74}" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="13">(${t.rate.toFixed(2)})</text>`;
-        }
-
-        // Kotak Rasio di sisi kiri untuk 5 tingkatan di atas Hazards Report
-        if (i < 5) {
-          const yMid = Math.round((y1 + y2) / 2);
-          const xEdgeL = Math.round((x1L + x2L) / 2);
-          const ratioText = t.count > 0
-            ? `1 : ${Math.round(p.hazards / t.count)}`
-            : `0 : ${p.hazards}`;
-
-          html += `<line x1="172" y1="${yMid}" x2="${xEdgeL - 8}" y2="${yMid}" stroke="#4A2511" stroke-width="2" stroke-dasharray="5,3"/>`;
-          html += `<polygon points="${xEdgeL - 8},${yMid - 4} ${xEdgeL},${yMid} ${xEdgeL - 8},${yMid + 4}" fill="#4A2511"/>`;
-          html += `<rect x="16" y="${yMid - 24}" width="154" height="48" rx="4" fill="#FFFFFF" stroke="#4A2511" stroke-width="2.5"/>`;
-          html += `<text x="93" y="${yMid - 5}" text-anchor="middle" fill="#475569" font-weight="700" font-size="11">Rasio vs Hazard</text>`;
-          html += `<text x="93" y="${yMid + 15}" text-anchor="middle" fill="#0F2537" font-weight="800" font-size="14">${ratioText}</text>`;
+          html += `<text x="${cxAct}" y="${y1 + 24}" text-anchor="middle" fill="#000000" font-weight="800" font-size="13.5">${t.label}</text>`;
+          html += `<text x="${cxAct}" y="${y1 + 51}" text-anchor="middle" fill="#000000" font-weight="800" font-size="18.5">${t.count}</text>`;
+          html += `<text x="${cxAct}" y="${y1 + 73}" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="12.5">(${t.rate.toFixed(2)})</text>`;
         }
       });
 
-      // Kotak Total Recordable Injuries / Incidents di kanan atas (Tier 1 & Tier 2)
-      const t1Right = cx + (widths[0] / 2) * 0.35;
-      const t2Right = cx + widths[1] / 2;
-      const boxRightX = 875;
-      html += `<line x1="${Math.round(t1Right + 8)}" y1="28" x2="${boxRightX - 10}" y2="28" stroke="#0F2537" stroke-width="2.5" stroke-dasharray="6,4"/>`;
-      html += `<polygon points="${boxRightX - 10},23 ${boxRightX},28 ${boxRightX - 10},33" fill="#0F2537"/>`;
-      html += `<line x1="${Math.round(t2Right + 8)}" y1="192" x2="${boxRightX - 10}" y2="192" stroke="#0F2537" stroke-width="2.5" stroke-dasharray="6,4"/>`;
-      html += `<polygon points="${boxRightX - 10},187 ${boxRightX},192 ${boxRightX - 10},197" fill="#0F2537"/>`;
+      // Kotak Total Recordable Injuries / Incidents
+      const triX = 645;
+      const triH = tierH * 2 - 4;
+      const triY = yTop + 2;
+      html += `<line x1="${cxAct + 16}" y1="${yTop + 8}" x2="${triX - 10}" y2="${yTop + 8}" stroke="#0F2537" stroke-width="2.5" stroke-dasharray="6,4"/>`;
+      html += `<polygon points="${triX - 10},${yTop + 3} ${triX},${yTop + 8} ${triX - 10},${yTop + 13}" fill="#0F2537"/>`;
+      html += `<line x1="${Math.round(cxAct + lwcBotW / 2 + 8)}" y1="${triY + triH - 6}" x2="${triX - 10}" y2="${triY + triH - 6}" stroke="#0F2537" stroke-width="2.5" stroke-dasharray="6,4"/>`;
+      html += `<polygon points="${triX - 10},${triY + triH - 11} ${triX},${triY + triH - 6} ${triX - 10},${triY + triH - 1}" fill="#0F2537"/>`;
 
-      html += `<rect x="${boxRightX}" y="22" width="225" height="174" fill="#DE6B35" stroke="#5C2B14" stroke-width="2"/>`;
-      html += `<text x="${boxRightX + 112}" y="62" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="16">Total</text>`;
-      html += `<text x="${boxRightX + 112}" y="84" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="16">Recordable</text>`;
-      html += `<text x="${boxRightX + 112}" y="106" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="16">Injuries /</text>`;
-      html += `<text x="${boxRightX + 112}" y="128" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="16">Incidents</text>`;
-      html += `<text x="${boxRightX + 112}" y="164" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="18">${p.tri} (${Number(p.trifr || 0).toFixed(2)})</text>`;
+      html += `<rect x="${triX}" y="${triY}" width="180" height="${triH}" fill="#DE6B35" stroke="#5C2B14" stroke-width="2"/>`;
+      html += `<text x="${triX + 90}" y="${triY + 38}" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="15">Total</text>`;
+      html += `<text x="${triX + 90}" y="${triY + 59}" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="15">Recordable</text>`;
+      html += `<text x="${triX + 90}" y="${triY + 80}" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="15">Injuries /</text>`;
+      html += `<text x="${triX + 90}" y="${triY + 101}" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="15">Incidents</text>`;
+      html += `<text x="${triX + 90}" y="${triY + 138}" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="17.5">${p.tri} (${Number(p.trifr || 0).toFixed(2)})</text>`;
 
-      // Kotak Inc. SE Hazards di kanan bawah (menunjuk ke Tier 6 Hazards Report)
-      const hazRightEdge = cx + (widths[4] + widths[5]) / 4;
-      const seBoxX = 875;
-      const seBoxY = 468;
-      html += `<line x1="${Math.round(hazRightEdge - 22)}" y1="510" x2="${seBoxX}" y2="${seBoxY + 18}" stroke="#000000" stroke-width="3"/>`;
-      html += `<rect x="${seBoxX}" y="${seBoxY}" width="225" height="38" fill="#FFFFFF" stroke="#000000" stroke-width="2.5"/>`;
-      html += `<text x="${seBoxX + 112}" y="${seBoxY + 24}" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">Inc. ${p.seHazards} SE Hazards</text>`;
+      // Kotak Inc. SE Hazards
+      const seX = 645;
+      const seY = yTop + tierH * 5 + 22;
+      html += `<line x1="${Math.round(cxAct + hazBotW * 0.36)}" y1="${seY + 26}" x2="${seX}" y2="${seY + 18}" stroke="#000000" stroke-width="3"/>`;
+      html += `<rect x="${seX}" y="${seY}" width="180" height="36" fill="#FFFFFF" stroke="#000000" stroke-width="2.5"/>`;
+      html += `<text x="${seX + 90}" y="${seY + 23}" text-anchor="middle" fill="#000000" font-weight="800" font-size="13.5">Inc. ${p.seHazards} SE Hazards</text>`;
+
+      // Garis pemisah vertikal
+      html += `<line x1="855" y1="20" x2="855" y2="${yTop + tierH * 6 + 10}" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="4,4"/>`;
+
+      // Gambar Piramida Acuan Teori (Selalu segitiga simetris proporsional)
+      const thBands = [
+        { bStart: 0, bEnd: 1, label: 'Fatality', val: thFat, sub: null, color: '#FF0000' },
+        { bStart: 1, bEnd: 2, label: 'LWC / MTC / RWI', val: thLwc, sub: lwcSub, color: '#F59E0B' },
+        { bStart: 2, bEnd: 3, label: 'FAI (Minor Injury)', val: thFai, sub: faiSub, color: '#0095D9' },
+        { bStart: 3, bEnd: 4, label: 'Property Damage', val: thPd, sub: pdSub, color: '#FFD100' },
+        { bStart: 4, bEnd: 6, label: 'Near Miss & Hazards', val: thNmHaz, sub: nmHazSub, color: '#00B050' }
+      ];
+
+      thBands.forEach((b) => {
+        const y1 = yTop + b.bStart * tierH;
+        const y2 = yTop + b.bEnd * tierH;
+        const wt = wBase * (b.bStart / 6);
+        const wb = wBase * (b.bEnd / 6);
+
+        const x1L = cxTh - wt / 2;
+        const x1R = cxTh + wt / 2;
+        const x2R = cxTh + wb / 2;
+        const x2L = cxTh - wb / 2;
+
+        html += `<polygon points="${x1L},${y1} ${x1R},${y1} ${x2R},${y2} ${x2L},${y2}" fill="${b.color}" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>`;
+
+        const ym = (y1 + y2) / 2;
+        if (b.bStart === 0) {
+          html += `<text x="${cxTh}" y="${ym + 8}" text-anchor="middle" fill="#000000" font-weight="800" font-size="13.5">${b.label}</text>`;
+          html += `<text x="${cxTh}" y="${ym + 31}" text-anchor="middle" fill="#000000" font-weight="800" font-size="18.5">${b.val}</text>`;
+        } else if (b.bStart === 4) {
+          html += `<text x="${cxTh}" y="${ym - 28}" text-anchor="middle" fill="#000000" font-weight="800" font-size="15.5">${b.label}</text>`;
+          html += `<text x="${cxTh}" y="${ym + 8}" text-anchor="middle" fill="#000000" font-weight="800" font-size="25">${b.val}</text>`;
+          html += `<text x="${cxTh}" y="${ym + 38}" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="13">${b.sub}</text>`;
+        } else {
+          html += `<text x="${cxTh}" y="${ym - 18}" text-anchor="middle" fill="#000000" font-weight="800" font-size="13.5">${b.label}</text>`;
+          html += `<text x="${cxTh}" y="${ym + 9}" text-anchor="middle" fill="#000000" font-weight="800" font-size="19">${b.val}</text>`;
+          html += `<text x="${cxTh}" y="${ym + 30}" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="12">${b.sub}</text>`;
+        }
+      });
 
       svg.innerHTML = html;
     }
@@ -1001,10 +1115,7 @@
       }
 
       if (currentView === 'pyramid' && d.pyramid) {
-        const p = d.pyramid;
-        document.getElementById('pyr_subtitle').innerText =
-          `Total Jam Kerja: ${p.manHours.toLocaleString('id-ID')} Jam • Basis Frequency Rate: 1.000.000 Jam Kerja (${suffix})`;
-        renderDynamicPyramid(p);
+        renderDynamicPyramid(d.pyramid);
       }
 
       if (currentView === 'leading') {
