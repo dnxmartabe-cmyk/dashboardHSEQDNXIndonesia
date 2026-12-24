@@ -171,8 +171,8 @@
       color: #1E293B;
       margin-bottom: 4px;
     }
-    .chart-wrap { position: relative; height: 175px; width: 100%; }
-    .chart-wrap.tall { height: 215px; }
+    .chart-wrap { position: relative; height: 185px; width: 100%; }
+    .chart-wrap.tall { height: 220px; }
 
     .kpi-table {
       width: 100%;
@@ -199,6 +199,33 @@
       color: #000;
     }
     .kpi-table td.text-kpi { font-size: 1.2rem; }
+
+    /* PIRAMIDA INCIDENT */
+    .pyramid-card {
+      background: #EAE5DF;
+      border: 2px solid #000;
+      padding: 24px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .pyramid-sub {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 14px;
+      background: #fff;
+      padding: 6px 16px;
+      border: 1px solid #94A3B8;
+      border-radius: 20px;
+    }
+    .pyramid-stage {
+      width: 100%;
+      max-width: 960px;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+    }
 
     .form-card {
       background: #fff;
@@ -233,10 +260,11 @@
   <div class="container">
     <div class="top-nav">
       <div class="nav-group">
-        <button class="nav-btn active" onclick="switchView('safety', this)">1. Safety Program</button>
-        <button class="nav-btn" onclick="switchView('health', this)">2. Health Program</button>
-        <button class="nav-btn" onclick="switchView('env', this)">3. Environmental Program</button>
-        <button class="nav-btn" onclick="switchView('lagging', this)">4. Lagging Indicator</button>
+        <button class="nav-btn active" onclick="switchView('lagging', this)">1. Lagging Indicator</button>
+        <button class="nav-btn" onclick="switchView('pyramid', this)">2. Piramida Incident</button>
+        <button class="nav-btn" onclick="switchView('leading', this)">3. Leading Indicator</button>
+        <button class="nav-btn" onclick="switchView('health', this)">4. Health Performance</button>
+        <button class="nav-btn" onclick="switchView('env', this)">5. Environmental Performance</button>
       </div>
       <div class="nav-group">
         <button class="nav-btn input-tab" onclick="switchView('input', this)">+ Input Data Bulanan</button>
@@ -287,14 +315,107 @@
       <button class="btn-apply" id="btnApply" onclick="fetchDashboardData()">Terapkan Filter</button>
     </div>
 
-    <!-- SHEET 1: SAFETY PROGRAM -->
-    <div id="view-safety" class="excel-sheet active">
-      <div class="excel-banner-title">Leading Indicator Safety Program From HSEQ DEPT</div>
+    <!-- TAB 1: LAGGING INDICATOR -->
+    <div id="view-lagging" class="excel-sheet active">
+      <div class="excel-banner-title">Lagging Indicator From HSEQ DEPT</div>
 
       <div class="grid-4">
-        <div class="chart-card"><div class="chart-title">Take5</div><div class="chart-wrap"><canvas id="c_saf_take5"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">SAO</div><div class="chart-wrap"><canvas id="c_saf_sao"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">Ripit</div><div class="chart-wrap"><canvas id="c_saf_ripit"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">TRIFR (Rolling 12M • /1.000.000)</div><div class="chart-wrap"><canvas id="c_lag_trifr"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">LWCFR (Rolling 12M • /1.000.000)</div><div class="chart-wrap"><canvas id="c_lag_lwcfr"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">FAIFR (Rolling 12M • /1.000.000)</div><div class="chart-wrap"><canvas id="c_lag_faifr"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">MTCFR (Rolling 12M • /1.000.000)</div><div class="chart-wrap"><canvas id="c_lag_mtcfr"></canvas></div></div>
+      </div>
+
+      <div class="grid-4">
+        <div class="chart-card"><div class="chart-title">SE Incident</div><div class="chart-wrap"><canvas id="c_lag_se_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_lag_se">SE Incident per Site</div><div class="chart-wrap"><canvas id="c_lag_se_s"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Incident</div><div class="chart-wrap"><canvas id="c_lag_inc_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_lag_inc">Incident per Site</div><div class="chart-wrap"><canvas id="c_lag_inc_s"></canvas></div></div>
+      </div>
+
+      <div class="grid-4">
+        <div class="chart-card"><div class="chart-title">Property Damage</div><div class="chart-wrap"><canvas id="c_lag_pd_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_lag_pd">Property Damage per Site</div><div class="chart-wrap"><canvas id="c_lag_pd_s"></canvas></div></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: PIRAMIDA INCIDENT -->
+    <div id="view-pyramid" class="excel-sheet">
+      <div class="excel-banner-title">Piramida Incident From HSEQ DEPT</div>
+      <div class="pyramid-card">
+        <div class="pyramid-sub" id="pyr_subtitle">Total Jam Kerja: - Jam • Basis Frequency Rate: 1.000.000 Jam Kerja</div>
+        <div class="pyramid-stage">
+          <svg viewBox="0 0 920 560" width="920" height="560" style="max-width:100%; height:auto;">
+            <!-- Tier 1: Fatality (Merah) -->
+            <polygon points="360,22 296,108 424,108" fill="#FF0000" stroke="#FFFFFF" stroke-width="3"/>
+            <text x="360" y="66" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">Fatality</text>
+            <text id="pyr_fat" x="360" y="92" text-anchor="middle" fill="#000000" font-weight="800" font-size="18">0</text>
+
+            <!-- Tier 2: LWC / MTC / RWI (Oranye) -->
+            <polygon points="296,108 424,108 232,194 488,194" fill="#F59E0B" stroke="#FFFFFF" stroke-width="3"/>
+            <text x="360" y="133" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">LWC / MTC / RWI</text>
+            <text id="pyr_lwc_cnt" x="360" y="160" text-anchor="middle" fill="#000000" font-weight="800" font-size="18">0</text>
+            <text id="pyr_lwc_rate" x="360" y="182" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="13">(0.00)</text>
+
+            <!-- Garis & Kotak Total Recordable Injuries / Incidents -->
+            <line x1="382" y1="26" x2="592" y2="26" stroke="#0F2537" stroke-width="2.5" stroke-dasharray="6,4"/>
+            <polygon points="592,21 603,26 592,31" fill="#0F2537"/>
+            <line x1="496" y1="190" x2="592" y2="190" stroke="#0F2537" stroke-width="2.5" stroke-dasharray="6,4"/>
+            <polygon points="592,185 603,190 592,195" fill="#0F2537"/>
+
+            <rect x="608" y="22" width="215" height="172" fill="#DE6B35" stroke="#5C2B14" stroke-width="2"/>
+            <text x="715" y="62" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="16">Total</text>
+            <text x="715" y="84" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="16">Recordable</text>
+            <text x="715" y="106" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="16">Injuries /</text>
+            <text x="715" y="128" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="16">Incidents</text>
+            <text id="pyr_tri_box" x="715" y="164" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="18">0 (0.00)</text>
+
+            <!-- Tier 3: FAI (Biru) -->
+            <polygon points="232,194 488,194 168,280 552,280" fill="#0095D9" stroke="#FFFFFF" stroke-width="3"/>
+            <text x="360" y="220" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">FAI</text>
+            <text id="pyr_fai_cnt" x="360" y="248" text-anchor="middle" fill="#000000" font-weight="800" font-size="18">0</text>
+            <text id="pyr_fai_rate" x="360" y="270" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="13">(0.00)</text>
+
+            <!-- Tier 4: Property Damage (Kuning) -->
+            <polygon points="168,280 552,280 104,366 616,366" fill="#FFD100" stroke="#FFFFFF" stroke-width="3"/>
+            <text x="360" y="306" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">Property Damage</text>
+            <text id="pyr_pd_cnt" x="360" y="334" text-anchor="middle" fill="#000000" font-weight="800" font-size="18">0</text>
+            <text id="pyr_pd_rate" x="360" y="356" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="13">(0.00)</text>
+
+            <!-- Tier 5: Near Miss Report (Hijau Muda) -->
+            <polygon points="104,366 616,366 40,452 680,452" fill="#92BE55" stroke="#FFFFFF" stroke-width="3"/>
+            <text x="360" y="392" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">Near Miss Report</text>
+            <text id="pyr_nm_cnt" x="360" y="420" text-anchor="middle" fill="#000000" font-weight="800" font-size="18">0</text>
+            <text id="pyr_nm_rate" x="360" y="442" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="13">(0.00)</text>
+
+            <!-- Kotak Rasio (Near Miss : Hazards Report) -->
+            <rect x="708" y="384" width="128" height="58" fill="#FFFFFF" stroke="#4A2511" stroke-width="3"/>
+            <text x="772" y="408" text-anchor="middle" fill="#0F2537" font-weight="800" font-size="14">Rasio :</text>
+            <text id="pyr_ratio" x="772" y="430" text-anchor="middle" fill="#0F2537" font-weight="800" font-size="15">1 : 0</text>
+
+            <!-- Tier 6: Hazards Report (Hijau Tua) -->
+            <polygon points="40,452 680,452 -24,538 744,538" transform="translate(36,0) scale(0.90,1)" fill="#00B050" stroke="#FFFFFF" stroke-width="3"/>
+            <text x="360" y="478" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">Hazards Report</text>
+            <text id="pyr_haz_cnt" x="360" y="506" text-anchor="middle" fill="#000000" font-weight="800" font-size="20">0</text>
+            <text id="pyr_haz_rate" x="360" y="528" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="13">(0.00)</text>
+
+            <!-- Penunjuk & Kotak Inc. SE Hazards -->
+            <line x1="575" y1="504" x2="642" y2="474" stroke="#000000" stroke-width="3"/>
+            <rect x="646" y="458" width="225" height="36" fill="#FFFFFF" stroke="#000000" stroke-width="2.5"/>
+            <text id="pyr_se_haz" x="758" y="481" text-anchor="middle" fill="#000000" font-weight="800" font-size="14">Inc. 0 SE Hazards</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: LEADING INDICATOR -->
+    <div id="view-leading" class="excel-sheet">
+      <div class="excel-banner-title">Leading Indicator From HSEQ DEPT</div>
+
+      <div class="grid-4">
+        <div class="chart-card"><div class="chart-title">Take5 (Actual vs Target)</div><div class="chart-wrap"><canvas id="c_saf_take5"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">SAO (Actual vs Target)</div><div class="chart-wrap"><canvas id="c_saf_sao"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Ripit (%)</div><div class="chart-wrap"><canvas id="c_saf_ripit"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">LCCV</div><div class="chart-wrap"><canvas id="c_saf_lccv"></canvas></div></div>
       </div>
 
@@ -325,29 +446,51 @@
         </tr>
       </table>
 
+      <!-- Baris Baru: Hazard, SE Hazard, Near Miss, SE Near Miss -->
+      <div class="grid-4">
+        <div class="chart-card"><div class="chart-title">Hazard (Jumlah Ripit)</div><div class="chart-wrap"><canvas id="c_lead_haz_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_lead_haz_s">Hazard per Site</div><div class="chart-wrap"><canvas id="c_lead_haz_s"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">SE Hazard</div><div class="chart-wrap"><canvas id="c_lead_sehaz_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_lead_sehaz_s">SE Hazard per Site</div><div class="chart-wrap"><canvas id="c_lead_sehaz_s"></canvas></div></div>
+      </div>
+
+      <div class="grid-4">
+        <div class="chart-card"><div class="chart-title">Near Miss</div><div class="chart-wrap"><canvas id="c_lead_nm_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_lead_nm_s">Near Miss per Site</div><div class="chart-wrap"><canvas id="c_lead_nm_s"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">SE Near Miss</div><div class="chart-wrap"><canvas id="c_lead_senm_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_lead_senm_s">SE Near Miss per Site</div><div class="chart-wrap"><canvas id="c_lead_senm_s"></canvas></div></div>
+      </div>
+
+      <!-- Baris Pindahan dari Lagging: Open Action SHAERS, Overdue Investigation, MOC Status -->
+      <div class="grid-4">
+        <div class="chart-card"><div class="chart-title">Open Action On Shaers</div><div class="chart-wrap"><canvas id="c_lead_open_act"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Overdue Investigation</div><div class="chart-wrap"><canvas id="c_lead_overdue"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">MOC Status</div><div class="chart-wrap"><canvas id="c_lead_moc"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Hazard Alert</div><div class="chart-wrap"><canvas id="c_saf_hazalert"></canvas></div></div>
+      </div>
+
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">CCV</div><div class="chart-wrap"><canvas id="c_saf_ccv"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">MRM / Safety Meeting On site</div><div class="chart-wrap"><canvas id="c_saf_mrm"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Internal Audit</div><div class="chart-wrap"><canvas id="c_saf_audit"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">Hazard Alert</div><div class="chart-wrap"><canvas id="c_saf_hazalert"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">GEMBA</div><div class="chart-wrap"><canvas id="c_saf_gemba"></canvas></div></div>
       </div>
 
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">LCCV Progress by Inspection</div><div class="chart-wrap tall"><canvas id="c_saf_lccv_insp"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">LCCV Progress by Site</div><div class="chart-wrap tall"><canvas id="c_saf_lccv_site"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">GEMBA</div><div class="chart-wrap tall"><canvas id="c_saf_gemba"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">GEMBA By Site</div><div class="chart-wrap tall"><canvas id="c_saf_gemba_site"></canvas></div></div>
       </div>
     </div>
 
-    <!-- SHEET 2: HEALTH PROGRAM -->
+    <!-- TAB 4: HEALTH PERFORMANCE -->
     <div id="view-health" class="excel-sheet">
-      <div class="excel-banner-title">Leading Indicator Health Program From HSEQ DEPT</div>
+      <div class="excel-banner-title">Health Performance From HSEQ DEPT</div>
 
       <div class="grid-4">
-        <div class="chart-card"><div class="chart-title">Take5</div><div class="chart-wrap"><canvas id="c_hlt_take5"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">SAO</div><div class="chart-wrap"><canvas id="c_hlt_sao"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">Ripit</div><div class="chart-wrap"><canvas id="c_hlt_ripit"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Take5 (Actual vs Target)</div><div class="chart-wrap"><canvas id="c_hlt_take5"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">SAO (Actual vs Target)</div><div class="chart-wrap"><canvas id="c_hlt_sao"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Ripit (%)</div><div class="chart-wrap"><canvas id="c_hlt_ripit"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">LCCV</div><div class="chart-wrap"><canvas id="c_hlt_lccv"></canvas></div></div>
       </div>
 
@@ -367,16 +510,29 @@
       </table>
 
       <div class="grid-4">
-        <div class="chart-card"><div class="chart-title" id="t_hlt_m1">Take5</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_take5"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_hlt_m2">SAO</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_sao"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_hlt_m3">Ripit</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_ripit"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_hlt_m1">Take5 (Actual vs Target)</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_take5"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_hlt_m2">SAO (Actual vs Target)</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_sao"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_hlt_m3">Ripit (%)</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_ripit"></canvas></div></div>
         <div class="chart-card"><div class="chart-title" id="t_hlt_m4">LCCV</div><div class="chart-wrap tall"><canvas id="c_hlt_mtd_lccv"></canvas></div></div>
+      </div>
+
+      <!-- 6 Indikator Kesehatan Pindahan dari Lagging -->
+      <div class="grid-4">
+        <div class="chart-card"><div class="chart-title">CRUDE MORBIDITY RATE</div><div class="chart-wrap"><canvas id="c_hlt_crude"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">MORBIDITY FREQUENCY RATE</div><div class="chart-wrap"><canvas id="c_hlt_morb"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">ABSENCE SEVERITY RATE</div><div class="chart-wrap"><canvas id="c_hlt_abs"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Spell Severity Rate</div><div class="chart-wrap"><canvas id="c_hlt_spell"></canvas></div></div>
+      </div>
+
+      <div class="grid-4">
+        <div class="chart-card"><div class="chart-title">PAK Rate</div><div class="chart-wrap"><canvas id="c_hlt_pak"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">WORKABILITY RATIO</div><div class="chart-wrap"><canvas id="c_hlt_work"></canvas></div></div>
       </div>
     </div>
 
-    <!-- SHEET 3: ENVIRONMENTAL PROGRAM -->
+    <!-- TAB 5: ENVIRONMENTAL PERFORMANCE -->
     <div id="view-env" class="excel-sheet">
-      <div class="excel-banner-title">Leading Indicator Enviromental Program From HSEQ DEPT</div>
+      <div class="excel-banner-title">Environmental Performance From HSEQ DEPT</div>
 
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">Enviromental Inspection</div><div class="chart-wrap"><canvas id="c_env_insp"></canvas></div></div>
@@ -398,45 +554,11 @@
         <div class="chart-card"><div class="chart-title">Periode Ini VS Tahun Lalu CO2E</div><div class="chart-wrap"><canvas id="c_env_co2_ytd"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Limbah B3 (Ton)</div><div class="chart-wrap"><canvas id="c_env_b3"></canvas></div></div>
       </div>
-    </div>
 
-    <!-- SHEET 4: LAGGING INDICATOR -->
-    <div id="view-lagging" class="excel-sheet">
-      <div class="excel-banner-title">Lagging Indicator From HSEQ DEPT</div>
-
+      <!-- Spill Incident Pindahan dari Lagging -->
       <div class="grid-4">
-        <div class="chart-card"><div class="chart-title">TRIFR (Rolling 12M • /1.000.000)</div><div class="chart-wrap"><canvas id="c_lag_trifr"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">LTIFR (Rolling 12M • /1.000.000)</div><div class="chart-wrap"><canvas id="c_lag_ltifr"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">FAIFR (Rolling 12M • /1.000.000)</div><div class="chart-wrap"><canvas id="c_lag_faifr"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">MTIFR (Rolling 12M • /1.000.000)</div><div class="chart-wrap"><canvas id="c_lag_mtifr"></canvas></div></div>
-      </div>
-
-      <div class="grid-4">
-        <div class="chart-card"><div class="chart-title">SE Incident</div><div class="chart-wrap"><canvas id="c_lag_se_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_lag_se">SE Incident per Site</div><div class="chart-wrap"><canvas id="c_lag_se_s"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">Incident (Excl. Near Miss)</div><div class="chart-wrap"><canvas id="c_lag_inc_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_lag_inc">Incident per Site</div><div class="chart-wrap"><canvas id="c_lag_inc_s"></canvas></div></div>
-      </div>
-
-      <div class="grid-4">
-        <div class="chart-card"><div class="chart-title">Near Miss</div><div class="chart-wrap"><canvas id="c_lag_nm_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_lag_nm">Near Miss per Site</div><div class="chart-wrap"><canvas id="c_lag_nm_s"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">Open Action On Shaers</div><div class="chart-wrap"><canvas id="c_lag_open_act"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">Overdue Investigation</div><div class="chart-wrap"><canvas id="c_lag_overdue"></canvas></div></div>
-      </div>
-
-      <div class="grid-4">
-        <div class="chart-card"><div class="chart-title">CRUDE MORBIDITY RATE</div><div class="chart-wrap"><canvas id="c_lag_crude"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">MORBIDITY FREQUENCY RATE</div><div class="chart-wrap"><canvas id="c_lag_morb"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">ABSENCE SEVERITY RATE</div><div class="chart-wrap"><canvas id="c_lag_abs"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">Spell Severity Rate</div><div class="chart-wrap"><canvas id="c_lag_spell"></canvas></div></div>
-      </div>
-
-      <div class="grid-4">
-        <div class="chart-card"><div class="chart-title">PAK Rate</div><div class="chart-wrap"><canvas id="c_lag_pak"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">WORKABILITY RATIO</div><div class="chart-wrap"><canvas id="c_lag_work"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">Spill Incident</div><div class="chart-wrap"><canvas id="c_lag_spill"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">MOC Status</div><div class="chart-wrap"><canvas id="c_lag_moc"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Spill Incident</div><div class="chart-wrap"><canvas id="c_env_spill_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_env_spill_s">Spill Incident per Site</div><div class="chart-wrap"><canvas id="c_env_spill_s"></canvas></div></div>
       </div>
     </div>
 
@@ -478,14 +600,15 @@
           <div class="field"><label>Nama Penginput</label><input type="text" id="inBy" placeholder="Contoh: Fadli"></div>
         </div>
 
-        <div class="form-sec-title">2. Safety Leading Program (Target & Actual)</div>
+        <div class="form-sec-title">2. Leading Indicator Program (Target & Actual)</div>
         <div class="form-grid">
           <div class="field"><label>Take5 Target</label><input type="number" id="inT5T" value="3000"></div>
           <div class="field"><label>Take5 Actual</label><input type="number" id="inT5A" value="3000"></div>
           <div class="field"><label>SAO Target</label><input type="number" id="inSaoT" value="300"></div>
           <div class="field"><label>SAO Actual</label><input type="number" id="inSaoA" value="300"></div>
-          <div class="field"><label>Ripit Target</label><input type="number" id="inRipT" value="150"></div>
-          <div class="field"><label>Ripit Actual</label><input type="number" id="inRipA" value="150"></div>
+          <div class="field"><label>Ripit (Hazard) Target</label><input type="number" id="inRipT" value="150"></div>
+          <div class="field"><label>Ripit (Hazard) Actual</label><input type="number" id="inRipA" value="150"></div>
+          <div class="field"><label>SE Hazard</label><input type="number" id="inSeHaz" value="3"></div>
           <div class="field"><label>LCCV Target</label><input type="number" id="inLccvT" value="3"></div>
           <div class="field"><label>LCCV Actual</label><input type="number" id="inLccvA" value="3"></div>
           <div class="field"><label>Open Finding LCCV</label><input type="number" id="inLccvOpen" value="0"></div>
@@ -502,7 +625,7 @@
           <div class="field"><label>Free TRI Day</label><input type="number" id="inFreeTri" value="4000"></div>
         </div>
 
-        <div class="form-sec-title">3. Environmental Program</div>
+        <div class="form-sec-title">3. Environmental Performance</div>
         <div class="form-grid">
           <div class="field"><label>Env. Inspection (%)</label><input type="number" id="inEnvPct" value="100"></div>
           <div class="field"><label>Penggunaan Air (m³)</label><input type="number" id="inAir" value="550"></div>
@@ -510,21 +633,22 @@
           <div class="field"><label>Energi Listrik (MWh)</label><input type="number" id="inListrik" value="25"></div>
           <div class="field"><label>Emisi CO2E (Ton)</label><input type="number" id="inCo2" value="315"></div>
           <div class="field"><label>Limbah B3 (Ton)</label><input type="number" id="inB3" step="0.1" value="1.2"></div>
+          <div class="field"><label>Spill Incident</label><input type="number" id="inSpill" value="0"></div>
         </div>
 
-        <div class="form-sec-title">4. Lagging Indicator & Health Metrics</div>
+        <div class="form-sec-title">4. Lagging Indicator, Near Miss & Health Performance</div>
         <div class="form-grid">
           <div class="field"><label>Total Man-Hours</label><input type="number" id="inMh" value="55000"></div>
           <div class="field"><label>Fatality</label><input type="number" id="inFat" value="0"></div>
-          <div class="field"><label>LTI</label><input type="number" id="inLti" value="0"></div>
+          <div class="field"><label>LWC (Lost Work Case)</label><input type="number" id="inLwc" value="0"></div>
           <div class="field"><label>RWI</label><input type="number" id="inRwi" value="0"></div>
-          <div class="field"><label>MTI</label><input type="number" id="inMti" value="0"></div>
+          <div class="field"><label>MTC (Medical Treatment)</label><input type="number" id="inMtc" value="0"></div>
           <div class="field"><label>FAC</label><input type="number" id="inFac" value="0"></div>
-          <div class="field"><label>Near Miss</label><input type="number" id="inNm" value="2"></div>
           <div class="field"><label>Property Damage</label><input type="number" id="inPd" value="0"></div>
+          <div class="field"><label>Near Miss</label><input type="number" id="inNm" value="2"></div>
+          <div class="field"><label>SE Near Miss</label><input type="number" id="inSeNm" value="0"></div>
           <div class="field"><label>Lost Days</label><input type="number" id="inLd" value="0"></div>
           <div class="field"><label>SE Incident</label><input type="number" id="inSe" value="0"></div>
-          <div class="field"><label>Spill Incident</label><input type="number" id="inSpill" value="0"></div>
           <div class="field"><label>Open Action SHAERS</label><input type="number" id="inOpenAct" value="1"></div>
           <div class="field"><label>Overdue Investigation</label><input type="number" id="inOverdue" value="0"></div>
           <div class="field"><label>MOC Open</label><input type="number" id="inMocO" value="1"></div>
@@ -552,7 +676,7 @@
 
     const charts = {};
     let selectedSites = ['INDONESIA'];
-    let currentView = 'safety';
+    let currentView = 'lagging';
     let cachedPayload = null;
 
     window.onload = function() {
@@ -694,7 +818,7 @@
           indexAxis: isHorizontal ? 'y' : 'x',
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 20, right: isHorizontal ? 32 : 8, left: 4, bottom: 2 } },
+          layout: { padding: { top: 22, right: isHorizontal ? 32 : 8, left: 4, bottom: 2 } },
           plugins: {
             legend: {
               display: datasets.length > 1,
@@ -702,9 +826,16 @@
               labels: { boxWidth: 10, font: { size: 10 } }
             },
             datalabels: {
-              display: true,
+              display: (context) => {
+                if (opts.hideLineLabels && context.dataset.type === 'line') return false;
+                return true;
+              },
               anchor: 'end',
-              align: isHorizontal ? 'right' : (type === 'line' ? 'top' : 'end'),
+              align: (context) => {
+                if (isHorizontal) return 'right';
+                if (context.dataset.type === 'line' || type === 'line') return 'top';
+                return 'end';
+              },
               offset: 1,
               color: '#0F172A',
               font: { size: 9, weight: '700' },
@@ -732,6 +863,31 @@
       });
     }
 
+    function drawComboActualTarget(canvasId, labels, actualData, targetData) {
+      drawChart(canvasId, 'bar', labels, [
+        {
+          type: 'bar',
+          label: 'Actual',
+          data: actualData,
+          backgroundColor: '#155377',
+          barPercentage: 0.55,
+          order: 2
+        },
+        {
+          type: 'line',
+          label: 'Target',
+          data: targetData,
+          borderColor: '#F37021',
+          backgroundColor: '#F37021',
+          borderWidth: 2,
+          pointRadius: 3,
+          tension: 0,
+          fill: false,
+          order: 1
+        }
+      ], { hideLineLabels: true });
+    }
+
     function renderChartsFromPayload(d) {
       const barBlue = '#155377';
       const barOrange = '#E97132';
@@ -750,9 +906,53 @@
       const sArr = d.bySite || [];
       const sLabels = sArr.map(x => x.code);
 
-      if (currentView === 'safety') {
-        drawChart('c_saf_take5', 'bar', tLabels, [{ data: tSeries.map(x => x.take5Pct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
-        drawChart('c_saf_sao', 'bar', tLabels, [{ data: tSeries.map(x => x.saoPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+      if (currentView === 'lagging') {
+        document.getElementById('t_lag_se').innerText = `SE Incident (${suffix})`;
+        document.getElementById('t_lag_inc').innerText = `Incident (${suffix})`;
+        document.getElementById('t_lag_pd').innerText = `Property Damage (${suffix})`;
+
+        drawChart('c_lag_trifr', 'line', rLabels, [{ data: rSeries.map(x => x.trifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
+        drawChart('c_lag_lwcfr', 'line', rLabels, [{ data: rSeries.map(x => x.lwcfr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
+        drawChart('c_lag_faifr', 'line', rLabels, [{ data: rSeries.map(x => x.faifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
+        drawChart('c_lag_mtcfr', 'line', rLabels, [{ data: rSeries.map(x => x.mtcfr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
+
+        drawChart('c_lag_se_m', 'bar', tLabels, [{ data: tSeries.map(x => x.seIncident), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_se_s', 'bar', sLabels, [{ data: sArr.map(x => x.seIncident), backgroundColor: barBlue, barPercentage: 0.45 }]);
+        drawChart('c_lag_inc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_inc_s', 'bar', sLabels, [{ data: sArr.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.45 }]);
+
+        drawChart('c_lag_pd_m', 'bar', tLabels, [{ data: tSeries.map(x => x.propertyDamage), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_pd_s', 'bar', sLabels, [{ data: sArr.map(x => x.propertyDamage), backgroundColor: barBlue, barPercentage: 0.45 }]);
+      }
+
+      if (currentView === 'pyramid' && d.pyramid) {
+        const p = d.pyramid;
+        document.getElementById('pyr_subtitle').innerText =
+          `Total Jam Kerja: ${p.manHours.toLocaleString('id-ID')} Jam • Basis Frequency Rate: 1.000.000 Jam Kerja`;
+        document.getElementById('pyr_fat').textContent = p.fatality;
+        document.getElementById('pyr_lwc_cnt').textContent = p.lwcMtcRwi;
+        document.getElementById('pyr_lwc_rate').textContent = `(${p.lwcMtcRwiRate.toFixed(2)})`;
+        document.getElementById('pyr_tri_box').textContent = `${p.tri} (${p.trifr.toFixed(2)})`;
+        document.getElementById('pyr_fai_cnt').textContent = p.fai;
+        document.getElementById('pyr_fai_rate').textContent = `(${p.faiRate.toFixed(2)})`;
+        document.getElementById('pyr_pd_cnt').textContent = p.propertyDamage;
+        document.getElementById('pyr_pd_rate').textContent = `(${p.propertyDamageRate.toFixed(2)})`;
+        document.getElementById('pyr_nm_cnt').textContent = p.nearMiss;
+        document.getElementById('pyr_nm_rate').textContent = `(${p.nearMissRate.toFixed(2)})`;
+        document.getElementById('pyr_haz_cnt').textContent = p.hazards;
+        document.getElementById('pyr_haz_rate').textContent = `(${p.hazardsRate.toFixed(2)})`;
+        document.getElementById('pyr_ratio').textContent = p.nearMiss > 0 ? `1 : ${p.ratioHazPerNm}` : `0 : ${p.hazards}`;
+        document.getElementById('pyr_se_haz').textContent = `Inc. ${p.seHazards} SE Hazards`;
+      }
+
+      if (currentView === 'leading') {
+        document.getElementById('t_lead_haz_s').innerText = `Hazard (${suffix})`;
+        document.getElementById('t_lead_sehaz_s').innerText = `SE Hazard (${suffix})`;
+        document.getElementById('t_lead_nm_s').innerText = `Near Miss (${suffix})`;
+        document.getElementById('t_lead_senm_s').innerText = `SE Near Miss (${suffix})`;
+
+        drawComboActualTarget('c_saf_take5', tLabels, tSeries.map(x => x.take5Actual), tSeries.map(x => x.take5Target));
+        drawComboActualTarget('c_saf_sao', tLabels, tSeries.map(x => x.saoActual), tSeries.map(x => x.saoTarget));
         drawChart('c_saf_ripit', 'bar', tLabels, [{ data: tSeries.map(x => x.ripitPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
         drawChart('c_saf_lccv', 'bar', tLabels, [{ data: tSeries.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
 
@@ -766,13 +966,33 @@
         document.getElementById('kpi_lccv_open').innerText = k.lccvOpen;
         document.getElementById('kpi_lccv_close').innerText = k.lccvClose;
 
-        drawChart('c_saf_ccv', 'bar', sLabels, [{ data: sArr.map(x => x.ccvPct), backgroundColor: barBlue, barPercentage: 0.5 }], { isPercent: true, maxY: 120 });
-        drawChart('c_saf_mrm', 'bar', sLabels, [{ data: sArr.map(x => x.mrmPct), backgroundColor: barBlue, barPercentage: 0.5 }], { isPercent: true, maxY: 120 });
-        drawChart('c_saf_audit', 'bar', sLabels, [{ data: sArr.map(x => x.auditPct), backgroundColor: barBlue, barPercentage: 0.5 }], { isPercent: true, maxY: 120 });
+        // Hazard, SE Hazard, Near Miss, SE Near Miss
+        drawChart('c_lead_haz_m', 'bar', tLabels, [{ data: tSeries.map(x => x.ripitActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
+        drawChart('c_lead_haz_s', 'bar', sLabels, [{ data: sArr.map(x => x.ripitActual), backgroundColor: barBlue, barPercentage: 0.45 }]);
+        drawChart('c_lead_sehaz_m', 'bar', tLabels, [{ data: tSeries.map(x => x.seHazard), backgroundColor: barBlue, barPercentage: 0.55 }]);
+        drawChart('c_lead_sehaz_s', 'bar', sLabels, [{ data: sArr.map(x => x.seHazard), backgroundColor: barBlue, barPercentage: 0.45 }]);
+
+        drawChart('c_lead_nm_m', 'bar', tLabels, [{ data: tSeries.map(x => x.nearMiss), backgroundColor: barBlue, barPercentage: 0.55 }]);
+        drawChart('c_lead_nm_s', 'bar', sLabels, [{ data: sArr.map(x => x.nearMiss), backgroundColor: barBlue, barPercentage: 0.45 }]);
+        drawChart('c_lead_senm_m', 'bar', tLabels, [{ data: tSeries.map(x => x.seNearMiss), backgroundColor: barBlue, barPercentage: 0.55 }]);
+        drawChart('c_lead_senm_s', 'bar', sLabels, [{ data: sArr.map(x => x.seNearMiss), backgroundColor: barBlue, barPercentage: 0.45 }]);
+
+        // Pindahan dari Lagging
+        drawChart('c_lead_open_act', 'bar', sLabels, [{ data: sArr.map(x => x.openShaers), backgroundColor: barBlue, barPercentage: 0.45 }]);
+        drawChart('c_lead_overdue', 'bar', sLabels, [{ data: sArr.map(x => x.overdueInv), backgroundColor: barBlue, barPercentage: 0.45 }]);
+        drawChart('c_lead_moc', 'bar', sLabels, [
+          { label: 'MOC Open', data: sArr.map(x => x.mocOpen), backgroundColor: barBlue },
+          { label: 'MOC Close', data: sArr.map(x => x.mocClose), backgroundColor: barOrange }
+        ]);
         drawChart('c_saf_hazalert', 'bar', sLabels, [
           { label: 'Received', data: sArr.map(x => x.hazRec), backgroundColor: barBlue },
           { label: 'Communicated', data: sArr.map(x => x.hazComm), backgroundColor: barOrange }
         ]);
+
+        drawChart('c_saf_ccv', 'bar', sLabels, [{ data: sArr.map(x => x.ccvPct), backgroundColor: barBlue, barPercentage: 0.5 }], { isPercent: true, maxY: 120 });
+        drawChart('c_saf_mrm', 'bar', sLabels, [{ data: sArr.map(x => x.mrmPct), backgroundColor: barBlue, barPercentage: 0.5 }], { isPercent: true, maxY: 120 });
+        drawChart('c_saf_audit', 'bar', sLabels, [{ data: sArr.map(x => x.auditPct), backgroundColor: barBlue, barPercentage: 0.5 }], { isPercent: true, maxY: 120 });
+        drawChart('c_saf_gemba', 'bar', tLabels, [{ data: tSeries.map(x => x.gembaActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
 
         const ccLabels = [
           'Process Safety...', 'Unplanned Initiation...', 'Storage & Handling...', 'Explosion - MPU...',
@@ -782,8 +1002,6 @@
         ];
         drawChart('c_saf_lccv_insp', 'bar', ccLabels, [{ data: d.lccvByCC || [], backgroundColor: barBlue, barPercentage: 0.55 }]);
         drawChart('c_saf_lccv_site', 'bar', sLabels, [{ data: sArr.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.55 }], { horizontal: true });
-
-        drawChart('c_saf_gemba', 'bar', tLabels, [{ data: tSeries.map(x => x.gembaActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
         drawChart('c_saf_gemba_site', 'bar', sLabels, [{ data: sArr.map(x => x.gembaActual), backgroundColor: barBlue, barPercentage: 0.45 }]);
       }
 
@@ -797,15 +1015,23 @@
         document.getElementById('hlt_kpi_se').innerText = sArr.reduce((sum, x) => sum + x.seIncident, 0);
         document.getElementById('hlt_kpi_site').innerText = selectedSites.includes('INDONESIA') ? 'INDONESIA' : selectedSites.join(', ');
 
-        drawChart('c_hlt_take5', 'bar', tLabels, [{ data: tSeries.map(x => x.take5Pct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
-        drawChart('c_hlt_sao', 'bar', tLabels, [{ data: tSeries.map(x => x.saoPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawComboActualTarget('c_hlt_take5', tLabels, tSeries.map(x => x.take5Actual), tSeries.map(x => x.take5Target));
+        drawComboActualTarget('c_hlt_sao', tLabels, tSeries.map(x => x.saoActual), tSeries.map(x => x.saoTarget));
         drawChart('c_hlt_ripit', 'bar', tLabels, [{ data: tSeries.map(x => x.ripitPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
         drawChart('c_hlt_lccv', 'bar', tLabels, [{ data: tSeries.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
 
-        drawChart('c_hlt_mtd_take5', 'bar', sLabels, [{ data: sArr.map(x => x.take5Pct), backgroundColor: barBlue, barPercentage: 0.45 }], { isPercent: true, maxY: 120 });
-        drawChart('c_hlt_mtd_sao', 'bar', sLabels, [{ data: sArr.map(x => x.saoPct), backgroundColor: barBlue, barPercentage: 0.45 }], { isPercent: true, maxY: 120 });
+        drawComboActualTarget('c_hlt_mtd_take5', sLabels, sArr.map(x => x.take5Actual), sArr.map(x => x.take5Target));
+        drawComboActualTarget('c_hlt_mtd_sao', sLabels, sArr.map(x => x.saoActual), sArr.map(x => x.saoTarget));
         drawChart('c_hlt_mtd_ripit', 'bar', sLabels, [{ data: sArr.map(x => x.ripitPct), backgroundColor: barBlue, barPercentage: 0.45 }], { isPercent: true, maxY: 120 });
         drawChart('c_hlt_mtd_lccv', 'bar', sLabels, [{ data: sArr.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.45 }]);
+
+        drawChart('c_hlt_crude', 'bar', tLabels, [{ data: tSeries.map(x => x.crudeMorb), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
+        drawChart('c_hlt_morb', 'line', tLabels, [{ data: tSeries.map(x => x.morbFreq), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
+        drawChart('c_hlt_abs', 'line', tLabels, [{ data: tSeries.map(x => x.absSeverity), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
+        drawChart('c_hlt_spell', 'line', tLabels, [{ data: tSeries.map(x => x.spellSeverity), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
+
+        drawChart('c_hlt_pak', 'bar', tLabels, [{ data: tSeries.map(x => x.pakRate), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 100 });
+        drawChart('c_hlt_work', 'bar', tLabels, [{ data: tSeries.map(x => x.workability), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
       }
 
       if (currentView === 'env') {
@@ -814,6 +1040,7 @@
         document.getElementById('t_env_m3').innerText = `Penggunaan Solar KL (${suffix})`;
         document.getElementById('t_env_m4').innerText = `Energi Listrik MWh (${suffix})`;
         document.getElementById('t_env_co2fy').innerText = `CO2E (${suffix})`;
+        document.getElementById('t_env_spill_s').innerText = `Spill Incident (${suffix})`;
 
         drawChart('c_env_insp', 'bar', tLabels, [{ data: tSeries.map(x => x.envInspPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
         drawChart('c_env_air', 'bar', tLabels, [{ data: tSeries.map(x => x.air), backgroundColor: barBlue, barPercentage: 0.55 }]);
@@ -832,41 +1059,9 @@
           { label: 'Tahun Lalu', data: sArr.map(x => x.co2Prev), backgroundColor: barOrange }
         ]);
         drawChart('c_env_b3', 'bar', sLabels, [{ data: sArr.map(x => x.limbahB3), backgroundColor: barBlue, barPercentage: 0.45 }], { decimals: 1 });
-      }
 
-      if (currentView === 'lagging') {
-        document.getElementById('t_lag_se').innerText = `SE Incident (${suffix})`;
-        document.getElementById('t_lag_inc').innerText = `Incident (${suffix})`;
-        document.getElementById('t_lag_nm').innerText = `Near Miss (${suffix})`;
-
-        // Grafik Rate menggunakan rolling 12 bulan berjalan (rLabels / rSeries)
-        drawChart('c_lag_trifr', 'line', rLabels, [{ data: rSeries.map(x => x.trifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
-        drawChart('c_lag_ltifr', 'line', rLabels, [{ data: rSeries.map(x => x.ltifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
-        drawChart('c_lag_faifr', 'line', rLabels, [{ data: rSeries.map(x => x.faifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
-        drawChart('c_lag_mtifr', 'line', rLabels, [{ data: rSeries.map(x => x.mtifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
-
-        drawChart('c_lag_se_m', 'bar', tLabels, [{ data: tSeries.map(x => x.seIncident), backgroundColor: barBlue, barPercentage: 0.5 }]);
-        drawChart('c_lag_se_s', 'bar', sLabels, [{ data: sArr.map(x => x.seIncident), backgroundColor: barBlue, barPercentage: 0.45 }]);
-        drawChart('c_lag_inc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.5 }]);
-        drawChart('c_lag_inc_s', 'bar', sLabels, [{ data: sArr.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.45 }]);
-
-        drawChart('c_lag_nm_m', 'bar', tLabels, [{ data: tSeries.map(x => x.nearMiss), backgroundColor: barBlue, barPercentage: 0.5 }]);
-        drawChart('c_lag_nm_s', 'bar', sLabels, [{ data: sArr.map(x => x.nearMiss), backgroundColor: barBlue, barPercentage: 0.45 }]);
-        drawChart('c_lag_open_act', 'bar', sLabels, [{ data: sArr.map(x => x.openShaers), backgroundColor: barBlue, barPercentage: 0.45 }]);
-        drawChart('c_lag_overdue', 'bar', sLabels, [{ data: sArr.map(x => x.overdueInv), backgroundColor: barBlue, barPercentage: 0.45 }]);
-
-        drawChart('c_lag_crude', 'bar', tLabels, [{ data: tSeries.map(x => x.crudeMorb), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
-        drawChart('c_lag_morb', 'line', tLabels, [{ data: tSeries.map(x => x.morbFreq), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
-        drawChart('c_lag_abs', 'line', tLabels, [{ data: tSeries.map(x => x.absSeverity), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
-        drawChart('c_lag_spell', 'line', tLabels, [{ data: tSeries.map(x => x.spellSeverity), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
-
-        drawChart('c_lag_pak', 'bar', tLabels, [{ data: tSeries.map(x => x.pakRate), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 100 });
-        drawChart('c_lag_work', 'bar', tLabels, [{ data: tSeries.map(x => x.workability), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
-        drawChart('c_lag_spill', 'bar', tLabels, [{ data: tSeries.map(x => x.spill), backgroundColor: barBlue, barPercentage: 0.5 }]);
-        drawChart('c_lag_moc', 'bar', sLabels, [
-          { label: 'MOC Open', data: sArr.map(x => x.mocOpen), backgroundColor: barBlue },
-          { label: 'MOC Close', data: sArr.map(x => x.mocClose), backgroundColor: barOrange }
-        ]);
+        drawChart('c_env_spill_m', 'bar', tLabels, [{ data: tSeries.map(x => x.spill), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_env_spill_s', 'bar', sLabels, [{ data: sArr.map(x => x.spill), backgroundColor: barBlue, barPercentage: 0.45 }]);
       }
     }
 
@@ -888,6 +1083,7 @@
         saoActual: document.getElementById('inSaoA').value,
         ripitTarget: document.getElementById('inRipT').value,
         ripitActual: document.getElementById('inRipA').value,
+        seHazard: document.getElementById('inSeHaz').value,
         lccvTarget: document.getElementById('inLccvT').value,
         lccvActual: document.getElementById('inLccvA').value,
         lccvOpen: document.getElementById('inLccvOpen').value,
@@ -908,17 +1104,18 @@
         listrikMWh: document.getElementById('inListrik').value,
         co2Ton: document.getElementById('inCo2').value,
         limbahB3: document.getElementById('inB3').value,
+        spillIncident: document.getElementById('inSpill').value,
         manHours: document.getElementById('inMh').value,
         fatality: document.getElementById('inFat').value,
-        lti: document.getElementById('inLti').value,
+        lwc: document.getElementById('inLwc').value,
         rwi: document.getElementById('inRwi').value,
-        mti: document.getElementById('inMti').value,
+        mtc: document.getElementById('inMtc').value,
         fac: document.getElementById('inFac').value,
-        nearMiss: document.getElementById('inNm').value,
         propertyDamage: document.getElementById('inPd').value,
+        nearMiss: document.getElementById('inNm').value,
+        seNearMiss: document.getElementById('inSeNm').value,
         lostDays: document.getElementById('inLd').value,
         seIncident: document.getElementById('inSe').value,
-        spillIncident: document.getElementById('inSpill').value,
         openShaers: document.getElementById('inOpenAct').value,
         overdueInv: document.getElementById('inOverdue').value,
         mocOpen: document.getElementById('inMocO').value,
