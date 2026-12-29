@@ -6,6 +6,7 @@
   <title>Dashboard HSEQ DNX Indonesia</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --navy: #0F2537;
@@ -132,6 +133,16 @@
       font-size: 0.88rem;
     }
     .btn-apply:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary {
+      background: #E2E8F0;
+      color: #0F2537;
+      border: 1px solid #CBD5E1;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
 
     .excel-sheet { display: none; }
     .excel-sheet.active { display: block; }
@@ -235,6 +246,155 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
+    }
+
+    /* UPLOAD BOX */
+    .upload-box {
+      border: 2px dashed #155377;
+      background: #F8FAFC;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .upload-box.dragover {
+      background: #EFF6FF;
+      border-color: var(--orange);
+    }
+    .upload-info h3 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      color: var(--navy);
+    }
+    .upload-info p {
+      margin: 0;
+      font-size: 0.83rem;
+      color: #475569;
+    }
+    .upload-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .u-tag {
+      background: #E0F2FE;
+      color: #0369A1;
+      border: 1px solid #BAE6FD;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    /* MODAL VERIFIKASI UPLOAD */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 37, 55, 0.72);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 1120px;
+      max-height: 90vh;
+      border-radius: 10px;
+      border-top: 5px solid var(--orange);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    .modal-head {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-head h2 { margin: 0; font-size: 1.08rem; }
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #CBD5E1;
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .modal-subbar {
+      background: #F8FAFC;
+      padding: 10px 20px;
+      border-bottom: 1px solid #CBD5E1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 14px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .verify-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .verify-table th {
+      background: #0F2537;
+      color: #fff;
+      padding: 8px 10px;
+      text-align: left;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    .verify-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #E2E8F0;
+      vertical-align: middle;
+    }
+    .verify-table tr:hover { background: #F8FAFC; }
+    .num-cell { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .sub-detail { display: block; font-size: 0.72rem; font-weight: 400; color: #64748B; }
+    .pill-src {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 3px;
+    }
+    .pill-hw { background: #DBEAFE; color: #1E40AF; }
+    .pill-ss { background: #FFEDD5; color: #9A3412; }
+    .modal-foot {
+      padding: 12px 20px;
+      background: #F1F5F9;
+      border-top: 1px solid #CBD5E1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
     }
   </style>
 </head>
@@ -346,7 +506,7 @@
         <div class="chart-card"><div class="chart-title" id="t_lag_pd">Property Damage per Site</div><div class="chart-wrap"><canvas id="c_lag_pd_s"></canvas></div></div>
       </div>
 
-      <!-- Baris 5: Kerugian Property Damage (Rp) & SE Near Miss (Dipindah dari Leading) -->
+      <!-- Baris 5: Kerugian Property Damage (Rp) & SE Near Miss -->
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">Kerugian Property Damage (Rp)</div><div class="chart-wrap"><canvas id="c_lag_pdloss_m"></canvas></div></div>
         <div class="chart-card"><div class="chart-title" id="t_lag_pdloss_s">Kerugian Property Damage per Site</div><div class="chart-wrap"><canvas id="c_lag_pdloss_s"></canvas></div></div>
@@ -523,6 +683,24 @@
     <!-- PANEL INPUT DATA BULANAN -->
     <div id="view-input" class="excel-sheet">
       <div class="form-card">
+        <!-- FITUR UPLOAD DOKUMEN EXPORT (AUTO-DETECT) -->
+        <div class="upload-box" id="dropZone">
+          <div class="upload-info">
+            <h3>Import Otomatis dari File Export Sistem (CSV / Excel)</h3>
+            <p>Pilih 1 file atau blok beberapa file sekaligus. Sistem otomatis mengenali jenis dokumen, menjumlahkan nilai per Site &amp; Bulan, dan menampilkan pop-up verifikasi.</p>
+            <div class="upload-tags">
+              <span class="u-tag">Hours Worked &rarr; Total Man-Hours (Employee + Contractor + Temp)</span>
+              <span class="u-tag">Safety Statistics &rarr; SAO Actual &amp; Take 5 Actual (Office + Field)</span>
+            </div>
+          </div>
+          <div>
+            <input type="file" id="fileExportInput" accept=".csv,.xlsx,.xls" multiple style="display:none;" onchange="handleExportFiles(this.files)">
+            <button type="button" class="btn-apply" style="background:#155377;" onclick="document.getElementById('fileExportInput').click()">
+              Pilih File Export (.CSV / .XLSX)
+            </button>
+          </div>
+        </div>
+
         <div class="form-sec-title" style="margin-top:0;">1. Identitas Pelaporan Site (Otomatis Tersinkron ke Nasional INDONESIA)</div>
         <div class="form-grid">
           <div class="field">
@@ -558,12 +736,10 @@
           <div class="field"><label>Nama Penginput</label><input type="text" id="inBy" placeholder="Contoh: Fadli"></div>
         </div>
 
-        <div class="form-sec-title">2. Leading Indicator Program, PGI & Training (Target & Actual)</div>
+        <div class="form-sec-title">2. Leading Indicator Program, PGI &amp; Training (Take5 &amp; SAO Actual via Upload Export)</div>
         <div class="form-grid">
           <div class="field"><label>Take5 Target</label><input type="number" id="inT5T" value="3000"></div>
-          <div class="field"><label>Take5 Actual</label><input type="number" id="inT5A" value="3000"></div>
           <div class="field"><label>SAO Target</label><input type="number" id="inSaoT" value="300"></div>
-          <div class="field"><label>SAO Actual</label><input type="number" id="inSaoA" value="300"></div>
           <div class="field"><label>Ripit (Hazard) Target</label><input type="number" id="inRipT" value="150"></div>
           <div class="field"><label>Ripit (Hazard) Actual</label><input type="number" id="inRipA" value="150"></div>
           <div class="field"><label>SE Hazard</label><input type="number" id="inSeHaz" value="3"></div>
@@ -598,9 +774,8 @@
           <div class="field"><label>Spill Incident</label><input type="number" id="inSpill" value="0"></div>
         </div>
 
-        <div class="form-sec-title">4. Lagging Indicator, Near Miss & Health Performance</div>
+        <div class="form-sec-title">4. Lagging Indicator, Near Miss &amp; Health Performance (Man-Hours via Upload Export)</div>
         <div class="form-grid">
-          <div class="field"><label>Total Man-Hours</label><input type="number" id="inMh" value="55000"></div>
           <div class="field"><label>Fatality</label><input type="number" id="inFat" value="0"></div>
           <div class="field"><label>LWC (Lost Work Case)</label><input type="number" id="inLwc" value="0"></div>
           <div class="field"><label>RWC (RWI)</label><input type="number" id="inRwi" value="0"></div>
@@ -624,8 +799,61 @@
           <div class="field"><label>Workability Ratio (%)</label><input type="number" id="inWork" value="100"></div>
         </div>
 
-        <button class="btn-apply" style="margin-top:18px;padding:12px 26px;" id="btnSubmit" onclick="submitForm()">Simpan Data Site & Sinkronkan ke Nasional</button>
+        <button class="btn-apply" style="margin-top:18px;padding:12px 26px;" id="btnSubmit" onclick="submitForm()">Simpan Data Manual &amp; Sinkronkan ke Nasional</button>
         <div id="toast" style="margin-top:10px;font-weight:700;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP-UP MODAL VERIFIKASI HASIL IMPORT FILE EXPORT -->
+  <div class="modal-backdrop" id="verifyModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>Verifikasi Data Import Sebelum Update Database</h2>
+        <button type="button" class="modal-close" onclick="closeVerifyModal()">&times;</button>
+      </div>
+      <div class="modal-subbar">
+        <div id="verifySummaryText" style="font-size:0.84rem;font-weight:700;color:#0F2537;"></div>
+        <div class="modal-filters">
+          <select id="verifyYearFilter" onchange="renderVerifyTable()" style="padding:6px 10px;font-size:0.82rem;"></select>
+          <select id="verifySiteFilter" onchange="renderVerifyTable()" style="padding:6px 10px;font-size:0.82rem;">
+            <option value="ALL">Semua Site (7 Site)</option>
+            <option value="SMO">SMO - Sambarata</option>
+            <option value="BMO">BMO - Binungan</option>
+            <option value="MTB">MTB - Martabe</option>
+            <option value="BSS">BSS - BSS Melak</option>
+            <option value="BAS">BAS - Baleh Dam</option>
+            <option value="GMO">GMO - Gurimbang</option>
+            <option value="MSM">MSM - MSM Tokatindung</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-body">
+        <table class="verify-table">
+          <thead>
+            <tr>
+              <th style="width:36px;"><input type="checkbox" id="verifySelectAll" checked onchange="toggleAllVerifyRows(this.checked)"></th>
+              <th>Site</th>
+              <th>Periode</th>
+              <th>Sumber File</th>
+              <th style="text-align:right;">Total Man-Hours</th>
+              <th style="text-align:right;">Take 5 Actual</th>
+              <th style="text-align:right;">SAO Actual</th>
+            </tr>
+          </thead>
+          <tbody id="verifyTableBody"></tbody>
+        </table>
+      </div>
+      <div class="modal-foot">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <label style="font-size:0.82rem;font-weight:700;color:#0F2537;">Penginput:</label>
+          <input type="text" id="verifyInputBy" placeholder="Nama Penginput" style="padding:6px 10px;font-size:0.84rem;width:160px;">
+          <span id="verifySelectedCount" style="font-size:0.84rem;font-weight:700;color:#155377;"></span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-secondary" onclick="closeVerifyModal()">Batal</button>
+          <button type="button" class="btn-apply" id="btnConfirmImport" onclick="confirmBatchImport()">Konfirmasi &amp; Update Database</button>
+        </div>
       </div>
     </div>
   </div>
@@ -636,18 +864,56 @@
     Chart.register(ChartDataLabels);
 
     const SITE_CODES = ['SMO', 'BMO', 'MTB', 'BSS', 'BAS', 'GMO', 'MSM'];
+    const MONTH_NAMES_ID = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+    // Kamus Pemetaan Site dari File Export Sistem Sumber ke Kode Dashboard
+    const EXPORT_SITE_MAP = {
+      'sambarata id': 'SMO',
+      'ideks': 'SMO',
+      'binungan id': 'BMO',
+      'idekb': 'BMO',
+      'martabe id': 'MTB',
+      'idnsm': 'MTB',
+      'bss melak id': 'BSS',
+      'id05': 'BSS',
+      'sinohydro corp sdn. bhd. my': 'BAS',
+      'my02': 'BAS',
+      'gurimbang id': 'GMO',
+      'id03': 'GMO',
+      'msm id': 'MSM',
+      'id02': 'MSM'
+    };
 
     const charts = {};
     let selectedSites = ['INDONESIA'];
     let currentView = 'lagging';
     let cachedPayload = null;
+    let parsedImportMap = {};
 
     window.onload = function() {
       buildSiteMultiSelect();
       updateQuarterLabels();
       updateMonthLabels();
+      setupDropZone();
       fetchDashboardData();
     };
+
+    function setupDropZone() {
+      const dz = document.getElementById('dropZone');
+      if (!dz) return;
+      dz.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dz.classList.add('dragover');
+      });
+      dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+      dz.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dz.classList.remove('dragover');
+        if (e.dataTransfer && e.dataTransfer.files) {
+          handleExportFiles(e.dataTransfer.files);
+        }
+      });
+    }
 
     function updateQuarterLabels() {
       const fy = Number(document.getElementById('filterYear').value);
@@ -1136,31 +1402,26 @@
         document.getElementById('t_lag_pdloss_s').innerText = `Kerugian Property Damage (${suffix})`;
         document.getElementById('t_lag_senm_s').innerText = `SE Near Miss (${suffix})`;
 
-        // Baris 1: Rate Rolling 12M
         drawChart('c_lag_trifr', 'line', rLabels, [{ data: rSeries.map(x => x.trifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
         drawChart('c_lag_lwcfr', 'line', rLabels, [{ data: rSeries.map(x => x.lwcfr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
         drawChart('c_lag_faifr', 'line', rLabels, [{ data: rSeries.map(x => x.faifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
         drawChart('c_lag_mtcfr', 'line', rLabels, [{ data: rSeries.map(x => x.mtcfr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
 
-        // Baris 2: Jumlah Satuan (Fatality, LWC, MTC, RWC)
         drawChart('c_lag_fat', 'bar', tLabels, [{ data: tSeries.map(x => x.fatality), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_lwc', 'bar', tLabels, [{ data: tSeries.map(x => x.lwc), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_mtc', 'bar', tLabels, [{ data: tSeries.map(x => x.mtc), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_rwc', 'bar', tLabels, [{ data: tSeries.map(x => x.rwc), backgroundColor: barBlue, barPercentage: 0.5 }]);
 
-        // Baris 3: Jumlah Satuan FAI, PD & SE Incident
         drawChart('c_lag_fai', 'bar', tLabels, [{ data: tSeries.map(x => x.fai), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_pd_cnt', 'bar', tLabels, [{ data: tSeries.map(x => x.propertyDamage), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_se_m', 'bar', tLabels, [{ data: tSeries.map(x => x.seIncident), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_se_s', 'bar', sLabels, [{ data: sArr.map(x => x.seIncident), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        // Baris 4: Incident & Property Damage
         drawChart('c_lag_inc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_inc_s', 'bar', sLabels, [{ data: sArr.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.45 }]);
         drawChart('c_lag_pd_m', 'bar', tLabels, [{ data: tSeries.map(x => x.propertyDamage), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_pd_s', 'bar', sLabels, [{ data: sArr.map(x => x.propertyDamage), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        // Baris 5: Kerugian Property Damage (Rp) & SE Near Miss (dipindah dari Leading)
         drawChart('c_lag_pdloss_m', 'bar', tLabels, [{ data: tSeries.map(x => x.propertyDamageLoss), backgroundColor: barOrange, barPercentage: 0.5 }], { compactRp: true });
         drawChart('c_lag_pdloss_s', 'bar', sLabels, [{ data: sArr.map(x => x.propertyDamageLoss), backgroundColor: barOrange, barPercentage: 0.45 }], { compactRp: true });
         drawChart('c_lag_senm_m', 'bar', tLabels, [{ data: tSeries.map(x => x.seNearMiss), backgroundColor: barBlue, barPercentage: 0.5 }]);
@@ -1201,7 +1462,6 @@
         drawChart('c_lead_nm_m', 'bar', tLabels, [{ data: tSeries.map(x => x.nearMiss), backgroundColor: barBlue, barPercentage: 0.55 }]);
         drawChart('c_lead_nm_s', 'bar', sLabels, [{ data: sArr.map(x => x.nearMiss), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        // Planned General Inspection (2 Bar: Complete vs Complete On Time)
         drawChart('c_lead_pgi_m', 'bar', tLabels, [
           { label: 'Complete', data: tSeries.map(x => x.pgiComplete), backgroundColor: barBlue },
           { label: 'Complete On Time', data: tSeries.map(x => x.pgiOnTime), backgroundColor: barOrange }
@@ -1211,7 +1471,6 @@
           { label: 'Complete On Time', data: sArr.map(x => x.pgiOnTime), backgroundColor: barOrange }
         ]);
 
-        // Training & Kompetensi (2 Bar: Training Internal vs Training Eksternal)
         drawChart('c_lead_trn_m', 'bar', tLabels, [
           { label: 'Training Internal', data: tSeries.map(x => x.trainingInternal), backgroundColor: barBlue },
           { label: 'Training Eksternal', data: tSeries.map(x => x.trainingExternal), backgroundColor: barOrange }
@@ -1308,12 +1567,288 @@
       }
     }
 
+    // =========================================================================
+    // PARSER MULTI-FILE EXPORT & POP-UP VERIFIKASI
+    // =========================================================================
+    function resolveDashboardSite(rawSite, rawSiteCode) {
+      const sName = String(rawSite || '').trim().toLowerCase();
+      const sCode = String(rawSiteCode || '').trim().toLowerCase();
+      if (EXPORT_SITE_MAP[sCode]) return EXPORT_SITE_MAP[sCode];
+      if (EXPORT_SITE_MAP[sName]) return EXPORT_SITE_MAP[sName];
+      return null;
+    }
+
+    function parseTimePeriodYM(tpStr) {
+      const m = String(tpStr || '').trim().match(/^(\d{4})\s*\((\d{2})\)/);
+      if (!m) return null;
+      return { tahun: Number(m[1]), bulan: Number(m[2]) };
+    }
+
+    function toNum(v) {
+      if (v === null || v === undefined || v === '') return 0;
+      const n = Number(String(v).replace(/,/g, ''));
+      return isNaN(n) ? 0 : n;
+    }
+
+    async function handleExportFiles(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      const toast = document.getElementById('toast');
+      toast.style.color = '#0F2537';
+      toast.innerText = 'Membaca & memetakan dokumen export...';
+
+      parsedImportMap = {};
+      const detectedFiles = [];
+
+      for (const file of Array.from(fileList)) {
+        try {
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: 'array' });
+          const firstSheet = wb.Sheets[wb.SheetNames[0]];
+          const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+          if (!rawRows || rawRows.length === 0) continue;
+
+          // Normalisasi nama kolom (trim & lowercase)
+          const rows = rawRows.map(r => {
+            const norm = {};
+            Object.keys(r).forEach(k => { norm[k.trim().toLowerCase()] = r[k]; });
+            return norm;
+          });
+
+          const keys = Object.keys(rows[0]);
+          const isHoursWorked = keys.includes('no of employee hours') || keys.includes('no of contractor hours');
+          const isSafetyStats = keys.includes('number of safe act observations') || keys.includes('number of office take 5s') || keys.includes('number of field take 5s');
+
+          if (!isHoursWorked && !isSafetyStats) {
+            detectedFiles.push(`${file.name} (Format tidak dikenali)`);
+            continue;
+          }
+
+          const docType = isHoursWorked ? 'Hours Worked' : 'Safety Statistics';
+          let matchedRowCount = 0;
+
+          rows.forEach(r => {
+            const site = resolveDashboardSite(r['site'], r['site code']);
+            if (!site) return;
+
+            const tp = parseTimePeriodYM(r['time period']);
+            if (!tp) return;
+
+            matchedRowCount++;
+            const periode = tp.tahun * 100 + tp.bulan;
+            const key = `${site}_${periode}`;
+
+            if (!parsedImportMap[key]) {
+              parsedImportMap[key] = {
+                key,
+                site,
+                tahun: tp.tahun,
+                bulan: tp.bulan,
+                periode,
+                checked: true,
+                hasHw: false,
+                hasSs: false,
+                empHours: 0,
+                conHours: 0,
+                tmpHours: 0,
+                manHours: null,
+                officeTake5: 0,
+                fieldTake5: 0,
+                take5Actual: null,
+                saoActual: null
+              };
+            }
+
+            const rec = parsedImportMap[key];
+            if (isHoursWorked) {
+              const emp = toNum(r['no of employee hours']);
+              const con = toNum(r['no of contractor hours']);
+              const tmp = toNum(r['number of temporary employee hours']);
+              rec.empHours += emp;
+              rec.conHours += con;
+              rec.tmpHours += tmp;
+              rec.manHours = (rec.manHours || 0) + emp + con + tmp;
+              rec.hasHw = true;
+            }
+            if (isSafetyStats) {
+              const sao = toNum(r['number of safe act observations']);
+              const offT5 = toNum(r['number of office take 5s']);
+              const fldT5 = toNum(r['number of field take 5s']);
+              rec.officeTake5 += offT5;
+              rec.fieldTake5 += fldT5;
+              rec.take5Actual = (rec.take5Actual || 0) + offT5 + fldT5;
+              rec.saoActual = (rec.saoActual || 0) + sao;
+              rec.hasSs = true;
+            }
+          });
+
+          detectedFiles.push(`${file.name} [${docType}: ${matchedRowCount} baris cocok]`);
+        } catch (err) {
+          detectedFiles.push(`${file.name} (Gagal dibaca: ${err.message})`);
+        }
+      }
+
+      document.getElementById('fileExportInput').value = '';
+      const allRecords = Object.values(parsedImportMap);
+
+      if (allRecords.length === 0) {
+        toast.style.color = '#DC2626';
+        toast.innerText = 'Tidak ditemukan data yang cocok untuk 7 site dashboard pada file yang dipilih.';
+        return;
+      }
+
+      toast.innerText = '';
+      openVerifyModal(detectedFiles, allRecords);
+    }
+
+    function openVerifyModal(detectedFiles, allRecords) {
+      const years = Array.from(new Set(allRecords.map(r => r.tahun))).sort((a, b) => b - a);
+      const latestYear = years[0];
+
+      // Default hanya mencentang tahun terbaru agar tidak tidak sengaja menimpa data historis bertahun-tahun
+      allRecords.forEach(r => {
+        r.checked = (r.tahun === latestYear);
+      });
+
+      const ySel = document.getElementById('verifyYearFilter');
+      ySel.innerHTML = [
+        ...years.map(y => `<option value="${y}" ${y === latestYear ? 'selected' : ''}>Tahun Kalender ${y}</option>`),
+        `<option value="ALL">Semua Tahun (${years[years.length - 1]}–${latestYear})</option>`
+      ].join('');
+
+      document.getElementById('verifySiteFilter').value = 'ALL';
+      document.getElementById('verifyInputBy').value = document.getElementById('inBy').value || '';
+      document.getElementById('verifySummaryText').innerText = `File Terbaca: ${detectedFiles.join(' • ')}`;
+
+      renderVerifyTable();
+      document.getElementById('verifyModal').classList.add('open');
+    }
+
+    function closeVerifyModal() {
+      document.getElementById('verifyModal').classList.remove('open');
+    }
+
+    function getFilteredVerifyRecords() {
+      const yVal = document.getElementById('verifyYearFilter').value;
+      const sVal = document.getElementById('verifySiteFilter').value;
+      return Object.values(parsedImportMap)
+        .filter(r => (yVal === 'ALL' || r.tahun === Number(yVal)))
+        .filter(r => (sVal === 'ALL' || r.site === sVal))
+        .sort((a, b) => (b.periode - a.periode) || a.site.localeCompare(b.site));
+    }
+
+    function renderVerifyTable() {
+      const rows = getFilteredVerifyRecords();
+      const tbody = document.getElementById('verifyTableBody');
+
+      tbody.innerHTML = rows.map(r => {
+        const srcBadges = [
+          r.hasHw ? '<span class="pill-src pill-hw">Hours Worked</span>' : '',
+          r.hasSs ? '<span class="pill-src pill-ss">Safety Stats</span>' : ''
+        ].join('');
+
+        const mhCell = r.hasHw
+          ? `${r.manHours.toLocaleString('id-ID')}<span class="sub-detail">Emp ${r.empHours.toLocaleString('id-ID')} + Con ${r.conHours.toLocaleString('id-ID')} + Tmp ${r.tmpHours.toLocaleString('id-ID')}</span>`
+          : '<span style="color:#94A3B8;">- (Tetap)</span>';
+
+        const t5Cell = r.hasSs
+          ? `${r.take5Actual.toLocaleString('id-ID')}<span class="sub-detail">Office ${r.officeTake5.toLocaleString('id-ID')} + Field ${r.fieldTake5.toLocaleString('id-ID')}</span>`
+          : '<span style="color:#94A3B8;">- (Tetap)</span>';
+
+        const saoCell = r.hasSs
+          ? `${r.saoActual.toLocaleString('id-ID')}`
+          : '<span style="color:#94A3B8;">- (Tetap)</span>';
+
+        return `
+          <tr>
+            <td><input type="checkbox" ${r.checked ? 'checked' : ''} onchange="onVerifyRowCheck('${r.key}', this.checked)"></td>
+            <td style="font-weight:800;color:#0F2537;">${r.site}</td>
+            <td>${MONTH_NAMES_ID[r.bulan]} ${r.tahun}</td>
+            <td>${srcBadges}</td>
+            <td class="num-cell">${mhCell}</td>
+            <td class="num-cell">${t5Cell}</td>
+            <td class="num-cell">${saoCell}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('verifySelectAll').checked = rows.length > 0 && rows.every(r => r.checked);
+      updateVerifySelectedCount();
+    }
+
+    function onVerifyRowCheck(key, isChecked) {
+      if (parsedImportMap[key]) parsedImportMap[key].checked = isChecked;
+      const rows = getFilteredVerifyRecords();
+      document.getElementById('verifySelectAll').checked = rows.length > 0 && rows.every(r => r.checked);
+      updateVerifySelectedCount();
+    }
+
+    function toggleAllVerifyRows(isChecked) {
+      const rows = getFilteredVerifyRecords();
+      rows.forEach(r => { r.checked = isChecked; });
+      renderVerifyTable();
+    }
+
+    function updateVerifySelectedCount() {
+      const selected = Object.values(parsedImportMap).filter(r => r.checked);
+      document.getElementById('verifySelectedCount').innerText = `${selected.length} baris terpilih untuk di-update`;
+    }
+
+    async function confirmBatchImport() {
+      const selected = Object.values(parsedImportMap).filter(r => r.checked);
+      if (selected.length === 0) {
+        alert('Silakan centang minimal 1 baris data untuk di-update ke database.');
+        return;
+      }
+
+      const btn = document.getElementById('btnConfirmImport');
+      const toast = document.getElementById('toast');
+      btn.disabled = true;
+      btn.innerText = 'Menyinkronkan ke Google Sheets...';
+
+      const payload = {
+        action: 'batchMerge',
+        inputBy: document.getElementById('verifyInputBy').value || document.getElementById('inBy').value || 'Upload_Export',
+        records: selected.map(r => ({
+          site: r.site,
+          tahun: r.tahun,
+          bulan: r.bulan,
+          manHours: r.hasHw ? r.manHours : null,
+          take5Actual: r.hasSs ? r.take5Actual : null,
+          saoActual: r.hasSs ? r.saoActual : null
+        }))
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        toast.style.color = json.status === 'success' ? '#15803D' : '#DC2626';
+        toast.innerText = json.message;
+
+        if (json.status === 'success') {
+          closeVerifyModal();
+          await fetchDashboardData();
+        }
+      } catch (err) {
+        alert('Gagal terhubung ke server: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Konfirmasi & Update Database';
+      }
+    }
+
+    // =========================================================================
+    // SUBMIT FORM INPUT MANUAL (SMART MERGE - TANPA DOUBLE INPUT)
+    // =========================================================================
     async function submitForm() {
       const btn = document.getElementById('btnSubmit');
       const toast = document.getElementById('toast');
       btn.disabled = true;
       toast.style.color = '#0F2537';
-      toast.innerText = 'Menyimpan data site & menghitung ulang konsolidasi INDONESIA...';
+      toast.innerText = 'Menyimpan data manual & menghitung ulang konsolidasi INDONESIA...';
 
       const payload = {
         site: document.getElementById('inSite').value,
@@ -1321,9 +1856,7 @@
         tahun: document.getElementById('inTahun').value,
         inputBy: document.getElementById('inBy').value,
         take5Target: document.getElementById('inT5T').value,
-        take5Actual: document.getElementById('inT5A').value,
         saoTarget: document.getElementById('inSaoT').value,
-        saoActual: document.getElementById('inSaoA').value,
         ripitTarget: document.getElementById('inRipT').value,
         ripitActual: document.getElementById('inRipA').value,
         seHazard: document.getElementById('inSeHaz').value,
@@ -1352,7 +1885,6 @@
         co2Ton: document.getElementById('inCo2').value,
         limbahB3: document.getElementById('inB3').value,
         spillIncident: document.getElementById('inSpill').value,
-        manHours: document.getElementById('inMh').value,
         fatality: document.getElementById('inFat').value,
         lwc: document.getElementById('inLwc').value,
         rwi: document.getElementById('inRwi').value,
