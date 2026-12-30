@@ -1926,21 +1926,93 @@
       return null;
     }
 
+    function detectCsvDelimiter(text) {
+      const firstLines = text.split(/\r?\n/).slice(0, 10).join('\n');
+      const semiCount = (firstLines.match(/;/g) || []).length;
+      const commaCount = (firstLines.match(/,/g) || []).length;
+      const tabCount = (firstLines.match(/\t/g) || []).length;
+      if (tabCount > commaCount && tabCount > semiCount) return '\t';
+      if (semiCount > commaCount) return ';';
+      return ',';
+    }
+
     function readWorkbookRows(file) {
       return new Promise((resolve, reject) => {
+        const isCsv = /\.csv$/i.test(file.name);
         const reader = new FileReader();
+
         reader.onload = function(e) {
           try {
-            const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
+            let wb;
+            if (isCsv) {
+              let rawText = String(e.target.result || '').replace(/^\uFEFF/, '');
+              const delim = detectCsvDelimiter(rawText);
+              wb = XLSX.read(rawText, { type: 'string', FS: delim, cellDates: true });
+            } else {
+              wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
+            }
+
             const firstSheet = wb.Sheets[wb.SheetNames[0]];
-            const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+            const matrix = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+            if (!matrix.length) {
+              resolve([]);
+              return;
+            }
+
+            // Cari baris header asli (melewati baris judul/filter di bagian atas file export SHAERS)
+            const headerKeywords = [
+              'site', 'site code', 'time period',
+              'no of employee hours', 'number of employee hours',
+              'no of contractor hours', 'number of temporary employee hours',
+              'number of safe act observations', 'number of office take 5s', 'number of field take 5s',
+              'total man-hours', 'take5 actual', 'sao actual'
+            ];
+
+            let headerRowIdx = 0;
+            let bestScore = -1;
+            const scanLimit = Math.min(matrix.length, 15);
+
+            for (let i = 0; i < scanLimit; i++) {
+              const rowCells = (matrix[i] || []).map(c => String(c || '').toLowerCase().trim());
+              let score = 0;
+              rowCells.forEach(cell => {
+                if (headerKeywords.includes(cell)) score += 2;
+                else if (headerKeywords.some(kw => cell.includes(kw))) score += 1;
+              });
+              if (score > bestScore && score >= 2) {
+                bestScore = score;
+                headerRowIdx = i;
+              }
+            }
+
+            const headers = (matrix[headerRowIdx] || []).map((h, idx) => {
+              const clean = String(h || '').trim();
+              return clean || `COL_${idx}`;
+            });
+
+            const rows = [];
+            for (let r = headerRowIdx + 1; r < matrix.length; r++) {
+              const line = matrix[r] || [];
+              if (!line.some(cell => String(cell || '').trim() !== '')) continue;
+              const obj = {};
+              headers.forEach((h, cIdx) => {
+                obj[h] = line[cIdx] !== undefined ? line[cIdx] : '';
+              });
+              rows.push(obj);
+            }
+
             resolve(rows);
           } catch (err) {
             reject(err);
           }
         };
+
         reader.onerror = () => reject(new Error('Gagal membaca file ' + file.name));
-        reader.readAsArrayBuffer(file);
+        if (isCsv) {
+          reader.readAsText(file, 'UTF-8');
+        } else {
+          reader.readAsArrayBuffer(file);
+        }
       });
     }
 
@@ -2056,40 +2128,51 @@
       const statusEl = document.getElementById('excelParseStatus');
       if (!files.length) return;
 
+      statusEl.style.color = '#155377';
       statusEl.innerText = `Membaca ${files.length} file...`;
       try {
         const allFileRows = await Promise.all(files.map(f => readWorkbookRows(f)));
         const rows = allFileRows.flat();
 
         if (!rows.length) {
+          statusEl.style.color = '#DC2626';
           statusEl.innerText = 'File kosong / tidak ada baris data.';
           event.target.value = '';
           return;
         }
 
-        const siteSel = document.getElementById('inSite').value.toUpperCase();
-        const bulanSel = Number(document.getElementById('inBulan').value);
-        const tahunSel = Number(document.getElementById('inTahun').value);
-
         const batchMap = {};
+        let skippedNoSite = 0;
+        let skippedNoPeriod = 0;
+        let skippedNoMetric = 0;
 
         rows.forEach(r => {
-          const rawSite = getRowValCI(r, ['Site Code', 'Site', 'SITE', 'Lokasi']);
+          const rawSiteCode = getRowValCI(r, ['Site Code', 'Site_Code']);
+          const rawSiteName = getRowValCI(r, ['Site', 'SITE', 'Lokasi', 'Business Unit']);
+          const rawSite = (rawSiteCode !== undefined && String(rawSiteCode).trim() !== '') ? rawSiteCode : rawSiteName;
+
           if (rawSite === undefined || String(rawSite).trim() === '' || /^total$/i.test(String(rawSite).trim())) {
+            skippedNoSite++;
             return;
           }
 
-          const code = normalizeExcelSiteCode(rawSite);
-          if (!code) return;
+          const code = normalizeExcelSiteCode(rawSiteCode) || normalizeExcelSiteCode(rawSiteName);
+          if (!code) {
+            skippedNoSite++;
+            return;
+          }
 
-          const ym = extractYearMonthFromRow(r) || { y: tahunSel, m: bulanSel };
-          if (!ym || !ym.y || !ym.m) return;
+          const ym = extractYearMonthFromRow(r);
+          if (!ym || !ym.y || !ym.m) {
+            skippedNoPeriod++;
+            return;
+          }
 
           // 3 Komponen Man-Hours SHAERS
-          const empH = getRowValCI(r, ['No of Employee Hours', 'Number of Employee Hours']);
-          const conH = getRowValCI(r, ['No of Contractor Hours', 'Number of Contractor Hours']);
-          const tmpH = getRowValCI(r, ['Number of Temporary Employee Hours', 'No of Temporary Employee Hours']);
-          const directMh = getRowValCI(r, ['Total Man-Hours', 'Man-Hours', 'Man_Hours', 'ManHours']);
+          const empH = getRowValCI(r, ['No of Employee Hours', 'Number of Employee Hours', 'Employee Hours']);
+          const conH = getRowValCI(r, ['No of Contractor Hours', 'Number of Contractor Hours', 'Contractor Hours']);
+          const tmpH = getRowValCI(r, ['Number of Temporary Employee Hours', 'No of Temporary Employee Hours', 'Temporary Employee Hours']);
+          const directMh = getRowValCI(r, ['Total Man-Hours', 'Man-Hours', 'Man_Hours', 'ManHours', 'Hours Worked']);
           const hasMhCol = (empH !== undefined || conH !== undefined || tmpH !== undefined || directMh !== undefined);
 
           // 2 Komponen Take 5 & SAO SHAERS
@@ -2101,7 +2184,10 @@
           const hasSaoCol = (saoRaw !== undefined);
           const hasT5Col = (offT5Raw !== undefined || fldT5Raw !== undefined || directT5Raw !== undefined);
 
-          if (!hasMhCol && !hasSaoCol && !hasT5Col) return;
+          if (!hasMhCol && !hasSaoCol && !hasT5Col) {
+            skippedNoMetric++;
+            return;
+          }
 
           const key = `${code}_${ym.y}_${ym.m}`;
           if (!batchMap[key]) {
@@ -2147,81 +2233,19 @@
 
         if (batchRecords.length > 0) {
           const fileNames = files.map(f => f.name).join(' + ');
+          statusEl.style.color = '#15803D';
           statusEl.innerText = `${batchRecords.length} record siap divalidasi.`;
           openUploadPreviewModal(batchRecords, fileNames);
           event.target.value = '';
           return;
         }
 
-        // Fallback: template lengkap single-site jika bukan file ekspor SHAERS
-        const matchedRow = rows.find(r => normalizeExcelSiteCode(getRowValCI(r, ['Site', 'SITE', 'Lokasi'])) === siteSel) || rows[0];
-        const aliasMap = {
-          inT5T: ['Take5 Target', 'Take5_Target', 'take5Target'],
-          inT5A: ['Take5 Actual', 'Take5_Actual', 'Take 5', 'take5Actual'],
-          inSaoT: ['SAO Target', 'SAO_Target', 'saoTarget'],
-          inSaoA: ['SAO Actual', 'SAO_Actual', 'SAO', 'saoActual'],
-          inRipT: ['Ripit Target', 'Ripit_Target', 'Hazard Target', 'ripitTarget'],
-          inRipA: ['Ripit Actual', 'Ripit_Actual', 'Hazard Actual', 'ripitActual'],
-          inSeHaz: ['SE Hazard', 'SE_Hazard', 'seHazard'],
-          inLccvT: ['LCCV Target', 'LCCV_Target', 'lccvTarget'],
-          inLccvA: ['LCCV Actual', 'LCCV_Actual', 'lccvActual'],
-          inLccvOpen: ['Open Finding LCCV', 'LCCV_Open', 'lccvOpen'],
-          inLccvClose: ['Close Finding LCCV', 'LCCV_Close', 'lccvClose'],
-          inGembaT: ['GEMBA Target', 'Gemba_Target', 'gembaTarget'],
-          inGembaA: ['GEMBA Actual', 'Gemba_Actual', 'gembaActual'],
-          inCcv: ['CCV (%)', 'CCV_Pct', 'CCV', 'ccvPct'],
-          inMrm: ['MRM / Meeting (%)', 'MRM_Pct', 'MRM', 'mrmPct'],
-          inAudit: ['Internal Audit (%)', 'Internal_Audit_Pct', 'Internal Audit', 'auditPct'],
-          inHazR: ['Hazard Alert Received', 'Hazard_Alert_Received', 'hazReceived'],
-          inHazC: ['Hazard Alert Comm.', 'Hazard_Alert_Comm', 'hazComm'],
-          inFreeMf: ['Free Misfire Day', 'Free_Misfire_Days', 'freeMisfire'],
-          inFreeBg: ['Free Bogged MPU Day', 'Free_Bogged_Days', 'freeBogged'],
-          inFreeTri: ['Free TRI Day', 'Free_TRI_Days', 'freeTri'],
-          inEnvPct: ['Env. Inspection (%)', 'Env_Insp_Pct', 'envInspPct'],
-          inAir: ['Penggunaan Air (m3)', 'Penggunaan Air (m³)', 'Air_m3', 'airM3'],
-          inSolar: ['Penggunaan Solar (KL)', 'Solar_KL', 'solarKL'],
-          inListrik: ['Energi Listrik (MWh)', 'Listrik_MWh', 'listrikMWh'],
-          inCo2: ['Emisi CO2E (Ton)', 'CO2E_Ton', 'CO2E', 'co2Ton'],
-          inB3: ['Limbah B3 (Ton)', 'Limbah_B3_Ton', 'Limbah B3', 'limbahB3'],
-          inSpill: ['Spill Incident', 'Spill_Incident', 'spillIncident'],
-          inMh: ['Total Man-Hours', 'Man-Hours', 'Man_Hours', 'manHours'],
-          inFat: ['Fatality', 'fatality'],
-          inLwc: ['LWC', 'lwc'],
-          inRwi: ['RWI', 'rwi'],
-          inMtc: ['MTC', 'mtc'],
-          inFac: ['FAC', 'fac'],
-          inPd: ['Property Damage', 'Property_Damage', 'propertyDamage'],
-          inNm: ['Near Miss', 'Near_Miss', 'nearMiss'],
-          inSeNm: ['SE Near Miss', 'SE_Near_Miss', 'seNearMiss'],
-          inLd: ['Lost Days', 'Lost_Days', 'lostDays'],
-          inSe: ['SE Incident', 'SE_Incident', 'seIncident'],
-          inOpenAct: ['Open Action SHAERS', 'Open_Action_Shaers', 'openShaers'],
-          inOverdue: ['Overdue Investigation', 'Overdue_Investigation', 'overdueInv'],
-          inMocO: ['MOC Open', 'MOC_Open', 'mocOpen'],
-          inMocC: ['MOC Close', 'MOC_Close', 'mocClose'],
-          inCrude: ['Crude Morbidity (%)', 'Crude_Morbidity_Pct', 'crudeMorb'],
-          inMorbF: ['Morbidity Freq. Rate', 'Morbidity_Freq_Rate', 'morbFreq'],
-          inAbsS: ['Absence Severity Rate', 'Absence_Severity_Rate', 'absSeverity'],
-          inSpellS: ['Spell Severity Rate', 'Spell_Severity_Rate', 'spellSeverity'],
-          inPak: ['PAK Rate (%)', 'PAK_Rate_Pct', 'pakRate'],
-          inWork: ['Workability Ratio (%)', 'Workability_Ratio_Pct', 'workability']
-        };
-
-        let filledCount = 0;
-        Object.entries(aliasMap).forEach(([inputId, keys]) => {
-          const val = getRowValCI(matchedRow, keys);
-          if (val !== undefined && val !== '') {
-            const el = document.getElementById(inputId);
-            if (el) {
-              el.value = val;
-              el.style.backgroundColor = '#EFF6FF';
-              filledCount++;
-            }
-          }
-        });
-
-        statusEl.innerText = `Berhasil memuat ${filledCount} parameter untuk Site ${siteSel}. Silakan periksa lalu klik "Simpan Data Site".`;
+        // Diagnostik jika 0 record terpetakan
+        const sampleKeys = Object.keys(rows[0] || {}).slice(0, 8).join(', ');
+        statusEl.style.color = '#DC2626';
+        statusEl.innerText = `0 record terbaca (skip site: ${skippedNoSite}, periode: ${skippedNoPeriod}, kolom: ${skippedNoMetric}). Header terdeteksi: [${sampleKeys}]`;
       } catch (err) {
+        statusEl.style.color = '#DC2626';
         statusEl.innerText = 'Gagal memproses file: ' + err.message;
       }
       event.target.value = '';
