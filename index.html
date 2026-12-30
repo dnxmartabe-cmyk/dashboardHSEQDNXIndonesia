@@ -216,6 +216,40 @@
       color: #000;
     }
     .kpi-table td.text-kpi { font-size: 1.2rem; }
+    .kpi-clickable {
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .kpi-clickable:hover {
+      background: #FFF7ED;
+    }
+    .kpi-inline-wrap {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .kpi-sub-date {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--excel-blue);
+      background: #E0F2FE;
+      border: 1px solid #BAE6FD;
+      padding: 2px 7px;
+      border-radius: 10px;
+      vertical-align: middle;
+    }
+    .kpi-hint-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #EA580C;
+      background: #FFEDD5;
+      border: 1px solid #FED7AA;
+      padding: 1px 6px;
+      border-radius: 8px;
+      vertical-align: middle;
+    }
 
     .pyramid-card {
       background: #EAE5DF;
@@ -275,7 +309,7 @@
       border-radius: 8px;
     }
 
-    /* PANEL PEMBAGIAN MANUAL INCIDENT DARI CSV */
+    /* PANEL PEMBAGIAN MANUAL INCIDENT DARI DATABASE / CSV */
     .incident-split-panel {
       display: none;
       margin-top: 14px;
@@ -302,6 +336,21 @@
     }
     .split-badge.match { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
     .split-badge.mismatch { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+    .legacy-archive-bar {
+      display: none;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      background: #F1F5F9;
+      border: 1px solid #94A3B8;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: #334155;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .legacy-archive-bar.open { display: flex; }
     .inc-ref-list {
       max-height: 170px;
       overflow-y: auto;
@@ -329,7 +378,7 @@
       margin-top: 10px;
     }
 
-    /* CUSTOM MODAL VALIDASI PRA-UPLOAD (TEMA NAVY BLUE & ORANGE) */
+    /* CUSTOM MODAL VALIDASI & POP-UP DETAIL KPI (TEMA NAVY BLUE & ORANGE) */
     .hseq-modal-backdrop {
       display: none;
       position: fixed;
@@ -353,6 +402,9 @@
       flex-direction: column;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
       border: 1px solid #CBD5E1;
+    }
+    .hseq-modal-card.compact {
+      max-width: 820px;
     }
     .hseq-modal-header {
       background: var(--navy);
@@ -470,7 +522,12 @@
       padding: 7px 8px;
       border-bottom: 1px solid #E2E8F0;
       color: #0F172A;
-      white-space: nowrap;
+      vertical-align: top;
+    }
+    .modal-table tbody td.wrap-cell {
+      white-space: normal;
+      min-width: 240px;
+      line-height: 1.4;
     }
     .site-pill {
       display: inline-block;
@@ -481,6 +538,18 @@
       font-size: 0.74rem;
       padding: 2px 8px;
       border-radius: 12px;
+      white-space: nowrap;
+    }
+    .status-open-pill {
+      display: inline-block;
+      background: #FEF3C7;
+      color: #B45309;
+      border: 1px solid #FDE68A;
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 12px;
+      white-space: nowrap;
     }
     .inc-alert-pill {
       display: inline-block;
@@ -662,14 +731,14 @@
         <tr>
           <th>Free Misfire Day</th>
           <th>Free Bogged MPU</th>
-          <th>Free TRI</th>
+          <th>Free TRI Days</th>
           <th>Open SHAERS Inc</th>
         </tr>
         <tr>
           <td id="kpi_misfire">-</td>
           <td id="kpi_bogged">-</td>
-          <td id="kpi_freetri">-</td>
-          <td id="kpi_shaers">-</td>
+          <td id="kpi_freetri" class="kpi-clickable" onclick="openFreeTriDetailModal()" title="Klik untuk melihat detail insiden TRI terakhir">-</td>
+          <td id="kpi_shaers" class="kpi-clickable" onclick="openShaersDetailModal()" title="Klik untuk melihat daftar SHAERS yang berstatus Open">-</td>
         </tr>
         <tr>
           <th>LCCV Target VS Actual</th>
@@ -885,7 +954,7 @@
           </div>
         </div>
 
-        <!-- PANEL PEMBAGIAN MANUAL INCIDENT (OTOMATIS MUNCUL SAAT TOTAL INCIDENT >= 1) -->
+        <!-- PANEL PEMBAGIAN MANUAL INCIDENT (OTOMATIS DARI DATABASE GOOGLE SHEETS) -->
         <div id="incidentSplitPanel" class="incident-split-panel">
           <div class="split-header">
             <div>
@@ -893,13 +962,19 @@
                 PEMBAGIAN MANUAL TOTAL INCIDENT SHAERS: <span id="splitTargetIncidentCount" style="color:#EA580C;font-size:1.05rem;">0</span> KASUS
               </div>
               <div style="font-size:0.79rem;color:#475569;">
-                Bagikan angka Total Incident ke dalam <b>Fatality, LWC, MTC, RWC, FAI, &amp; PD</b> pada form di bawah. <b>Bogged MPU</b> &amp; <b>Misfire</b> dicatat sebagai penanda kejadian tambahan.
+                Bagikan angka Total Incident ke dalam <b>Fatality, LWC, MTC, RWC, FAI, &amp; PD</b> pada form di bawah. Periode yang telah terverifikasi otomatis dihapus dari daftar.
               </div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <select id="pendingIncidentPeriodSelect" onchange="jumpToPendingIncidentPeriod()" style="display:none;font-size:0.8rem;font-weight:700;"></select>
               <span id="splitValidationBadge" class="split-badge mismatch">Terbagi: 0 / 0</span>
             </div>
+          </div>
+
+          <!-- KELOMPOK INSIDEN LAMA (2011 - 2021) TERPISAH DARI ANTREAN AKTIF -->
+          <div id="legacyArchiveBar" class="legacy-archive-bar">
+            <span id="legacyArchiveSummary">Arsip Insiden Lama (2011 – 2021): 0 kasus</span>
+            <button type="button" class="nav-btn" style="padding:4px 10px;font-size:0.76rem;" onclick="openLegacyIncidentModal()">Lihat Rincian Insiden Lama (2011–2021)</button>
           </div>
 
           <div id="incidentRefList" class="inc-ref-list"></div>
@@ -955,7 +1030,7 @@
           <div class="field"><label>Hazard Alert Comm.</label><input type="number" id="inHazC"></div>
           <div class="field"><label>Free Misfire Day (Auto/Manual)</label><input type="number" id="inFreeMf"></div>
           <div class="field"><label>Free Bogged MPU Day (Auto/Manual)</label><input type="number" id="inFreeBg"></div>
-          <div class="field"><label>Free TRI Day (Auto/Manual)</label><input type="number" id="inFreeTri"></div>
+          <div class="field"><label>Free TRI Days (Auto/Manual)</label><input type="number" id="inFreeTri"></div>
         </div>
 
         <div class="form-sec-title">3. Environmental Performance</div>
@@ -1077,6 +1152,24 @@
     </div>
   </div>
 
+  <!-- MODAL DETAIL KPI (FREE TRI DAYS & OPEN SHAERS INC & INSIDEN LAMA) -->
+  <div id="kpiDetailModal" class="hseq-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeKpiDetailModal()">
+    <div class="hseq-modal-card compact">
+      <div class="hseq-modal-header">
+        <div>
+          <h3 id="kpiDetailTitle">DETAIL INFORMASI SHAERS</h3>
+          <small id="kpiDetailSubtitle">-</small>
+        </div>
+        <button type="button" class="hseq-modal-close" onclick="closeKpiDetailModal()" title="Tutup">×</button>
+      </div>
+      <div class="hseq-modal-body" id="kpiDetailBody"></div>
+      <div class="hseq-modal-footer">
+        <div class="modal-note" id="kpiDetailFooterNote">Sumber: Database SHAERS Terintegrasi</div>
+        <button type="button" class="btn-modal-cancel" onclick="closeKpiDetailModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbz3xPv8KHQ_4y46o-HDPKP-DOUEW5eYO8ZZMVyop0ubwaaRyZEVejFn36ribu4Crl7U/exec';
 
@@ -1143,13 +1236,21 @@
     let detectedYears = [];
     let pendingBatchRecords = [];
     let uploadedIncidentRefMap = {};
-    let pendingIncidentPeriods = [];
+    let dbPendingState = { activeQueue: [], legacyGroup: { label: 'Insiden Lama (2011 – 2021)', periodCount: 0, totalCases: 0, items: [] } };
     let activeTargetIncidentTotal = 0;
 
     window.onload = function() {
       buildSiteMultiSelect(CORE_SITE_CODES);
       fetchDashboardData();
     };
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
     function syncDynamicYearDropdown(availableYears, activeYear) {
       const ySel = document.getElementById('filterYear');
@@ -1244,7 +1345,6 @@
         </label>
       `).join('');
 
-      // Sinkronkan juga dropdown input manual jika ada site baru
       const inSiteSel = document.getElementById('inSite');
       if (inSiteSel) {
         const curVal = inSiteSel.value;
@@ -1312,7 +1412,7 @@
 
       document.getElementById('mainFilterBar').style.display = viewName === 'input' ? 'none' : 'flex';
       if (viewName === 'input') {
-        recallSiteData();
+        recallSiteData(true);
       } else if (cachedPayload) {
         renderChartsFromPayload(cachedPayload);
       }
@@ -1362,6 +1462,158 @@
       } finally {
         btn.disabled = false;
       }
+    }
+
+    // =========================================================================
+    // POP-UP DETAIL KPI (FREE TRI DAYS, OPEN SHAERS & INSIDEN LAMA 2011-2021)
+    // =========================================================================
+    function closeKpiDetailModal() {
+      document.getElementById('kpiDetailModal').classList.remove('open');
+    }
+
+    function openFreeTriDetailModal() {
+      if (!cachedPayload || !cachedPayload.kpi) return;
+      const k = cachedPayload.kpi;
+      const list = Array.isArray(k.freeTriDetails) ? k.freeTriDetails : [];
+
+      document.getElementById('kpiDetailTitle').innerText = 'INFORMASI KEJADIAN TRI TERAKHIR (FREE TRI DAYS)';
+      document.getElementById('kpiDetailSubtitle').innerText = k.freeTriLastDateText
+        ? `Free TRI Days: ${k.freeTri} hari (Terhitung sejak ${k.freeTriLastDateText})`
+        : `Free TRI Days: ${k.freeTri} hari`;
+      document.getElementById('kpiDetailFooterNote').innerText = 'Klik di luar kotak atau tombol Tutup untuk kembali ke dashboard.';
+
+      const body = document.getElementById('kpiDetailBody');
+      if (list.length === 0) {
+        body.innerHTML = `<div style="padding:18px;background:#fff;border:1px solid #CBD5E1;border-radius:8px;text-align:center;color:#475569;">
+          Belum ada catatan tanggal kejadian TRI (RWC/MTC/LWC/Fatality) yang tersimpan untuk filter site ini.
+        </div>`;
+      } else {
+        body.innerHTML = `
+          <div class="modal-table-wrap">
+            <table class="modal-table">
+              <thead>
+                <tr>
+                  <th>No. SHAERS</th>
+                  <th>Tanggal</th>
+                  <th>Site Incident</th>
+                  <th>Brief Incident</th>
+                  <th>Status SHAERS</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map(item => `
+                  <tr>
+                    <td><b>${escapeHtml(item.incNo)}</b></td>
+                    <td style="white-space:nowrap;">${escapeHtml(item.dateDisp)}</td>
+                    <td><span class="site-pill">${escapeHtml(item.site)}</span></td>
+                    <td class="wrap-cell">${escapeHtml(item.desc)}</td>
+                    <td><span class="status-open-pill">${escapeHtml(item.status)}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      document.getElementById('kpiDetailModal').classList.add('open');
+    }
+
+    function openShaersDetailModal() {
+      if (!cachedPayload || !cachedPayload.kpi) return;
+      const k = cachedPayload.kpi;
+      const list = Array.isArray(k.openShaersList) ? k.openShaersList : [];
+
+      document.getElementById('kpiDetailTitle').innerText = `DAFTAR OPEN SHAERS (${k.openShaers} ITEM)`;
+      document.getElementById('kpiDetailSubtitle').innerText = `Menampilkan rincian laporan SHAERS yang masih berstatus Open sesuai filter aktif`;
+      document.getElementById('kpiDetailFooterNote').innerText = 'Data otomatis diperbarui setiap kali file register SHAERS terbaru diunggah.';
+
+      const body = document.getElementById('kpiDetailBody');
+      if (list.length === 0) {
+        body.innerHTML = `<div style="padding:18px;background:#fff;border:1px solid #CBD5E1;border-radius:8px;text-align:center;color:#475569;">
+          ${k.openShaers > 0
+            ? `Tercatat <b>${k.openShaers}</b> Open SHAERS pada periode ini. Silakan unggah ulang file register <code>List_tampilan_FC</code> terbaru agar detail rinciannya tersimpan.`
+            : 'Tidak ada item SHAERS yang berstatus Open pada periode & site terpilih.'}
+        </div>`;
+      } else {
+        body.innerHTML = `
+          <div class="modal-table-wrap">
+            <table class="modal-table">
+              <thead>
+                <tr>
+                  <th style="width:40px;">No</th>
+                  <th>No. SHAERS</th>
+                  <th>Tanggal</th>
+                  <th>Site</th>
+                  <th>Type</th>
+                  <th>Brief Description</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map((item, i) => `
+                  <tr>
+                    <td>${i + 1}</td>
+                    <td><b>${escapeHtml(item.incNo)}</b></td>
+                    <td style="white-space:nowrap;">${escapeHtml(item.dateDisp)}</td>
+                    <td><span class="site-pill">${escapeHtml(item.site)}</span></td>
+                    <td style="white-space:nowrap;"><b>${escapeHtml(item.type)}</b></td>
+                    <td class="wrap-cell">${escapeHtml(item.desc)}</td>
+                    <td><span class="status-open-pill">${escapeHtml(item.status)}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      document.getElementById('kpiDetailModal').classList.add('open');
+    }
+
+    function openLegacyIncidentModal() {
+      const legacy = dbPendingState.legacyGroup || { items: [], totalCases: 0 };
+      const items = legacy.items || [];
+
+      document.getElementById('kpiDetailTitle').innerText = `KELOMPOK INSIDEN LAMA (2011 – 2021) • ${legacy.totalCases} KASUS`;
+      document.getElementById('kpiDetailSubtitle').innerText = 'Arsip insiden lama yang dipisahkan dari antrean verifikasi aktif untuk penelusuran data lebih lanjut';
+      document.getElementById('kpiDetailFooterNote').innerText = 'Data ini tetap tersimpan aman di Google Sheets dan tidak mengganggu antrean verifikasi aktif.';
+
+      const body = document.getElementById('kpiDetailBody');
+      if (items.length === 0) {
+        body.innerHTML = `<div style="padding:18px;background:#fff;border:1px solid #CBD5E1;border-radius:8px;text-align:center;color:#475569;">
+          Tidak ada data insiden lama (2011 – 2021) di database.
+        </div>`;
+      } else {
+        body.innerHTML = `
+          <div class="modal-table-wrap">
+            <table class="modal-table">
+              <thead>
+                <tr>
+                  <th>Site</th>
+                  <th>Periode</th>
+                  <th class="num">Total Kasus</th>
+                  <th>Ringkasan Incident SHAERS</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${items.map(it => {
+                  const descHtml = (it.details && it.details.length > 0)
+                    ? it.details.map(d => `<div><b>[${escapeHtml(d.incNo)}]</b> (${escapeHtml(d.dateDisp)}) — ${escapeHtml(d.desc)}</div>`).join('')
+                    : '<span class="val-empty">Detail kasus belum tersimpan di JSON</span>';
+                  return `
+                    <tr>
+                      <td><span class="site-pill">${escapeHtml(it.site)}</span></td>
+                      <td style="white-space:nowrap;">${MONTH_LABELS_ID[it.bulan] || it.bulan} ${it.tahun}</td>
+                      <td class="num"><b>${it.totalIncidentShaers}</b></td>
+                      <td class="wrap-cell">${descHtml}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      document.getElementById('kpiDetailModal').classList.add('open');
     }
 
     function drawChart(canvasId, type, labels, datasets, opts = {}) {
@@ -1826,7 +2078,6 @@
         drawChart('c_lag_inc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_inc_s', 'bar', sLabels, [{ data: sArr.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        // Grafik rincian case satu per satu (Fatality, LWC, MTC, RWC, FAI, PD)
         drawChart('c_lag_fat_m', 'bar', tLabels, [{ data: tSeries.map(x => x.fatality), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_fat_s', 'bar', sLabels, [{ data: sArr.map(x => x.fatality), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
@@ -1864,14 +2115,24 @@
         const k = d.kpi;
         document.getElementById('kpi_misfire').innerText = k.freeMisfire;
         document.getElementById('kpi_bogged').innerText = k.freeBogged;
-        document.getElementById('kpi_freetri').innerText = k.freeTri;
-        document.getElementById('kpi_shaers').innerText = k.openShaers;
+
+        const triEl = document.getElementById('kpi_freetri');
+        if (k.freeTriLastDateText) {
+          triEl.innerHTML = `<span class="kpi-inline-wrap"><span>${k.freeTri}</span><span class="kpi-sub-date">Sejak ${escapeHtml(k.freeTriLastDateText)} ⓘ</span></span>`;
+        } else {
+          triEl.innerHTML = `<span class="kpi-inline-wrap"><span>${k.freeTri}</span></span>`;
+        }
+
+        const shaersEl = document.getElementById('kpi_shaers');
+        shaersEl.innerHTML = k.openShaers > 0
+          ? `<span class="kpi-inline-wrap"><span>${k.openShaers}</span><span class="kpi-hint-tag">Lihat Detail ⓘ</span></span>`
+          : `<span>0</span>`;
+
         document.getElementById('kpi_lccv_tva').innerText = `${k.lccvTarget}/${k.lccvActual} (${k.lccvPct}%)`;
         document.getElementById('kpi_gemba_tva').innerText = `${k.gembaTarget}/${k.gembaActual} (${k.gembaPct}%)`;
         document.getElementById('kpi_lccv_open').innerText = k.lccvOpen;
         document.getElementById('kpi_lccv_close').innerText = k.lccvClose;
 
-        // Clustered Bar Chart untuk Hazard & Undefined (1 grafik 2 batang berdampingan)
         drawChart('c_lead_haz_m', 'bar', tLabels, [
           { label: 'Hazard', data: tSeries.map(x => x.hazardActual), backgroundColor: barBlue },
           { label: 'Undefined', data: tSeries.map(x => x.hazardUndefined), backgroundColor: barOrange }
@@ -1981,7 +2242,7 @@
     }
 
     // =========================================================================
-    // AUTO-RECALL, PEMBAGIAN MANUAL INCIDENT & UPLOAD OTOMATIS SHAERS
+    // AUTO-RECALL, PEMBAGIAN MANUAL INCIDENT (DATABASE SHEETS) & UPLOAD SHAERS
     // =========================================================================
     const INPUT_FIELD_IDS = [
       'inT5T','inT5A','inSaoT','inSaoA','inRipT','inRipA','inHazAct','inHazUndef','inSeHaz',
@@ -2033,14 +2294,49 @@
       }
     }
 
-    function updateIncidentSplitUI(totalIncFromShaers, siteCode, year, month) {
+    function syncPendingQueueDropdown(pendingObj) {
+      if (pendingObj) {
+        dbPendingState = pendingObj;
+      }
+      const activeQueue = dbPendingState.activeQueue || [];
+      const legacyGroup = dbPendingState.legacyGroup || { totalCases: 0, periodCount: 0, items: [] };
+
+      const pSel = document.getElementById('pendingIncidentPeriodSelect');
+      if (activeQueue.length > 0) {
+        pSel.style.display = 'inline-block';
+        pSel.innerHTML = activeQueue.map(p =>
+          `<option value="${p.site}|${p.tahun}|${p.bulan}">${p.site} - ${MONTH_LABELS_ID[p.bulan] || p.bulan} ${p.tahun} (${p.totalIncidentShaers} Kasus • Terbagi ${p.allocated}/${p.totalIncidentShaers})</option>`
+        ).join('');
+      } else {
+        pSel.style.display = 'none';
+        pSel.innerHTML = '';
+      }
+
+      const legacyBar = document.getElementById('legacyArchiveBar');
+      if (legacyGroup.totalCases > 0) {
+        legacyBar.classList.add('open');
+        document.getElementById('legacyArchiveSummary').innerHTML =
+          `<b>Arsip Insiden Lama (2011 – 2021):</b> ${legacyGroup.totalCases} kasus pada ${legacyGroup.periodCount} periode (dikelompokkan terpisah dari verifikasi aktif)`;
+      } else {
+        legacyBar.classList.remove('open');
+      }
+    }
+
+    function updateIncidentSplitUI(totalIncFromShaers, siteCode, year, month, serverDetailList) {
       const panel = document.getElementById('incidentSplitPanel');
       const key = `${siteCode}_${year}_${month}`;
-      const refList = uploadedIncidentRefMap[key] || [];
+      const refList = (Array.isArray(serverDetailList) && serverDetailList.length > 0)
+        ? serverDetailList
+        : (uploadedIncidentRefMap[key] || []);
+
       const target = Number(totalIncFromShaers || 0);
       activeTargetIncidentTotal = target;
 
-      if (target <= 0 && refList.length === 0) {
+      const activeQueue = dbPendingState.activeQueue || [];
+      const legacyGroup = dbPendingState.legacyGroup || { totalCases: 0 };
+
+      // Tampilkan panel jika periode aktif memiliki incident, atau masih ada antrean pending di database
+      if (target <= 0 && refList.length === 0 && activeQueue.length === 0 && legacyGroup.totalCases === 0) {
         panel.classList.remove('open');
         return;
       }
@@ -2048,18 +2344,30 @@
       panel.classList.add('open');
       document.getElementById('splitTargetIncidentCount').innerText = target;
 
-      const refContainer = document.getElementById('incidentRefList');
-      if (refList.length > 0) {
-        refContainer.innerHTML = refList.map((item, idx) => `
-          <div class="inc-ref-item">
-            <b>${idx + 1}. [${item.incNo}]</b> (${item.dateDisp}) • <b>Consequence: ${item.conseq}</b> — ${item.desc}
-          </div>
-        `).join('');
-      } else {
-        refContainer.innerHTML = `<div class="inc-ref-item" style="color:#64748B;">Terdapat <b>${target}</b> Incident dari unggahan SHAERS pada periode ini. Silakan masukkan pembagian angkanya di bawah.</div>`;
+      const pSel = document.getElementById('pendingIncidentPeriodSelect');
+      const curOptionVal = `${siteCode}|${year}|${month}`;
+      if (pSel && Array.from(pSel.options).some(o => o.value === curOptionVal)) {
+        pSel.value = curOptionVal;
       }
 
-      // Isi default tanggal kejadian dari incident terbaru di CSV jika masih kosong
+      const refContainer = document.getElementById('incidentRefList');
+      if (target <= 0 && activeQueue.length > 0) {
+        const nextItem = activeQueue[0];
+        refContainer.innerHTML = `<div class="inc-ref-item" style="color:#155377;">
+          Periode <b>${siteCode} (${MONTH_LABELS_ID[month]} ${year})</b> tidak memiliki kasus belum terverifikasi. Masih terdapat <b>${activeQueue.length} periode</b> di database yang belum terverifikasi — pilih pada dropdown di atas atau <a href="javascript:void(0)" onclick="jumpToFirstPending()" style="font-weight:800;color:#EA580C;">lompat ke ${nextItem.site} (${MONTH_LABELS_ID[nextItem.bulan]} ${nextItem.tahun})</a>.
+        </div>`;
+      } else if (refList.length > 0) {
+        refContainer.innerHTML = refList.map((item, idx) => `
+          <div class="inc-ref-item">
+            <b>${idx + 1}. [${escapeHtml(item.incNo)}]</b> (${escapeHtml(item.dateDisp)}) • <b>Consequence: ${escapeHtml(item.conseq)}</b> — ${escapeHtml(item.desc)}
+          </div>
+        `).join('');
+      } else if (target > 0) {
+        refContainer.innerHTML = `<div class="inc-ref-item" style="color:#64748B;">Terdapat <b>${target}</b> Incident dari unggahan SHAERS pada periode ini. Silakan masukkan pembagian angkanya di bawah.</div>`;
+      } else {
+        refContainer.innerHTML = `<div class="inc-ref-item" style="color:#15803D;font-weight:700;">Seluruh periode aktif (2022 – sekarang) telah terverifikasi.</div>`;
+      }
+
       const latestYMD = refList.length > 0 ? refList[0].ymd : '';
       if (latestYMD) {
         if (!document.getElementById('inLastTriDate').value) document.getElementById('inLastTriDate').dataset.defaultYmd = latestYMD;
@@ -2068,6 +2376,16 @@
       }
 
       onIncidentSplitChange();
+    }
+
+    function jumpToFirstPending() {
+      const activeQueue = dbPendingState.activeQueue || [];
+      if (!activeQueue.length) return;
+      const first = activeQueue[0];
+      document.getElementById('inSite').value = first.site;
+      document.getElementById('inTahun').value = first.tahun;
+      document.getElementById('inBulan').value = first.bulan;
+      recallSiteData(false);
     }
 
     function onIncidentSplitChange() {
@@ -2096,7 +2414,6 @@
         badge.style.display = 'none';
       }
 
-      // Tampilkan input tanggal jika terdapat TRI / Bogged MPU / Misfire
       const hasTri = (fat + lwc + rwc + mtc) > 0;
       const wrapTri = document.getElementById('wrapTriDate');
       const wrapBog = document.getElementById('wrapBoggedDate');
@@ -2126,10 +2443,10 @@
       document.getElementById('inSite').value = sCode;
       document.getElementById('inTahun').value = Number(yStr);
       document.getElementById('inBulan').value = Number(mStr);
-      recallSiteData();
+      recallSiteData(false);
     }
 
-    async function recallSiteData() {
+    async function recallSiteData(autoJumpIfPending) {
       const site = document.getElementById('inSite').value;
       const bulan = document.getElementById('inBulan').value;
       const tahun = document.getElementById('inTahun').value;
@@ -2144,6 +2461,22 @@
         const qs = `action=record&site=${encodeURIComponent(site)}&month=${encodeURIComponent(bulan)}&year=${encodeURIComponent(tahun)}&_t=${Date.now()}`;
         const res = await fetch(`${API_URL}?${qs}`);
         const json = await res.json();
+
+        if (json.pendingIncidents) {
+          syncPendingQueueDropdown(json.pendingIncidents);
+        }
+
+        // Jika baru membuka tab Input dan periode default belum punya pending, otomatis arahkan ke periode pending pertama di database
+        if (autoJumpIfPending && dbPendingState.activeQueue && dbPendingState.activeQueue.length > 0) {
+          const curUnverified = dbPendingState.activeQueue.some(q => q.site === site && q.tahun === Number(tahun) && q.bulan === Number(bulan));
+          if (!curUnverified) {
+            const first = dbPendingState.activeQueue[0];
+            document.getElementById('inSite').value = first.site;
+            document.getElementById('inTahun').value = first.tahun;
+            document.getElementById('inBulan').value = first.bulan;
+            return recallSiteData(false);
+          }
+        }
 
         if (json.status === 'success' && json.exists && json.record) {
           const r = json.record;
@@ -2181,7 +2514,7 @@
           banner.style.background = '#F0FDF4';
           banner.style.borderColor = '#86EFAC';
           statusText.innerText = `Data ${site} (${String(bulan).padStart(2, '0')}/${tahun}) berhasil di-recall dari database.`;
-          updateIncidentSplitUI(r.totalIncidentShaers, site, tahun, bulan);
+          updateIncidentSplitUI(r.totalIncidentShaers, site, tahun, bulan, r.incidentDetails);
         } else {
           INPUT_FIELD_IDS.forEach(id => {
             const el = document.getElementById(id);
@@ -2194,7 +2527,7 @@
           banner.style.background = '#FEFCE8';
           banner.style.borderColor = '#FDE047';
           statusText.innerText = `Belum ada data tersimpan untuk ${site} (${String(bulan).padStart(2, '0')}/${tahun}). Kolom ditandai kuning siap diisi.`;
-          updateIncidentSplitUI(0, site, tahun, bulan);
+          updateIncidentSplitUI(0, site, tahun, bulan, []);
         }
       } catch (err) {
         statusText.innerText = 'Gagal melakukan recall data: ' + err.message;
@@ -2299,7 +2632,6 @@
       }
       if (typeof rawDate === 'string' && rawDate.trim() !== '') {
         const str = rawDate.trim().split(' ')[0];
-        // Format DD/Month/YYYY (contoh: 29/December/2026)
         const dmyWord = str.match(/^(\d{1,2})[\/\-]([a-zA-Z]+)[\/\-](\d{4})$/);
         if (dmyWord) {
           const d = Number(dmyWord[1]);
@@ -2323,6 +2655,22 @@
         }
       }
       return null;
+    }
+
+    function formatDisplayDateShort(rawVal, fallbackYmd) {
+      if (rawVal instanceof Date && !isNaN(rawVal.getTime())) {
+        const d = String(rawVal.getDate()).padStart(2, '0');
+        const m = MONTH_LABELS_ID[rawVal.getMonth() + 1] || '';
+        const y = rawVal.getFullYear();
+        return `${d} ${m.slice(0, 3)} ${y}`;
+      }
+      if (fallbackYmd) {
+        const p = fallbackYmd.split('-').map(Number);
+        if (p.length === 3) {
+          return `${String(p[2]).padStart(2, '0')} ${(MONTH_LABELS_ID[p[1]] || '').slice(0, 3)} ${p[0]}`;
+        }
+      }
+      return String(rawVal || '-');
     }
 
     function detectCsvDelimiter(text) {
@@ -2368,199 +2716,36 @@
             ];
 
             let headerRowIdx = 0;
-            let bestScore = -1;
-            const scanLimit = Math.min(matrix.length, 15);
-
-            for (let i = 0; i < scanLimit; i++) {
-              const rowCells = (matrix[i] || []).map(c => String(c || '').toLowerCase().trim());
-              let score = 0;
-              rowCells.forEach(cell => {
-                if (headerKeywords.includes(cell)) score += 2;
-                else if (headerKeywords.some(kw => cell.includes(kw))) score += 1;
-              });
-              if (score > bestScore && score >= 2) {
-                bestScore = score;
+            for (let i = 0; i < Math.min(matrix.length, 20); i++) {
+              const rowCells = (matrix[i] || []).map(c => String(c || '').trim().toLowerCase());
+              const matchCount = rowCells.filter(c => headerKeywords.includes(c)).length;
+              if (matchCount >= 2) {
                 headerRowIdx = i;
+                break;
               }
             }
 
-            const headers = (matrix[headerRowIdx] || []).map((h, idx) => {
-              const clean = String(h || '').trim();
-              return clean || `COL_${idx}`;
-            });
-
-            const rows = [];
+            const rawHeaders = matrix[headerRowIdx].map(h => String(h || '').trim());
+            const objects = [];
             for (let r = headerRowIdx + 1; r < matrix.length; r++) {
-              const line = matrix[r] || [];
-              if (!line.some(cell => String(cell || '').trim() !== '')) continue;
+              const rowArr = matrix[r];
+              if (!rowArr || rowArr.every(cell => String(cell || '').trim() === '')) continue;
               const obj = {};
-              headers.forEach((h, cIdx) => {
-                obj[h] = line[cIdx] !== undefined ? line[cIdx] : '';
+              rawHeaders.forEach((h, idx) => {
+                if (h) obj[h] = rowArr[idx] !== undefined ? rowArr[idx] : '';
               });
-              rows.push(obj);
+              objects.push(obj);
             }
-
-            resolve(rows);
+            resolve(objects);
           } catch (err) {
             reject(err);
           }
         };
 
         reader.onerror = () => reject(new Error('Gagal membaca file ' + file.name));
-        if (isCsv) {
-          reader.readAsText(file, 'UTF-8');
-        } else {
-          reader.readAsArrayBuffer(file);
-        }
+        if (isCsv) reader.readAsText(file, 'UTF-8');
+        else reader.readAsArrayBuffer(file);
       });
-    }
-
-    function formatIdNumber(val) {
-      if (val === undefined || val === null) return '<span class="val-empty">-</span>';
-      return Number(val).toLocaleString('id-ID');
-    }
-
-    function openUploadPreviewModal(records, fileNames) {
-      pendingBatchRecords = records;
-
-      document.getElementById('modalFileSubtitle').innerText = `Sumber File: ${fileNames}`;
-
-      const totHaz = records.reduce((s, r) => s + (r.hazardActual || 0) + (r.hazardUndefined || 0), 0);
-      const totNm = records.reduce((s, r) => s + (r.nearMiss || 0), 0);
-      const totOpen = records.reduce((s, r) => s + (r.openShaers || 0), 0);
-      const totInc = records.reduce((s, r) => s + (r.totalIncidentShaers || 0), 0);
-
-      document.getElementById('mKpiRecords').innerText = records.length.toLocaleString('id-ID');
-      document.getElementById('mKpiHazard').innerText = totHaz.toLocaleString('id-ID');
-      document.getElementById('mKpiNmOpen').innerText = `${totNm.toLocaleString('id-ID')} NM / ${totOpen} Open`;
-      document.getElementById('mKpiIncident').innerText = totInc.toLocaleString('id-ID');
-
-      const sites = Array.from(new Set(records.map(r => r.site))).sort();
-      const years = Array.from(new Set(records.map(r => r.tahun))).sort((a, b) => b - a);
-
-      const siteSel = document.getElementById('modalFilterSite');
-      siteSel.innerHTML = `<option value="ALL">Semua Site (${sites.length} Site)</option>` +
-        sites.map(s => `<option value="${s}">${s}</option>`).join('');
-
-      const yearSel = document.getElementById('modalFilterYear');
-      yearSel.innerHTML = `<option value="ALL">Semua Tahun (${years.length} Tahun)</option>` +
-        years.map(y => `<option value="${y}">Tahun ${y}</option>`).join('');
-
-      renderModalPreviewTable();
-      document.getElementById('uploadPreviewModal').classList.add('open');
-    }
-
-    function renderModalPreviewTable() {
-      const fSite = document.getElementById('modalFilterSite').value;
-      const fYear = document.getElementById('modalFilterYear').value;
-
-      const filtered = pendingBatchRecords.filter(r => {
-        if (fSite !== 'ALL' && r.site !== fSite) return false;
-        if (fYear !== 'ALL' && String(r.tahun) !== fYear) return false;
-        return true;
-      });
-
-      document.getElementById('modalRowCountInfo').innerText =
-        `Menampilkan ${filtered.length} dari ${pendingBatchRecords.length} record`;
-
-      const tbody = document.getElementById('modalPreviewTbody');
-      tbody.innerHTML = filtered.map((r, idx) => {
-        const periodLabel = `${MONTH_LABELS_ID[r.bulan] || r.bulan} ${r.tahun}`;
-        const incCell = (r.totalIncidentShaers !== undefined && r.totalIncidentShaers > 0)
-          ? `<span class="inc-alert-pill">${r.totalIncidentShaers}</span>`
-          : formatIdNumber(r.totalIncidentShaers);
-
-        const seSummary = (r.seHazard !== undefined || r.seNearMiss !== undefined || r.seIncident !== undefined)
-          ? `${r.seHazard || 0} / ${r.seNearMiss || 0} / ${r.seIncident || 0}`
-          : '<span class="val-empty">-</span>';
-
-        return `
-          <tr>
-            <td>${idx + 1}</td>
-            <td><span class="site-pill">${r.site}</span></td>
-            <td>${periodLabel}</td>
-            <td class="num"><b>${formatIdNumber(r.hazardActual)}</b></td>
-            <td class="num">${formatIdNumber(r.hazardUndefined)}</td>
-            <td class="num">${formatIdNumber(r.nearMiss)}</td>
-            <td class="num">${incCell}</td>
-            <td class="num">${seSummary}</td>
-            <td class="num">${formatIdNumber(r.openShaers)}</td>
-            <td class="num">${formatIdNumber(r.take5Actual)}</td>
-            <td class="num">${formatIdNumber(r.saoActual)}</td>
-            <td class="num">${formatIdNumber(r.manHours)}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function closeUploadPreviewModal() {
-      document.getElementById('uploadPreviewModal').classList.remove('open');
-      document.getElementById('excelParseStatus').innerText = 'Upload dibatalkan.';
-      pendingBatchRecords = [];
-    }
-
-    async function confirmUploadBatch() {
-      if (!pendingBatchRecords.length) return;
-      const btn = document.getElementById('btnConfirmBatchUpload');
-      const statusEl = document.getElementById('excelParseStatus');
-      const count = pendingBatchRecords.length;
-
-      // Deteksi periode yang memiliki Incident >= 1 untuk diarahkan ke tab Input Manual
-      const incidentPeriods = pendingBatchRecords
-        .filter(r => (r.totalIncidentShaers || 0) > 0)
-        .sort((a, b) => (b.tahun * 100 + b.bulan) - (a.tahun * 100 + a.bulan) || a.site.localeCompare(b.site));
-
-      btn.disabled = true;
-      btn.innerText = 'Menyinkronkan ke Google Sheets...';
-      statusEl.innerText = `Menyinkronkan ${count} record ke database...`;
-
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'batchMerge',
-            inputBy: document.getElementById('inBy').value || 'Upload_SHAERS',
-            records: pendingBatchRecords
-          })
-        });
-        const json = await res.json();
-        document.getElementById('uploadPreviewModal').classList.remove('open');
-        pendingBatchRecords = [];
-        statusEl.innerText = json.message || 'Sinkronisasi selesai.';
-
-        if (json.status === 'success') {
-          await fetchDashboardData();
-
-          if (incidentPeriods.length > 0) {
-            pendingIncidentPeriods = incidentPeriods;
-            const pSel = document.getElementById('pendingIncidentPeriodSelect');
-            if (incidentPeriods.length > 1) {
-              pSel.style.display = 'inline-block';
-              pSel.innerHTML = incidentPeriods.map(p =>
-                `<option value="${p.site}|${p.tahun}|${p.bulan}">${p.site} - ${MONTH_LABELS_ID[p.bulan]} ${p.tahun} (${p.totalIncidentShaers} Incident)</option>`
-              ).join('');
-            } else {
-              pSel.style.display = 'none';
-            }
-
-            const first = incidentPeriods[0];
-            switchView('input', document.getElementById('btnTabInput'));
-            document.getElementById('inSite').value = first.site;
-            document.getElementById('inTahun').value = first.tahun;
-            document.getElementById('inBulan').value = first.bulan;
-            await recallSiteData();
-          } else {
-            await recallSiteData();
-          }
-        }
-      } catch (err) {
-        statusEl.innerText = 'Gagal menyinkronkan: ' + err.message;
-        alert('Gagal menyinkronkan ke server: ' + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.innerText = 'Simpan & Sinkronkan ke Database';
-      }
     }
 
     async function handleExcelUpload(event) {
@@ -2568,289 +2753,438 @@
       const statusEl = document.getElementById('excelParseStatus');
       if (!files.length) return;
 
-      statusEl.style.color = '#155377';
-      statusEl.innerText = `Membaca ${files.length} file...`;
+      statusEl.innerText = `Membaca & memvalidasi ${files.length} file...`;
+      uploadedIncidentRefMap = {};
+
       try {
-        const allFileRows = await Promise.all(files.map(f => readWorkbookRows(f)));
-        const rows = allFileRows.flat();
+        const mergedMap = {};
+        const fileNames = files.map(f => f.name);
 
-        if (!rows.length) {
-          statusEl.style.color = '#DC2626';
-          statusEl.innerText = 'File kosong / tidak ada baris data.';
-          event.target.value = '';
-          return;
-        }
+        for (const file of files) {
+          const rows = await readWorkbookRows(file);
+          if (!rows.length) continue;
 
-        const batchMap = {};
-        uploadedIncidentRefMap = {};
-        let skippedNoSite = 0;
-        let skippedNoPeriod = 0;
-        let skippedFiltered = 0;
+          const sampleKeys = Object.keys(rows[0]).map(k => k.toLowerCase().trim());
+          const isShaersRegister = sampleKeys.includes('incident no.') || sampleKeys.includes('actual consequence');
 
-        rows.forEach(r => {
-          const rawDept = String(getRowValCI(r, ['Deprtment', 'Department']) || '').trim();
-          const rawType = String(getRowValCI(r, ['Type']) || '').trim();
-          const rawSiteCode = getRowValCI(r, ['Site Code', 'Site_Code']);
-          const rawSiteName = getRowValCI(r, ['Site', 'SITE', 'Lokasi', 'Business Unit']);
-          const rawSite = (rawSiteCode !== undefined && String(rawSiteCode).trim() !== '') ? rawSiteCode : rawSiteName;
+          rows.forEach(r => {
+            const rawSite = getRowValCI(r, ['Site', 'Site Code', 'Kode_Site', 'Lokasi']);
+            const site = normalizeExcelSiteCode(rawSite);
+            if (!site) return;
 
-          if (rawSite === undefined || String(rawSite).trim() === '' || /^total$/i.test(String(rawSite).trim())) {
-            skippedNoSite++;
-            return;
-          }
+            const ym = extractDatePartsFromRow(r);
+            if (!ym) return;
 
-          // Buang External {Non-IPL} & INACTIVE sesuai aturan
-          if (/inactive/i.test(rawDept) || /inactive/i.test(String(rawSite)) || rawType.toLowerCase() === 'external {non-ipl}') {
-            skippedFiltered++;
-            return;
-          }
-
-          const code = normalizeExcelSiteCode(rawSiteCode) || normalizeExcelSiteCode(rawSiteName);
-          if (!code) {
-            skippedNoSite++;
-            return;
-          }
-
-          const dtParts = extractDatePartsFromRow(r);
-          if (!dtParts || !dtParts.y || !dtParts.m) {
-            skippedNoPeriod++;
-            return;
-          }
-
-          // Deteksi 3 jenis file export SHAERS
-          const empH = getRowValCI(r, ['No of Employee Hours', 'Number of Employee Hours', 'Employee Hours']);
-          const conH = getRowValCI(r, ['No of Contractor Hours', 'Number of Contractor Hours', 'Contractor Hours']);
-          const tmpH = getRowValCI(r, ['Number of Temporary Employee Hours', 'No of Temporary Employee Hours', 'Temporary Employee Hours']);
-          const directMh = getRowValCI(r, ['Total Man-Hours', 'Man-Hours', 'Man_Hours', 'ManHours', 'Hours Worked']);
-          const hasMhCol = (empH !== undefined || conH !== undefined || tmpH !== undefined || directMh !== undefined);
-
-          const saoRaw = getRowValCI(r, ['Number of Safe Act Observations', 'SAO Actual', 'SAO_Actual', 'SAO']);
-          const offT5Raw = getRowValCI(r, ['Number of Office Take 5s', 'No of Office Take 5s']);
-          const fldT5Raw = getRowValCI(r, ['Number of Field Take 5s', 'No of Field Take 5s']);
-          const directT5Raw = getRowValCI(r, ['Take5 Actual', 'Take5_Actual', 'Take 5', 'Take5']);
-          const hasSaoCol = (saoRaw !== undefined);
-          const hasT5Col = (offT5Raw !== undefined || fldT5Raw !== undefined || directT5Raw !== undefined);
-
-          const incNoRaw = getRowValCI(r, ['Incident No.', 'Incident No']);
-          const isRegisterRow = (rawType !== '' || incNoRaw !== undefined);
-
-          if (!hasMhCol && !hasSaoCol && !hasT5Col && !isRegisterRow) {
-            skippedFiltered++;
-            return;
-          }
-
-          const key = `${code}_${dtParts.y}_${dtParts.m}`;
-          if (!batchMap[key]) {
-            batchMap[key] = {
-              site: code, tahun: dtParts.y, bulan: dtParts.m,
-              manHours: 0, take5Actual: 0, saoActual: 0,
-              hazardActual: 0, hazardUndefined: 0, nearMiss: 0,
-              seHazard: 0, seNearMiss: 0, seIncident: 0,
-              openShaers: 0, totalIncidentShaers: 0,
-              hasMh: false, hasT5: false, hasSao: false, hasReg: false
-            };
-          }
-
-          if (hasMhCol) {
-            const mhSum = (empH !== undefined || conH !== undefined || tmpH !== undefined)
-              ? (parseNumClean(empH) + parseNumClean(conH) + parseNumClean(tmpH))
-              : parseNumClean(directMh);
-            batchMap[key].manHours += mhSum;
-            batchMap[key].hasMh = true;
-          }
-
-          if (hasT5Col) {
-            const t5Sum = (offT5Raw !== undefined || fldT5Raw !== undefined)
-              ? (parseNumClean(offT5Raw) + parseNumClean(fldT5Raw))
-              : parseNumClean(directT5Raw);
-            batchMap[key].take5Actual += t5Sum;
-            batchMap[key].hasT5 = true;
-          }
-
-          if (hasSaoCol) {
-            batchMap[key].saoActual += parseNumClean(saoRaw);
-            batchMap[key].hasSao = true;
-          }
-
-          if (isRegisterRow) {
-            batchMap[key].hasReg = true;
-            const tLow = rawType.toLowerCase();
-            const statusVal = String(getRowValCI(r, ['Status']) || '').trim().toLowerCase();
-            const seVal = String(getRowValCI(r, ['Significant Event (generated on save)', 'Significant Event']) || '').trim().toLowerCase();
-            const conseqRaw = String(getRowValCI(r, ['Actual Consequence']) || '').trim();
-            const conseqNum = Number(conseqRaw);
-
-            // Status Open dihitung dari semua Type
-            if (statusVal === 'open') {
-              batchMap[key].openShaers += 1;
+            const key = `${site}_${ym.y}_${ym.m}`;
+            if (!mergedMap[key]) {
+              mergedMap[key] = {
+                site,
+                tahun: ym.y,
+                bulan: ym.m,
+                hasMh: false,
+                hasStats: false,
+                hasRegister: false,
+                manHours: 0,
+                take5Actual: 0,
+                saoActual: 0,
+                hazardActual: 0,
+                hazardUndefined: 0,
+                nearMiss: 0,
+                seHazard: 0,
+                seNearMiss: 0,
+                seIncident: 0,
+                openShaers: 0,
+                totalIncidentShaers: 0,
+                incidentDetails: [],
+                openShaersDetails: []
+              };
             }
 
-            if (tLow === 'hazard') {
-              batchMap[key].hazardActual += 1;
-              if (seVal === 'yes') batchMap[key].seHazard += 1;
-            } else if (tLow === '<undefined>' || tLow === 'undefined') {
-              batchMap[key].hazardUndefined += 1;
-            } else if (tLow === 'near miss') {
-              batchMap[key].nearMiss += 1;
-              if (seVal === 'yes') batchMap[key].seNearMiss += 1;
-            } else if (tLow === 'incident') {
-              if (seVal === 'yes') batchMap[key].seIncident += 1;
-              if (!isNaN(conseqNum) && conseqNum >= 1) {
-                batchMap[key].totalIncidentShaers += 1;
-                if (!uploadedIncidentRefMap[key]) uploadedIncidentRefMap[key] = [];
-                uploadedIncidentRefMap[key].push({
-                  incNo: String(incNoRaw || '-'),
-                  dateDisp: String(getRowValCI(r, ['Incident Date']) || dtParts.ymd),
-                  ymd: dtParts.ymd,
-                  conseq: conseqRaw,
-                  desc: String(getRowValCI(r, ['Brief Description']) || '(Tanpa deskripsi)')
+            const target = mergedMap[key];
+
+            if (isShaersRegister) {
+              const incNo = String(getRowValCI(r, ['Incident No.', 'Incident No']) || '').trim();
+              if (!incNo || incNo.toLowerCase() === 'incident no.') return;
+
+              target.hasRegister = true;
+
+              const typeVal = String(getRowValCI(r, ['Type']) || '').trim();
+              const typeLow = typeVal.toLowerCase();
+              const statusVal = String(getRowValCI(r, ['Status']) || '').trim();
+              const statusLow = statusVal.toLowerCase();
+              const briefDesc = String(getRowValCI(r, ['Brief Description', 'Description']) || '').trim();
+              const rawIncDate = getRowValCI(r, ['Incident Date', 'Reported Date']);
+              const dateDisp = formatDisplayDateShort(rawIncDate, ym.ymd);
+
+              // Status "Open" dihitung & disimpan detailnya dari semua Type
+              if (statusLow === 'open') {
+                target.openShaers += 1;
+                target.openShaersDetails.push({
+                  incNo,
+                  dateDisp,
+                  ymd: ym.ymd,
+                  site,
+                  type: typeVal || '-',
+                  desc: briefDesc || '(Tanpa deskripsi)',
+                  status: statusVal || 'Open'
                 });
               }
+
+              // Significant Event = Yes dipetakan berdasarkan Type
+              const seRaw = String(getRowValCI(r, ['Significant Event (generated on save)', 'Significant Event']) || '').trim().toLowerCase();
+              const isSE = (seRaw === 'yes' || seRaw === 'ya' || seRaw === 'true' || seRaw === '1');
+              if (isSE) {
+                if (typeLow === 'hazard') target.seHazard += 1;
+                else if (typeLow === 'near miss' || typeLow === 'nearmiss') target.seNearMiss += 1;
+                else if (typeLow === 'incident') target.seIncident += 1;
+              }
+
+              if (typeLow === 'hazard') {
+                const subTypeVal = String(getRowValCI(r, ['Sub Type', 'SubType']) || '').trim().toLowerCase();
+                if (!subTypeVal || subTypeVal === 'undefined') {
+                  target.hazardUndefined += 1;
+                } else {
+                  target.hazardActual += 1;
+                }
+              } else if (typeLow === 'near miss' || typeLow === 'nearmiss') {
+                target.nearMiss += 1;
+              }
+
+              // Incident = HANYA Type === 'Incident' dengan Actual Consequence >= 1
+              const conseqRaw = String(getRowValCI(r, ['Actual Consequence']) || '').trim();
+              const conseqMatch = conseqRaw.match(/^(\d+)/);
+              const conseqNum = conseqMatch ? Number(conseqMatch[1]) : 0;
+
+              if (typeLow === 'incident' && conseqNum >= 1) {
+                target.totalIncidentShaers += 1;
+                const detailObj = {
+                  incNo,
+                  dateDisp,
+                  ymd: ym.ymd,
+                  site,
+                  conseq: conseqRaw,
+                  desc: briefDesc || '(Tanpa deskripsi)',
+                  status: statusVal || 'Open'
+                };
+                target.incidentDetails.push(detailObj);
+                if (!uploadedIncidentRefMap[key]) uploadedIncidentRefMap[key] = [];
+                uploadedIncidentRefMap[key].push(detailObj);
+              }
+            } else {
+              const empHrs = getRowValCI(r, ['No of Employee Hours', 'Number of Employee Hours', 'Employee Hours']);
+              const conHrs = getRowValCI(r, ['No of Contractor Hours', 'Number of Contractor Hours', 'Contractor Hours']);
+              const tmpHrs = getRowValCI(r, ['Number of Temporary Employee Hours', 'No of Temporary Employee Hours', 'Temporary Employee Hours']);
+              const directMh = getRowValCI(r, ['Man_Hours', 'Man Hours', 'Total Man-Hours', 'ManHours']);
+
+              if (empHrs !== undefined || conHrs !== undefined || tmpHrs !== undefined) {
+                target.hasMh = true;
+                target.manHours += parseNumClean(empHrs) + parseNumClean(conHrs) + parseNumClean(tmpHrs);
+              } else if (directMh !== undefined && String(directMh).trim() !== '') {
+                target.hasMh = true;
+                target.manHours += parseNumClean(directMh);
+              }
+
+              const officeT5 = getRowValCI(r, ['Number of Office Take 5s', 'Office Take 5s', 'Office Take 5']);
+              const fieldT5 = getRowValCI(r, ['Number of Field Take 5s', 'Field Take 5s', 'Field Take 5']);
+              const directT5 = getRowValCI(r, ['Take5_Actual', 'Take5 Actual', 'Take 5 Actual']);
+
+              if (officeT5 !== undefined || fieldT5 !== undefined) {
+                target.hasStats = true;
+                target.take5Actual += parseNumClean(officeT5) + parseNumClean(fieldT5);
+              } else if (directT5 !== undefined && String(directT5).trim() !== '') {
+                target.hasStats = true;
+                target.take5Actual += parseNumClean(directT5);
+              }
+
+              const saoVal = getRowValCI(r, ['Number of Safe Act Observations', 'Safe Act Observations', 'SAO_Actual', 'SAO Actual']);
+              if (saoVal !== undefined && String(saoVal).trim() !== '') {
+                target.hasStats = true;
+                target.saoActual += parseNumClean(saoVal);
+              }
             }
-          }
-        });
+          });
+        }
 
-        const batchRecords = Object.values(batchMap)
-          .sort((a, b) => (b.tahun * 100 + b.bulan) - (a.tahun * 100 + a.bulan) || a.site.localeCompare(b.site))
-          .map(item => ({
-            site: item.site,
-            tahun: item.tahun,
-            bulan: item.bulan,
-            manHours: item.hasMh ? Math.round(item.manHours) : undefined,
-            take5Actual: item.hasT5 ? Math.round(item.take5Actual) : undefined,
-            saoActual: item.hasSao ? Math.round(item.saoActual) : undefined,
-            hazardActual: item.hasReg ? item.hazardActual : undefined,
-            hazardUndefined: item.hasReg ? item.hazardUndefined : undefined,
-            nearMiss: item.hasReg ? item.nearMiss : undefined,
-            seHazard: item.hasReg ? item.seHazard : undefined,
-            seNearMiss: item.hasReg ? item.seNearMiss : undefined,
-            seIncident: item.hasReg ? item.seIncident : undefined,
-            openShaers: item.hasReg ? item.openShaers : undefined,
-            totalIncidentShaers: item.hasReg ? item.totalIncidentShaers : undefined
-          }));
+        const aggregated = Object.values(mergedMap).map(item => ({
+          site: item.site,
+          tahun: item.tahun,
+          bulan: item.bulan,
+          manHours: item.hasMh ? Math.round(item.manHours) : '',
+          take5Actual: item.hasStats ? Math.round(item.take5Actual) : '',
+          saoActual: item.hasStats ? Math.round(item.saoActual) : '',
+          hazardActual: item.hasRegister ? item.hazardActual : '',
+          hazardUndefined: item.hasRegister ? item.hazardUndefined : '',
+          nearMiss: item.hasRegister ? item.nearMiss : '',
+          seHazard: item.hasRegister ? item.seHazard : '',
+          seNearMiss: item.hasRegister ? item.seNearMiss : '',
+          seIncident: item.hasRegister ? item.seIncident : '',
+          openShaers: item.hasRegister ? item.openShaers : '',
+          totalIncidentShaers: item.hasRegister ? item.totalIncidentShaers : '',
+          incidentDetails: item.incidentDetails,
+          openShaersDetails: item.openShaersDetails
+        }));
 
-        if (batchRecords.length > 0) {
-          const fileNames = files.map(f => f.name).join(' + ');
-          statusEl.style.color = '#15803D';
-          statusEl.innerText = `${batchRecords.length} record siap divalidasi.`;
-          openUploadPreviewModal(batchRecords, fileNames);
-          event.target.value = '';
+        aggregated.sort((a, b) => (a.tahun * 100 + a.bulan) - (b.tahun * 100 + b.bulan) || a.site.localeCompare(b.site));
+
+        if (aggregated.length === 0) {
+          statusEl.style.color = '#B91C1C';
+          statusEl.innerText = 'Tidak ditemukan baris valid. Pastikan kolom Site dan Time period / Incident Date tersedia.';
           return;
         }
 
-        const sampleKeys = Object.keys(rows[0] || {}).slice(0, 8).join(', ');
-        statusEl.style.color = '#DC2626';
-        statusEl.innerText = `0 record terbaca (skip site: ${skippedNoSite}, periode: ${skippedNoPeriod}, filter: ${skippedFiltered}). Header: [${sampleKeys}]`;
+        pendingBatchRecords = aggregated;
+        statusEl.style.color = '#155377';
+        statusEl.innerText = `${aggregated.length} record siap diverifikasi dari ${files.length} file.`;
+        openUploadPreviewModal(fileNames.join(' + '), aggregated);
       } catch (err) {
-        statusEl.style.color = '#DC2626';
+        statusEl.style.color = '#B91C1C';
         statusEl.innerText = 'Gagal memproses file: ' + err.message;
       }
-      event.target.value = '';
+    }
+
+    function openUploadPreviewModal(fileName, records) {
+      document.getElementById('modalFileSubtitle').innerText = `Sumber File: ${fileName} • Status INACTIVE & Non-IPL otomatis dikecualikan`;
+
+      const totalHaz = records.reduce((s, r) => s + Number(r.hazardActual || 0) + Number(r.hazardUndefined || 0), 0);
+      const totalNm = records.reduce((s, r) => s + Number(r.nearMiss || 0), 0);
+      const totalOpen = records.reduce((s, r) => s + Number(r.openShaers || 0), 0);
+      const totalInc = records.reduce((s, r) => s + Number(r.totalIncidentShaers || 0), 0);
+
+      document.getElementById('mKpiRecords').innerText = records.length.toLocaleString('id-ID');
+      document.getElementById('mKpiHazard').innerText = totalHaz.toLocaleString('id-ID');
+      document.getElementById('mKpiNmOpen').innerText = `${totalNm.toLocaleString('id-ID')} / ${totalOpen.toLocaleString('id-ID')}`;
+      document.getElementById('mKpiIncident').innerText = totalInc.toLocaleString('id-ID');
+
+      const siteSel = document.getElementById('modalFilterSite');
+      const uniqueSites = Array.from(new Set(records.map(r => r.site)));
+      siteSel.innerHTML = `<option value="ALL">Semua Site (${uniqueSites.length} Site)</option>` +
+        uniqueSites.map(s => `<option value="${s}">${SITE_DISPLAY_LABELS[s] || s}</option>`).join('');
+
+      const yearSel = document.getElementById('modalFilterYear');
+      const uniqueYears = Array.from(new Set(records.map(r => r.tahun))).sort((a, b) => a - b);
+      yearSel.innerHTML = `<option value="ALL">Semua Tahun (${uniqueYears.join(', ')})</option>` +
+        uniqueYears.map(y => `<option value="${y}">${y}</option>`).join('');
+
+      renderModalPreviewTable();
+      document.getElementById('uploadPreviewModal').classList.add('open');
+    }
+
+    function renderModalPreviewTable() {
+      const siteFilter = document.getElementById('modalFilterSite').value;
+      const yearFilter = document.getElementById('modalFilterYear').value;
+
+      const filtered = pendingBatchRecords.filter(r => {
+        const matchSite = siteFilter === 'ALL' || r.site === siteFilter;
+        const matchYear = yearFilter === 'ALL' || String(r.tahun) === yearFilter;
+        return matchSite && matchYear;
+      });
+
+      document.getElementById('modalRowCountInfo').innerText = `Menampilkan ${filtered.length} dari ${pendingBatchRecords.length} record`;
+
+      const fmtCell = (val) => {
+        if (val === '' || val === null || val === undefined) return '<span class="val-empty">-</span>';
+        return Number(val).toLocaleString('id-ID');
+      };
+
+      const tbody = document.getElementById('modalPreviewTbody');
+      tbody.innerHTML = filtered.map((r, idx) => {
+        const incVal = Number(r.totalIncidentShaers || 0);
+        const incCell = incVal > 0
+          ? `<span class="inc-alert-pill">${incVal}</span>`
+          : fmtCell(r.totalIncidentShaers);
+
+        const seText = (r.seHazard === '' && r.seNearMiss === '' && r.seIncident === '')
+          ? '<span class="val-empty">-</span>'
+          : `${Number(r.seHazard || 0)} / ${Number(r.seNearMiss || 0)} / ${Number(r.seIncident || 0)}`;
+
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><span class="site-pill">${r.site}</span></td>
+            <td>${MONTH_LABELS_ID[r.bulan] || r.bulan} ${r.tahun}</td>
+            <td class="num">${fmtCell(r.hazardActual)}</td>
+            <td class="num">${fmtCell(r.hazardUndefined)}</td>
+            <td class="num">${fmtCell(r.nearMiss)}</td>
+            <td class="num">${incCell}</td>
+            <td class="num">${seText}</td>
+            <td class="num">${fmtCell(r.openShaers)}</td>
+            <td class="num">${fmtCell(r.take5Actual)}</td>
+            <td class="num">${fmtCell(r.saoActual)}</td>
+            <td class="num">${fmtCell(r.manHours)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function closeUploadPreviewModal() {
+      document.getElementById('uploadPreviewModal').classList.remove('open');
+      document.getElementById('excelAutoFile').value = '';
+    }
+
+    async function confirmUploadBatch() {
+      if (!pendingBatchRecords.length) return;
+      const btnConfirm = document.getElementById('btnConfirmBatchUpload');
+      const statusEl = document.getElementById('excelParseStatus');
+      const inputBy = document.getElementById('inBy').value || 'Upload_SHAERS';
+
+      btnConfirm.disabled = true;
+      btnConfirm.innerText = 'Menyimpan ke Database...';
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'batchMerge',
+            inputBy,
+            records: pendingBatchRecords
+          })
+        });
+        const json = await res.json();
+
+        document.getElementById('uploadPreviewModal').classList.remove('open');
+        document.getElementById('excelAutoFile').value = '';
+
+        if (json.status === 'success') {
+          statusEl.style.color = '#15803D';
+          statusEl.innerText = json.message;
+
+          if (json.pendingIncidents) {
+            syncPendingQueueDropdown(json.pendingIncidents);
+          }
+
+          pendingBatchRecords = [];
+          fetchDashboardData();
+
+          // Otomatis buka periode pending pertama dari database jika ada yang belum terverifikasi
+          if (dbPendingState.activeQueue && dbPendingState.activeQueue.length > 0) {
+            const first = dbPendingState.activeQueue[0];
+            document.getElementById('inSite').value = first.site;
+            document.getElementById('inTahun').value = first.tahun;
+            document.getElementById('inBulan').value = first.bulan;
+            await recallSiteData(false);
+          } else {
+            await recallSiteData(false);
+          }
+        } else {
+          statusEl.style.color = '#B91C1C';
+          statusEl.innerText = 'Gagal sinkronisasi: ' + (json.message || 'Unknown error');
+        }
+      } catch (err) {
+        statusEl.style.color = '#B91C1C';
+        statusEl.innerText = 'Gagal menghubungi server: ' + err.message;
+      } finally {
+        btnConfirm.disabled = false;
+        btnConfirm.innerText = 'Simpan & Sinkronkan ke Database';
+      }
     }
 
     async function submitForm() {
       const btn = document.getElementById('btnSubmit');
       const toast = document.getElementById('toast');
-
-      const fat = Number(document.getElementById('inFat').value || 0);
-      const lwc = Number(document.getElementById('inLwc').value || 0);
-      const rwc = Number(document.getElementById('inRwi').value || 0);
-      const mtc = Number(document.getElementById('inMtc').value || 0);
-      const fai = Number(document.getElementById('inFac').value || 0);
-      const pd = Number(document.getElementById('inPd').value || 0);
-      const allocated = fat + lwc + rwc + mtc + fai + pd;
-
-      if (activeTargetIncidentTotal > 0 && allocated !== activeTargetIncidentTotal) {
-        const proceed = confirm(
-          `Perhatian: Total pembagian case (${allocated}) belum sama dengan Total Incident SHAERS (${activeTargetIncidentTotal}). Tetap lanjutkan simpan?`
-        );
-        if (!proceed) return;
-      }
-
       btn.disabled = true;
       toast.style.color = '#0F2537';
-      toast.innerText = 'Menyimpan data site & menghitung ulang konsolidasi INDONESIA...';
+      toast.innerText = 'Menyimpan data & menghitung ulang Rate Nasional...';
+
+      const valOrBlank = (id) => {
+        const el = document.getElementById(id);
+        return el ? el.value : '';
+      };
 
       const payload = {
-        site: document.getElementById('inSite').value,
-        bulan: document.getElementById('inBulan').value,
-        tahun: document.getElementById('inTahun').value,
-        inputBy: document.getElementById('inBy').value,
-        take5Target: document.getElementById('inT5T').value,
-        take5Actual: document.getElementById('inT5A').value,
-        saoTarget: document.getElementById('inSaoT').value,
-        saoActual: document.getElementById('inSaoA').value,
-        ripitTarget: document.getElementById('inRipT').value,
-        ripitActual: document.getElementById('inRipA').value,
-        hazardActual: document.getElementById('inHazAct').value,
-        hazardUndefined: document.getElementById('inHazUndef').value,
-        seHazard: document.getElementById('inSeHaz').value,
-        lccvTarget: document.getElementById('inLccvT').value,
-        lccvActual: document.getElementById('inLccvA').value,
-        lccvOpen: document.getElementById('inLccvOpen').value,
-        lccvClose: document.getElementById('inLccvClose').value,
-        gembaTarget: document.getElementById('inGembaT').value,
-        gembaActual: document.getElementById('inGembaA').value,
-        ccvPct: document.getElementById('inCcv').value,
-        mrmPct: document.getElementById('inMrm').value,
-        auditPct: document.getElementById('inAudit').value,
-        hazReceived: document.getElementById('inHazR').value,
-        hazComm: document.getElementById('inHazC').value,
-        freeMisfire: document.getElementById('inFreeMf').value,
-        freeBogged: document.getElementById('inFreeBg').value,
-        freeTri: document.getElementById('inFreeTri').value,
-        boggedMpu: document.getElementById('inBoggedCount').value,
-        misfireCount: document.getElementById('inMisfireCount').value,
-        lastTriDate: document.getElementById('inLastTriDate').value,
-        lastBoggedDate: document.getElementById('inLastBoggedDate').value,
-        lastMisfireDate: document.getElementById('inLastMisfireDate').value,
-        envInspPct: document.getElementById('inEnvPct').value,
-        airM3: document.getElementById('inAir').value,
-        solarKL: document.getElementById('inSolar').value,
-        listrikMWh: document.getElementById('inListrik').value,
-        co2Ton: document.getElementById('inCo2').value,
-        limbahB3: document.getElementById('inB3').value,
-        spillIncident: document.getElementById('inSpill').value,
-        manHours: document.getElementById('inMh').value,
-        fatality: document.getElementById('inFat').value,
-        lwc: document.getElementById('inLwc').value,
-        rwi: document.getElementById('inRwi').value,
-        mtc: document.getElementById('inMtc').value,
-        fac: document.getElementById('inFac').value,
-        propertyDamage: document.getElementById('inPd').value,
-        nearMiss: document.getElementById('inNm').value,
-        seNearMiss: document.getElementById('inSeNm').value,
-        lostDays: document.getElementById('inLd').value,
-        seIncident: document.getElementById('inSe').value,
-        openShaers: document.getElementById('inOpenAct').value,
-        overdueInv: document.getElementById('inOverdue').value,
-        mocOpen: document.getElementById('inMocO').value,
-        mocClose: document.getElementById('inMocC').value,
-        crudeMorb: document.getElementById('inCrude').value,
-        morbFreq: document.getElementById('inMorbF').value,
-        absSeverity: document.getElementById('inAbsS').value,
-        spellSeverity: document.getElementById('inSpellS').value,
-        pakRate: document.getElementById('inPak').value,
-        workability: document.getElementById('inWork').value
+        site: valOrBlank('inSite'),
+        bulan: Number(valOrBlank('inBulan')),
+        tahun: Number(valOrBlank('inTahun')),
+        inputBy: valOrBlank('inBy') || 'Open_Access',
+        take5Target: valOrBlank('inT5T'),
+        take5Actual: valOrBlank('inT5A'),
+        saoTarget: valOrBlank('inSaoT'),
+        saoActual: valOrBlank('inSaoA'),
+        ripitTarget: valOrBlank('inRipT'),
+        ripitActual: valOrBlank('inRipA'),
+        hazardActual: valOrBlank('inHazAct'),
+        hazardUndefined: valOrBlank('inHazUndef'),
+        seHazard: valOrBlank('inSeHaz'),
+        lccvTarget: valOrBlank('inLccvT'),
+        lccvActual: valOrBlank('inLccvA'),
+        lccvOpen: valOrBlank('inLccvOpen'),
+        lccvClose: valOrBlank('inLccvClose'),
+        gembaTarget: valOrBlank('inGembaT'),
+        gembaActual: valOrBlank('inGembaA'),
+        ccvPct: valOrBlank('inCcv'),
+        mrmPct: valOrBlank('inMrm'),
+        auditPct: valOrBlank('inAudit'),
+        hazReceived: valOrBlank('inHazR'),
+        hazComm: valOrBlank('inHazC'),
+        freeMisfire: valOrBlank('inFreeMf'),
+        freeBogged: valOrBlank('inFreeBg'),
+        freeTri: valOrBlank('inFreeTri'),
+        envInspPct: valOrBlank('inEnvPct'),
+        airM3: valOrBlank('inAir'),
+        solarKL: valOrBlank('inSolar'),
+        listrikMWh: valOrBlank('inListrik'),
+        co2Ton: valOrBlank('inCo2'),
+        limbahB3: valOrBlank('inB3'),
+        spillIncident: valOrBlank('inSpill'),
+        manHours: valOrBlank('inMh'),
+        fatality: valOrBlank('inFat'),
+        lwc: valOrBlank('inLwc'),
+        rwi: valOrBlank('inRwi'),
+        mtc: valOrBlank('inMtc'),
+        fac: valOrBlank('inFac'),
+        propertyDamage: valOrBlank('inPd'),
+        nearMiss: valOrBlank('inNm'),
+        seNearMiss: valOrBlank('inSeNm'),
+        lostDays: valOrBlank('inLd'),
+        seIncident: valOrBlank('inSe'),
+        openShaers: valOrBlank('inOpenAct'),
+        overdueInv: valOrBlank('inOverdue'),
+        mocOpen: valOrBlank('inMocO'),
+        mocClose: valOrBlank('inMocC'),
+        crudeMorb: valOrBlank('inCrude'),
+        morbFreq: valOrBlank('inMorbF'),
+        absSeverity: valOrBlank('inAbsS'),
+        spellSeverity: valOrBlank('inSpellS'),
+        pakRate: valOrBlank('inPak'),
+        workability: valOrBlank('inWork'),
+        boggedMpu: valOrBlank('inBoggedCount'),
+        misfireCount: valOrBlank('inMisfireCount'),
+        lastTriDate: valOrBlank('inLastTriDate'),
+        lastBoggedDate: valOrBlank('inLastBoggedDate'),
+        lastMisfireDate: valOrBlank('inLastMisfireDate')
       };
 
       try {
         const res = await fetch(API_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
         const json = await res.json();
-        toast.style.color = json.status === 'success' ? '#15803D' : '#DC2626';
-        toast.innerText = json.message;
+        toast.style.color = '#15803D';
+        toast.innerText = json.message || 'Berhasil disimpan!';
 
-        if (json.status === 'success') {
-          setInputHighlight(false);
-          await fetchDashboardData();
+        if (json.pendingIncidents) {
+          syncPendingQueueDropdown(json.pendingIncidents);
+        }
+
+        await fetchDashboardData();
+
+        // Jika periode yang baru disimpan sudah selesai diverifikasi & masih ada antrean berikutnya, otomatis lompat ke antrean berikutnya
+        const nextQueue = (dbPendingState && dbPendingState.activeQueue) ? dbPendingState.activeQueue : [];
+        const stillInQueue = nextQueue.some(q => q.site === payload.site && q.tahun === payload.tahun && q.bulan === payload.bulan);
+
+        if (!stillInQueue && nextQueue.length > 0) {
+          const nextItem = nextQueue[0];
+          toast.innerText += ` Lanjut ke antrean berikutnya: ${nextItem.site} (${MONTH_LABELS_ID[nextItem.bulan]} ${nextItem.tahun}).`;
+          document.getElementById('inSite').value = nextItem.site;
+          document.getElementById('inTahun').value = nextItem.tahun;
+          document.getElementById('inBulan').value = nextItem.bulan;
+          await recallSiteData(false);
+        } else {
+          await recallSiteData(false);
         }
       } catch (err) {
-        toast.style.color = '#DC2626';
-        toast.innerText = 'Gagal terhubung ke server: ' + err.message;
+        toast.style.color = '#B91C1C';
+        toast.innerText = 'Gagal menyimpan: ' + err.message;
       } finally {
         btn.disabled = false;
       }
