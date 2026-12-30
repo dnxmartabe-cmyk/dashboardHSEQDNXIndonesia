@@ -274,6 +274,195 @@
       border: 1.5px dashed var(--orange);
       border-radius: 8px;
     }
+
+    /* CUSTOM MODAL VALIDASI PRA-UPLOAD (TEMA NAVY BLUE & ORANGE) */
+    .hseq-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 37, 55, 0.72);
+      backdrop-filter: blur(2px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .hseq-modal-backdrop.open { display: flex; }
+    .hseq-modal-card {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 960px;
+      max-height: 90vh;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      border: 1px solid #CBD5E1;
+    }
+    .hseq-modal-header {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 14px 20px;
+      border-bottom: 4px solid var(--orange);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .hseq-modal-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: 0.3px;
+    }
+    .hseq-modal-header small {
+      display: block;
+      color: #CBD5E1;
+      font-size: 0.78rem;
+      margin-top: 3px;
+    }
+    .hseq-modal-close {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+      border-radius: 6px;
+      width: 32px;
+      height: 32px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hseq-modal-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      background: #F8FAFC;
+      flex: 1;
+    }
+    .modal-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) {
+      .modal-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .modal-kpi-box {
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-top: 3px solid var(--navy);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .modal-kpi-box.accent { border-top-color: var(--orange); }
+    .modal-kpi-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+    }
+    .modal-kpi-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 3px;
+    }
+    .modal-filter-strip {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      background: #FFFFFF;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+    }
+    .modal-filter-strip select {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+    .modal-table-wrap {
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      overflow: auto;
+      max-height: 360px;
+    }
+    .modal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+    .modal-table thead th {
+      position: sticky;
+      top: 0;
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 9px 10px;
+      text-align: left;
+      font-weight: 700;
+      z-index: 2;
+    }
+    .modal-table thead th.num,
+    .modal-table tbody td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .modal-table tbody tr:nth-child(even) { background: #F8FAFC; }
+    .modal-table tbody tr:hover { background: #FFF7ED; }
+    .modal-table tbody td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #E2E8F0;
+      color: #0F172A;
+    }
+    .site-pill {
+      display: inline-block;
+      background: #E0F2FE;
+      color: #0369A1;
+      border: 1px solid #BAE6FD;
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+    .val-empty { color: #94A3B8; font-weight: 600; }
+    .hseq-modal-footer {
+      background: #FFFFFF;
+      padding: 12px 20px;
+      border-top: 1px solid #CBD5E1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .modal-note {
+      font-size: 0.78rem;
+      color: #475569;
+    }
+    .btn-modal-cancel {
+      background: #FFFFFF;
+      color: var(--navy);
+      border: 1px solid #94A3B8;
+      padding: 9px 18px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+    .btn-modal-confirm {
+      background: var(--orange);
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 22px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.86rem;
+      box-shadow: 0 2px 6px rgba(243, 112, 33, 0.35);
+    }
+    .btn-modal-confirm:disabled { opacity: 0.6; cursor: not-allowed; }
   </style>
 </head>
 <body>
@@ -594,7 +783,7 @@
             Upload Otomatis Export SHAERS (.csv / .xlsx / .xls) — 1 INDONESIA (Man-Hours, Take5 & SAO)
           </div>
           <div style="font-size:0.8rem;color:#475569;margin-bottom:10px;">
-            Anda dapat memilih <b>1 atau 2 file sekaligus</b> (misal: <code>Safety_Statistics__SAO_&amp;_Take5_...csv</code> dan file <code>Manhours</code>). Sistem otomatis menjumlahkan dan memetakan seluruh site Indonesia per bulan tanpa menimpa indikator manual lainnya.
+            Anda dapat memilih <b>1 atau 2 file sekaligus</b> (misal: <code>Safety_Statistics__SAO_&amp;_Take5_...csv</code> dan <code>Hours_Worked_(All)_...csv</code>). Sistem otomatis menjumlahkan dan memetakan seluruh site Indonesia per bulan tanpa menimpa indikator manual lainnya.
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
             <input type="file" id="excelAutoFile" accept=".xlsx,.xls,.csv" multiple onchange="handleExcelUpload(event)" style="font-size:0.84rem;">
@@ -669,12 +858,84 @@
     </div>
   </div>
 
+  <!-- MODAL VALIDASI PRA-UPLOAD (TEMA NAVY BLUE & ORANGE) -->
+  <div id="uploadPreviewModal" class="hseq-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="hseq-modal-card">
+      <div class="hseq-modal-header">
+        <div>
+          <h3>VALIDASI PRA-UPLOAD DATA HSEQ (1 INDONESIA)</h3>
+          <small id="modalFileSubtitle">File: -</small>
+        </div>
+        <button type="button" class="hseq-modal-close" onclick="closeUploadPreviewModal()" title="Tutup">×</button>
+      </div>
+
+      <div class="hseq-modal-body">
+        <div class="modal-kpi-grid">
+          <div class="modal-kpi-box">
+            <div class="modal-kpi-label">Total Record (Site × Bulan)</div>
+            <div class="modal-kpi-val" id="mKpiRecords">0</div>
+          </div>
+          <div class="modal-kpi-box accent">
+            <div class="modal-kpi-label">Total Take 5 Actual</div>
+            <div class="modal-kpi-val" id="mKpiTake5">0</div>
+          </div>
+          <div class="modal-kpi-box">
+            <div class="modal-kpi-label">Total SAO Actual</div>
+            <div class="modal-kpi-val" id="mKpiSao">0</div>
+          </div>
+          <div class="modal-kpi-box accent">
+            <div class="modal-kpi-label">Total Man-Hours</div>
+            <div class="modal-kpi-val" id="mKpiMh">0</div>
+          </div>
+        </div>
+
+        <div class="modal-filter-strip">
+          <span style="font-size:0.8rem;font-weight:700;color:var(--navy);">Filter Pratinjau:</span>
+          <select id="modalFilterSite" onchange="renderModalPreviewTable()">
+            <option value="ALL">Semua Site (1 Indonesia)</option>
+          </select>
+          <select id="modalFilterYear" onchange="renderModalPreviewTable()">
+            <option value="ALL">Semua Tahun</option>
+          </select>
+          <span id="modalRowCountInfo" style="margin-left:auto;font-size:0.8rem;font-weight:700;color:#155377;"></span>
+        </div>
+
+        <div class="modal-table-wrap">
+          <table class="modal-table">
+            <thead>
+              <tr>
+                <th style="width:46px;">No</th>
+                <th>Site</th>
+                <th>Periode</th>
+                <th class="num">Take 5 Actual</th>
+                <th class="num">SAO Actual</th>
+                <th class="num">Total Man-Hours</th>
+              </tr>
+            </thead>
+            <tbody id="modalPreviewTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="hseq-modal-footer">
+        <div class="modal-note">
+          * Data digabung aman (Smart Merge) per Site &amp; Bulan tanpa duplikasi dan tanpa menimpa indikator manual lain.
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button type="button" class="btn-modal-cancel" onclick="closeUploadPreviewModal()">Batal</button>
+          <button type="button" class="btn-modal-confirm" id="btnConfirmBatchUpload" onclick="confirmUploadBatch()">Simpan &amp; Sinkronkan ke Database</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbz3xPv8KHQ_4y46o-HDPKP-DOUEW5eYO8ZZMVyop0ubwaaRyZEVejFn36ribu4Crl7U/exec';
 
     Chart.register(ChartDataLabels);
 
     const SITE_CODES = ['SMO', 'BMO', 'MTB', 'BSS', 'BAS', 'GMO', 'MSM'];
+    const MONTH_LABELS_ID = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     const STACK_PALETTE = [
       '#3B82F6', '#EF4444', '#F59E0B', '#10B981', '#F97316',
       '#06B6D4', '#8B5CF6', '#EC4899', '#84CC16', '#14B8A6',
@@ -687,6 +948,7 @@
     let cachedPayload = null;
     let isFirstLoad = true;
     let detectedYears = [];
+    let pendingBatchRecords = [];
 
     window.onload = function() {
       buildSiteMultiSelect();
@@ -1682,6 +1944,113 @@
       });
     }
 
+    function formatIdNumber(val) {
+      if (val === undefined || val === null) return '<span class="val-empty">-</span>';
+      return Number(val).toLocaleString('id-ID');
+    }
+
+    function openUploadPreviewModal(records, fileNames) {
+      pendingBatchRecords = records;
+
+      document.getElementById('modalFileSubtitle').innerText = `Sumber File: ${fileNames}`;
+
+      const totTake5 = records.reduce((s, r) => s + (r.take5Actual || 0), 0);
+      const totSao = records.reduce((s, r) => s + (r.saoActual || 0), 0);
+      const totMh = records.reduce((s, r) => s + (r.manHours || 0), 0);
+
+      document.getElementById('mKpiRecords').innerText = records.length.toLocaleString('id-ID');
+      document.getElementById('mKpiTake5').innerText = totTake5.toLocaleString('id-ID');
+      document.getElementById('mKpiSao').innerText = totSao.toLocaleString('id-ID');
+      document.getElementById('mKpiMh').innerText = totMh.toLocaleString('id-ID');
+
+      const sites = Array.from(new Set(records.map(r => r.site))).sort();
+      const years = Array.from(new Set(records.map(r => r.tahun))).sort((a, b) => b - a);
+
+      const siteSel = document.getElementById('modalFilterSite');
+      siteSel.innerHTML = `<option value="ALL">Semua Site (${sites.length} Site)</option>` +
+        sites.map(s => `<option value="${s}">Site ${s}</option>`).join('');
+
+      const yearSel = document.getElementById('modalFilterYear');
+      yearSel.innerHTML = `<option value="ALL">Semua Tahun (${years.length} Tahun)</option>` +
+        years.map(y => `<option value="${y}">Tahun ${y}</option>`).join('');
+
+      renderModalPreviewTable();
+      document.getElementById('uploadPreviewModal').classList.add('open');
+    }
+
+    function renderModalPreviewTable() {
+      const fSite = document.getElementById('modalFilterSite').value;
+      const fYear = document.getElementById('modalFilterYear').value;
+
+      const filtered = pendingBatchRecords.filter(r => {
+        if (fSite !== 'ALL' && r.site !== fSite) return false;
+        if (fYear !== 'ALL' && String(r.tahun) !== fYear) return false;
+        return true;
+      });
+
+      document.getElementById('modalRowCountInfo').innerText =
+        `Menampilkan ${filtered.length} dari ${pendingBatchRecords.length} record`;
+
+      const tbody = document.getElementById('modalPreviewTbody');
+      tbody.innerHTML = filtered.map((r, idx) => {
+        const periodLabel = `${MONTH_LABELS_ID[r.bulan] || r.bulan} ${r.tahun} (${String(r.bulan).padStart(2, '0')}/${r.tahun})`;
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><span class="site-pill">${r.site}</span></td>
+            <td>${periodLabel}</td>
+            <td class="num"><b>${formatIdNumber(r.take5Actual)}</b></td>
+            <td class="num"><b>${formatIdNumber(r.saoActual)}</b></td>
+            <td class="num"><b>${formatIdNumber(r.manHours)}</b></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function closeUploadPreviewModal() {
+      document.getElementById('uploadPreviewModal').classList.remove('open');
+      document.getElementById('excelParseStatus').innerText = 'Upload dibatalkan.';
+      pendingBatchRecords = [];
+    }
+
+    async function confirmUploadBatch() {
+      if (!pendingBatchRecords.length) return;
+      const btn = document.getElementById('btnConfirmBatchUpload');
+      const statusEl = document.getElementById('excelParseStatus');
+      const count = pendingBatchRecords.length;
+
+      btn.disabled = true;
+      btn.innerText = 'Menyinkronkan ke Google Sheets...';
+      statusEl.innerText = `Menyinkronkan ${count} record ke database...`;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'batchMerge',
+            inputBy: document.getElementById('inBy').value || 'Upload_SHAERS',
+            records: pendingBatchRecords
+          })
+        });
+        const json = await res.json();
+        document.getElementById('uploadPreviewModal').classList.remove('open');
+        pendingBatchRecords = [];
+        statusEl.innerText = json.message || 'Sinkronisasi selesai.';
+
+        if (json.status === 'success') {
+          await recallSiteData();
+          await fetchDashboardData();
+        }
+      } catch (err) {
+        statusEl.innerText = 'Gagal menyinkronkan: ' + err.message;
+        alert('Gagal menyinkronkan ke server: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Simpan & Sinkronkan ke Database';
+      }
+    }
+
     async function handleExcelUpload(event) {
       const files = Array.from(event.target.files || []);
       const statusEl = document.getElementById('excelParseStatus');
@@ -1703,30 +2072,30 @@
         const tahunSel = Number(document.getElementById('inTahun').value);
 
         const batchMap = {};
-        let unmappedSites = new Set();
 
         rows.forEach(r => {
           const rawSite = getRowValCI(r, ['Site Code', 'Site', 'SITE', 'Lokasi']);
-          const code = normalizeExcelSiteCode(rawSite || siteSel);
-          if (!code) {
-            if (rawSite) unmappedSites.add(String(rawSite).trim());
+          if (rawSite === undefined || String(rawSite).trim() === '' || /^total$/i.test(String(rawSite).trim())) {
             return;
           }
+
+          const code = normalizeExcelSiteCode(rawSite);
+          if (!code) return;
 
           const ym = extractYearMonthFromRow(r) || { y: tahunSel, m: bulanSel };
           if (!ym || !ym.y || !ym.m) return;
 
-          // Deteksi kolom SHAERS Man-Hours
-          const empH = getRowValCI(r, ['No of Employee Hours']);
-          const conH = getRowValCI(r, ['No of Contractor Hours']);
-          const tmpH = getRowValCI(r, ['Number of Temporary Employee Hours']);
+          // 3 Komponen Man-Hours SHAERS
+          const empH = getRowValCI(r, ['No of Employee Hours', 'Number of Employee Hours']);
+          const conH = getRowValCI(r, ['No of Contractor Hours', 'Number of Contractor Hours']);
+          const tmpH = getRowValCI(r, ['Number of Temporary Employee Hours', 'No of Temporary Employee Hours']);
           const directMh = getRowValCI(r, ['Total Man-Hours', 'Man-Hours', 'Man_Hours', 'ManHours']);
           const hasMhCol = (empH !== undefined || conH !== undefined || tmpH !== undefined || directMh !== undefined);
 
-          // Deteksi kolom SHAERS Safety Statistics (SAO & Take 5)
+          // 2 Komponen Take 5 & SAO SHAERS
           const saoRaw = getRowValCI(r, ['Number of Safe Act Observations', 'SAO Actual', 'SAO_Actual', 'SAO']);
-          const offT5Raw = getRowValCI(r, ['Number of Office Take 5s']);
-          const fldT5Raw = getRowValCI(r, ['Number of Field Take 5s']);
+          const offT5Raw = getRowValCI(r, ['Number of Office Take 5s', 'No of Office Take 5s']);
+          const fldT5Raw = getRowValCI(r, ['Number of Field Take 5s', 'No of Field Take 5s']);
           const directT5Raw = getRowValCI(r, ['Take5 Actual', 'Take5_Actual', 'Take 5', 'Take5']);
 
           const hasSaoCol = (saoRaw !== undefined);
@@ -1766,7 +2135,7 @@
         });
 
         const batchRecords = Object.values(batchMap)
-          .sort((a, b) => (a.tahun * 100 + a.bulan) - (b.tahun * 100 + b.bulan) || a.site.localeCompare(b.site))
+          .sort((a, b) => (b.tahun * 100 + b.bulan) - (a.tahun * 100 + a.bulan) || a.site.localeCompare(b.site))
           .map(item => ({
             site: item.site,
             tahun: item.tahun,
@@ -1777,36 +2146,9 @@
           }));
 
         if (batchRecords.length > 0) {
-          const previewLines = batchRecords.slice(0, 12).map(x =>
-            `• ${x.site} (${String(x.bulan).padStart(2, '0')}/${x.tahun}): Take5=${x.take5Actual ?? '-'}, SAO=${x.saoActual ?? '-'}, MH=${x.manHours ?? '-'}`
-          ).join('\n');
-          const moreText = batchRecords.length > 12 ? `\n...dan ${batchRecords.length - 12} periode/site lainnya.` : '';
           const fileNames = files.map(f => f.name).join(' + ');
-
-          const confirmBatch = confirm(
-            `Validasi Pra-Upload 1 INDONESIA (${batchRecords.length} record dari "${fileNames}"):\n\n${previewLines}${moreText}\n\nKlik OK untuk menyinkronkan ke Google Sheets, atau Cancel untuk membatalkan.`
-          );
-
-          if (confirmBatch) {
-            statusEl.innerText = `Menyinkronkan ${batchRecords.length} record ke database...`;
-            const res = await fetch(API_URL, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({
-                action: 'batchMerge',
-                inputBy: document.getElementById('inBy').value || 'Upload_SHAERS',
-                records: batchRecords
-              })
-            });
-            const json = await res.json();
-            statusEl.innerText = json.message || 'Sinkronisasi selesai.';
-            if (json.status === 'success') {
-              await recallSiteData();
-              await fetchDashboardData();
-            }
-          } else {
-            statusEl.innerText = 'Upload dibatalkan.';
-          }
+          statusEl.innerText = `${batchRecords.length} record siap divalidasi.`;
+          openUploadPreviewModal(batchRecords, fileNames);
           event.target.value = '';
           return;
         }
@@ -1878,10 +2220,7 @@
           }
         });
 
-        const ok = confirm(`Validasi Pra-Upload: ${filledCount} parameter berhasil dipetakan untuk Site ${siteSel}.\n\nKlik OK untuk memuat ke form, atau Cancel untuk membatalkan.`);
-        statusEl.innerText = ok
-          ? `Berhasil memuat ${filledCount} parameter. Silakan periksa lalu klik "Simpan Data Site".`
-          : 'Import dibatalkan.';
+        statusEl.innerText = `Berhasil memuat ${filledCount} parameter untuk Site ${siteSel}. Silakan periksa lalu klik "Simpan Data Site".`;
       } catch (err) {
         statusEl.innerText = 'Gagal memproses file: ' + err.message;
       }
