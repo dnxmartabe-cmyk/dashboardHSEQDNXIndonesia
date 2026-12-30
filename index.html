@@ -200,7 +200,6 @@
     }
     .kpi-table td.text-kpi { font-size: 1.2rem; }
 
-    /* INFOGRAFIS / PIRAMIDA INCIDENT */
     .pyramid-card {
       background: #EAE5DF;
       border: 2px solid #000;
@@ -275,7 +274,7 @@
       <div class="field">
         <label>Rentang Waktu</label>
         <select id="filterRange" onchange="onRangeChange()">
-          <option value="Yearly">Yearly (Semua Tahun FY22–FY26)</option>
+          <option value="Yearly" id="optYearlyRange">Yearly (Semua Tahun)</option>
           <option value="Quarterly">Quarterly</option>
           <option value="Monthly" selected>Monthly</option>
         </select>
@@ -283,12 +282,7 @@
 
       <div class="field" id="wrapQuarter" style="display:none;">
         <label>Pilih Kuartal (FY Okt–Sep)</label>
-        <select id="filterQuarter" onchange="fetchDashboardData()">
-          <option value="Q1">Q1 (Okt – Des 2025)</option>
-          <option value="Q2">Q2 (Jan – Mar 2026)</option>
-          <option value="Q3">Q3 (Apr – Jun 2026)</option>
-          <option value="Q4">Q4 (Jul – Sep 2026)</option>
-        </select>
+        <select id="filterQuarter" onchange="fetchDashboardData()"></select>
       </div>
 
       <div class="field" id="wrapMonth" style="display:flex;">
@@ -298,13 +292,7 @@
 
       <div class="field" id="wrapYear">
         <label>Tahun Buku (FY)</label>
-        <select id="filterYear" onchange="onYearChange()">
-          <option value="2022">2022 (FY22)</option>
-          <option value="2023">2023 (FY23)</option>
-          <option value="2024">2024 (FY24)</option>
-          <option value="2025">2025 (FY25)</option>
-          <option value="2026" selected>2026 (FY26)</option>
-        </select>
+        <select id="filterYear" onchange="onYearChange()"></select>
       </div>
 
       <button class="btn-apply" id="btnApply" onclick="fetchDashboardData()">Terapkan Filter</button>
@@ -343,7 +331,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: INFOGRAFIS (PIRAMIDA AKTUAL VS ACUAN TEORI FRANK BIRD & GERMAIN) -->
+    <!-- TAB 2: INFOGRAFIS -->
     <div id="view-pyramid" class="excel-sheet">
       <div class="excel-banner-title">Infografis Piramida Incident From HSEQ DEPT</div>
       <div class="pyramid-card">
@@ -619,16 +607,62 @@
     let selectedSites = ['INDONESIA'];
     let currentView = 'lagging';
     let cachedPayload = null;
+    let availableYears = [];
+    let isYearSynced = false;
 
-    window.onload = function() {
-      buildSiteMultiSelect();
+    function getClientCurrentFY() {
+      const now = new Date();
+      return (now.getMonth() + 1) >= 10 ? now.getFullYear() + 1 : now.getFullYear();
+    }
+
+    function syncYearFilterOptions(yearsFromApi) {
+      const ySel = document.getElementById('filterYear');
+      const optYearly = document.getElementById('optYearlyRange');
+      if (!ySel) return;
+
+      const curFY = getClientCurrentFY();
+      let years = Array.isArray(yearsFromApi) && yearsFromApi.length > 0
+        ? [...new Set(yearsFromApi.map(Number))].sort((a, b) => a - b)
+        : [];
+
+      if (years.length === 0) {
+        for (let y = 2022; y <= curFY; y++) years.push(y);
+      }
+
+      const prevSelected = Number(ySel.value);
+      availableYears = years;
+
+      ySel.innerHTML = years
+        .map(y => `<option value="${y}">${y} (FY${String(y).slice(-2)})</option>`)
+        .join('');
+
+      if (!isYearSynced) {
+        ySel.value = String(years[years.length - 1]);
+        isYearSynced = true;
+      } else if (years.includes(prevSelected)) {
+        ySel.value = String(prevSelected);
+      } else {
+        ySel.value = String(years[years.length - 1]);
+      }
+
+      if (optYearly) {
+        const minFy = `FY${String(years[0]).slice(-2)}`;
+        const maxFy = `FY${String(years[years.length - 1]).slice(-2)}`;
+        optYearly.textContent = `Yearly (Semua Tahun ${minFy}–${maxFy})`;
+      }
+
       updateQuarterLabels();
       updateMonthLabels();
-      fetchDashboardData();
+    }
+
+    window.onload = function() {
+      syncYearFilterOptions();
+      buildSiteMultiSelect();
+      fetchDashboardData(true);
     };
 
     function updateQuarterLabels() {
-      const fy = Number(document.getElementById('filterYear').value);
+      const fy = Number(document.getElementById('filterYear').value || getClientCurrentFY());
       const prevY = fy - 1;
       const qSel = document.getElementById('filterQuarter');
       const curQ = qSel.value || 'Q1';
@@ -642,7 +676,7 @@
     }
 
     function updateMonthLabels() {
-      const fy = Number(document.getElementById('filterYear').value);
+      const fy = Number(document.getElementById('filterYear').value || getClientCurrentFY());
       const prevY = fy - 1;
       const mSel = document.getElementById('filterMonth');
       const curM = mSel.value || 'ALL';
@@ -673,7 +707,7 @@
     function buildSiteMultiSelect() {
       const menu = document.getElementById('siteMenu');
       const allOptions = [
-        { val: 'INDONESIA', label: 'INDONESIA (Konsolidasi 7 Site)' },
+        { val: 'INDONESIA', label: 'INDONESIA (Konsolidasi Semua Site)' },
         ...SITE_CODES.map(c => ({ val: c, label: `Site ${c}` }))
       ];
 
@@ -739,32 +773,40 @@
       if (viewName !== 'input' && cachedPayload) renderChartsFromPayload(cachedPayload);
     }
 
-    async function fetchDashboardData() {
+    async function fetchDashboardData(isInitialLoad = false) {
       const btn = document.getElementById('btnApply');
       const badge = document.getElementById('badge-period');
       btn.disabled = true;
 
       const sitesParam = selectedSites.includes('INDONESIA') ? 'INDONESIA' : selectedSites.join(',');
       const range = document.getElementById('filterRange').value;
-      const year = document.getElementById('filterYear').value;
       const quarter = document.getElementById('filterQuarter').value;
       const month = document.getElementById('filterMonth').value;
+      const yearParam = isInitialLoad ? '' : `&year=${document.getElementById('filterYear').value}`;
 
       badge.innerText = `Menarik data ${sitesParam} dari database...`;
 
       try {
-        const qs = `sites=${encodeURIComponent(sitesParam)}&range=${range}&year=${year}&quarter=${quarter}&month=${month}&_t=${Date.now()}`;
+        const qs = `sites=${encodeURIComponent(sitesParam)}&range=${range}${yearParam}&quarter=${quarter}&month=${month}&_t=${Date.now()}`;
         const res = await fetch(`${API_URL}?${qs}`);
         const json = await res.json();
         cachedPayload = json.data;
 
-        const fyShort = `FY${year.slice(-2)}`;
-        let periodText = `Yearly (FY22 – FY26)`;
+        if (Array.isArray(cachedPayload.availableYears) && cachedPayload.availableYears.length > 0) {
+          syncYearFilterOptions(cachedPayload.availableYears);
+        }
+
+        const activeYear = String(document.getElementById('filterYear').value);
+        const fyShort = `FY${activeYear.slice(-2)}`;
+        const minFy = availableYears.length ? `FY${String(availableYears[0]).slice(-2)}` : 'FY22';
+        const maxFy = availableYears.length ? `FY${String(availableYears[availableYears.length - 1]).slice(-2)}` : fyShort;
+
+        let periodText = `Yearly (${minFy} – ${maxFy})`;
         if (range === 'Quarterly') {
           periodText = `${quarter} ${fyShort}`;
         } else if (range === 'Monthly') {
           const mLabel = document.getElementById('filterMonth').selectedOptions[0].text;
-          periodText = month === 'ALL' ? `Monthly ${fyShort} (Okt ${Number(year)-1}–Sep ${year})` : `${mLabel} (${fyShort})`;
+          periodText = month === 'ALL' ? `Monthly ${fyShort} (Okt ${Number(activeYear)-1}–Sep ${activeYear})` : `${mLabel} (${fyShort})`;
         }
         badge.innerText = `${sitesParam} • ${periodText}`;
 
@@ -1067,10 +1109,13 @@
       const barOrange = '#E97132';
 
       const range = document.getElementById('filterRange').value;
-      const year = document.getElementById('filterYear').value;
+      const year = String(document.getElementById('filterYear').value);
       const quarter = document.getElementById('filterQuarter').value;
       const month = document.getElementById('filterMonth').value;
-      let suffix = 'FY22–FY26';
+      const minFy = availableYears.length ? `FY${String(availableYears[0]).slice(-2)}` : 'FY22';
+      const maxFy = availableYears.length ? `FY${String(availableYears[availableYears.length - 1]).slice(-2)}` : `FY${year.slice(-2)}`;
+
+      let suffix = `${minFy}–${maxFy}`;
       if (range === 'Quarterly') suffix = `${quarter} FY${year.slice(-2)}`;
       else if (range === 'Monthly') {
         suffix = month === 'ALL'
@@ -1105,7 +1150,7 @@
         drawChart('c_lag_fai_m', 'bar', tLabels, [{ data: tSeries.map(x => x.fai ?? x.fac ?? 0), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_pd_m', 'bar', tLabels, [{ data: tSeries.map(x => x.propertyDamage || 0), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_pd_s', 'bar', sLabels, [{ data: sArr.map(x => x.propertyDamage || 0), backgroundColor: barBlue, barPercentage: 0.45 }]);
-        drawChart('c_lag_pdcost_m', 'bar', tLabels, [{ data: tSeries.map(x => x.propertyDamageCost ?? x.pdCost ?? 0), backgroundColor: barBlue, barPercentage: 0.5 }], { compactNumber: true });
+        drawChart('c_lag_pdcost_m', 'bar', tLabels, [{ data: tSeries.map(x => x.propertyDamageLoss ?? x.propertyDamageCost ?? 0), backgroundColor: barBlue, barPercentage: 0.5 }], { compactNumber: true });
 
         drawChart('c_lag_se_m', 'bar', tLabels, [{ data: tSeries.map(x => x.seIncident || 0), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_se_s', 'bar', sLabels, [{ data: sArr.map(x => x.seIncident || 0), backgroundColor: barBlue, barPercentage: 0.45 }]);
