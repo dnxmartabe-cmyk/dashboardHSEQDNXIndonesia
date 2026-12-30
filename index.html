@@ -200,6 +200,7 @@
     }
     .kpi-table td.text-kpi { font-size: 1.2rem; }
 
+    /* INFOGRAFIS / PIRAMIDA INCIDENT */
     .pyramid-card {
       background: #EAE5DF;
       border: 2px solid #000;
@@ -243,7 +244,7 @@
       <h1>DASHBOARD HSEQ DNX INDONESIA</h1>
       <span>Basis Rate: 1.000.000 Jam Kerja (Rolling 12 Bulan) • Tahun Buku (FY): Oktober – September</span>
     </div>
-    <div class="badge-pill" id="badge-period">Memuat data dari database...</div>
+    <div class="badge-pill" id="badge-period">Memuat data dari Google Sheets...</div>
   </header>
 
   <div class="container">
@@ -274,7 +275,7 @@
       <div class="field">
         <label>Rentang Waktu</label>
         <select id="filterRange" onchange="onRangeChange()">
-          <option value="Yearly" id="optYearlyRange">Yearly (Semua Tahun)</option>
+          <option value="Yearly">Yearly (Semua Tahun FY22–FY26)</option>
           <option value="Quarterly">Quarterly</option>
           <option value="Monthly" selected>Monthly</option>
         </select>
@@ -282,7 +283,12 @@
 
       <div class="field" id="wrapQuarter" style="display:none;">
         <label>Pilih Kuartal (FY Okt–Sep)</label>
-        <select id="filterQuarter" onchange="fetchDashboardData()"></select>
+        <select id="filterQuarter" onchange="fetchDashboardData()">
+          <option value="Q1">Q1 (Okt – Des 2025)</option>
+          <option value="Q2">Q2 (Jan – Mar 2026)</option>
+          <option value="Q3">Q3 (Apr – Jun 2026)</option>
+          <option value="Q4">Q4 (Jul – Sep 2026)</option>
+        </select>
       </div>
 
       <div class="field" id="wrapMonth" style="display:flex;">
@@ -292,7 +298,13 @@
 
       <div class="field" id="wrapYear">
         <label>Tahun Buku (FY)</label>
-        <select id="filterYear" onchange="onYearChange()"></select>
+        <select id="filterYear" onchange="onYearChange()">
+          <option value="2022">2022 (FY22)</option>
+          <option value="2023">2023 (FY23)</option>
+          <option value="2024">2024 (FY24)</option>
+          <option value="2025">2025 (FY25)</option>
+          <option value="2026" selected>2026 (FY26)</option>
+        </select>
       </div>
 
       <button class="btn-apply" id="btnApply" onclick="fetchDashboardData()">Terapkan Filter</button>
@@ -310,28 +322,19 @@
       </div>
 
       <div class="grid-4">
-        <div class="chart-card"><div class="chart-title">Fatality</div><div class="chart-wrap"><canvas id="c_lag_fat_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">LWC</div><div class="chart-wrap"><canvas id="c_lag_lwc_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">MTC</div><div class="chart-wrap"><canvas id="c_lag_mtc_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">RWC</div><div class="chart-wrap"><canvas id="c_lag_rwc_m"></canvas></div></div>
-      </div>
-
-      <div class="grid-4">
-        <div class="chart-card"><div class="chart-title">FAI</div><div class="chart-wrap"><canvas id="c_lag_fai_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">Property Damage</div><div class="chart-wrap"><canvas id="c_lag_pd_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_lag_pd">Property Damage per Site</div><div class="chart-wrap"><canvas id="c_lag_pd_s"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">Kerugian Property Damage (Rp)</div><div class="chart-wrap"><canvas id="c_lag_pdcost_m"></canvas></div></div>
-      </div>
-
-      <div class="grid-4">
         <div class="chart-card"><div class="chart-title">SE Incident</div><div class="chart-wrap"><canvas id="c_lag_se_m"></canvas></div></div>
         <div class="chart-card"><div class="chart-title" id="t_lag_se">SE Incident per Site</div><div class="chart-wrap"><canvas id="c_lag_se_s"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Incident</div><div class="chart-wrap"><canvas id="c_lag_inc_m"></canvas></div></div>
         <div class="chart-card"><div class="chart-title" id="t_lag_inc">Incident per Site</div><div class="chart-wrap"><canvas id="c_lag_inc_s"></canvas></div></div>
       </div>
+
+      <div class="grid-4">
+        <div class="chart-card"><div class="chart-title">Property Damage</div><div class="chart-wrap"><canvas id="c_lag_pd_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_lag_pd">Property Damage per Site</div><div class="chart-wrap"><canvas id="c_lag_pd_s"></canvas></div></div>
+      </div>
     </div>
 
-    <!-- TAB 2: INFOGRAFIS -->
+    <!-- TAB 2: INFOGRAFIS (PIRAMIDA AKTUAL VS ACUAN TEORI FRANK BIRD & GERMAIN) -->
     <div id="view-pyramid" class="excel-sheet">
       <div class="excel-banner-title">Infografis Piramida Incident From HSEQ DEPT</div>
       <div class="pyramid-card">
@@ -380,7 +383,7 @@
       </table>
 
       <div class="grid-4">
-        <div class="chart-card"><div class="chart-title">Hazard</div><div class="chart-wrap"><canvas id="c_lead_haz_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Hazard (Jumlah Ripit)</div><div class="chart-wrap"><canvas id="c_lead_haz_m"></canvas></div></div>
         <div class="chart-card"><div class="chart-title" id="t_lead_haz_s">Hazard per Site</div><div class="chart-wrap"><canvas id="c_lead_haz_s"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">SE Hazard</div><div class="chart-wrap"><canvas id="c_lead_sehaz_m"></canvas></div></div>
         <div class="chart-card"><div class="chart-title" id="t_lead_sehaz_s">SE Hazard per Site</div><div class="chart-wrap"><canvas id="c_lead_sehaz_s"></canvas></div></div>
@@ -410,7 +413,14 @@
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">LCCV Progress by Inspection</div><div class="chart-wrap tall"><canvas id="c_saf_lccv_insp"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">LCCV Progress by Site</div><div class="chart-wrap tall"><canvas id="c_saf_lccv_site"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">LCCV Progress by Leader</div><div class="chart-wrap tall"><canvas id="c_saf_lccv_leader"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">GEMBA By Site</div><div class="chart-wrap tall"><canvas id="c_saf_gemba_site"></canvas></div></div>
+      </div>
+
+      <div class="grid-4">
+        <div class="chart-card"><div class="chart-title">LCCV by Leadership Tier</div><div class="chart-wrap tall"><canvas id="c_saf_lccv_tier"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">LCCV by Type (Priority)</div><div class="chart-wrap tall"><canvas id="c_saf_lccv_type"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">LCCV Verification Status</div><div class="chart-wrap tall"><canvas id="c_saf_lccv_status"></canvas></div></div>
       </div>
     </div>
 
@@ -570,9 +580,9 @@
           <div class="field"><label>Total Man-Hours</label><input type="number" id="inMh" value="55000"></div>
           <div class="field"><label>Fatality</label><input type="number" id="inFat" value="0"></div>
           <div class="field"><label>LWC (Lost Work Case)</label><input type="number" id="inLwc" value="0"></div>
-          <div class="field"><label>RWI / RWC</label><input type="number" id="inRwi" value="0"></div>
+          <div class="field"><label>RWI</label><input type="number" id="inRwi" value="0"></div>
           <div class="field"><label>MTC (Medical Treatment)</label><input type="number" id="inMtc" value="0"></div>
-          <div class="field"><label>FAC / FAI</label><input type="number" id="inFac" value="0"></div>
+          <div class="field"><label>FAC</label><input type="number" id="inFac" value="0"></div>
           <div class="field"><label>Property Damage</label><input type="number" id="inPd" value="0"></div>
           <div class="field"><label>Near Miss</label><input type="number" id="inNm" value="2"></div>
           <div class="field"><label>SE Near Miss</label><input type="number" id="inSeNm" value="0"></div>
@@ -607,62 +617,16 @@
     let selectedSites = ['INDONESIA'];
     let currentView = 'lagging';
     let cachedPayload = null;
-    let availableYears = [];
-    let isYearSynced = false;
-
-    function getClientCurrentFY() {
-      const now = new Date();
-      return (now.getMonth() + 1) >= 10 ? now.getFullYear() + 1 : now.getFullYear();
-    }
-
-    function syncYearFilterOptions(yearsFromApi) {
-      const ySel = document.getElementById('filterYear');
-      const optYearly = document.getElementById('optYearlyRange');
-      if (!ySel) return;
-
-      const curFY = getClientCurrentFY();
-      let years = Array.isArray(yearsFromApi) && yearsFromApi.length > 0
-        ? [...new Set(yearsFromApi.map(Number))].sort((a, b) => a - b)
-        : [];
-
-      if (years.length === 0) {
-        for (let y = 2022; y <= curFY; y++) years.push(y);
-      }
-
-      const prevSelected = Number(ySel.value);
-      availableYears = years;
-
-      ySel.innerHTML = years
-        .map(y => `<option value="${y}">${y} (FY${String(y).slice(-2)})</option>`)
-        .join('');
-
-      if (!isYearSynced) {
-        ySel.value = String(years[years.length - 1]);
-        isYearSynced = true;
-      } else if (years.includes(prevSelected)) {
-        ySel.value = String(prevSelected);
-      } else {
-        ySel.value = String(years[years.length - 1]);
-      }
-
-      if (optYearly) {
-        const minFy = `FY${String(years[0]).slice(-2)}`;
-        const maxFy = `FY${String(years[years.length - 1]).slice(-2)}`;
-        optYearly.textContent = `Yearly (Semua Tahun ${minFy}–${maxFy})`;
-      }
-
-      updateQuarterLabels();
-      updateMonthLabels();
-    }
 
     window.onload = function() {
-      syncYearFilterOptions();
       buildSiteMultiSelect();
-      fetchDashboardData(true);
+      updateQuarterLabels();
+      updateMonthLabels();
+      fetchDashboardData();
     };
 
     function updateQuarterLabels() {
-      const fy = Number(document.getElementById('filterYear').value || getClientCurrentFY());
+      const fy = Number(document.getElementById('filterYear').value);
       const prevY = fy - 1;
       const qSel = document.getElementById('filterQuarter');
       const curQ = qSel.value || 'Q1';
@@ -676,7 +640,7 @@
     }
 
     function updateMonthLabels() {
-      const fy = Number(document.getElementById('filterYear').value || getClientCurrentFY());
+      const fy = Number(document.getElementById('filterYear').value);
       const prevY = fy - 1;
       const mSel = document.getElementById('filterMonth');
       const curM = mSel.value || 'ALL';
@@ -707,7 +671,7 @@
     function buildSiteMultiSelect() {
       const menu = document.getElementById('siteMenu');
       const allOptions = [
-        { val: 'INDONESIA', label: 'INDONESIA (Konsolidasi Semua Site)' },
+        { val: 'INDONESIA', label: 'INDONESIA (Konsolidasi 7 Site)' },
         ...SITE_CODES.map(c => ({ val: c, label: `Site ${c}` }))
       ];
 
@@ -773,46 +737,38 @@
       if (viewName !== 'input' && cachedPayload) renderChartsFromPayload(cachedPayload);
     }
 
-    async function fetchDashboardData(isInitialLoad = false) {
+    async function fetchDashboardData() {
       const btn = document.getElementById('btnApply');
       const badge = document.getElementById('badge-period');
       btn.disabled = true;
 
       const sitesParam = selectedSites.includes('INDONESIA') ? 'INDONESIA' : selectedSites.join(',');
       const range = document.getElementById('filterRange').value;
+      const year = document.getElementById('filterYear').value;
       const quarter = document.getElementById('filterQuarter').value;
       const month = document.getElementById('filterMonth').value;
-      const yearParam = isInitialLoad ? '' : `&year=${document.getElementById('filterYear').value}`;
 
-      badge.innerText = `Menarik data ${sitesParam} dari database...`;
+      badge.innerText = `Menarik data ${sitesParam} dari Google Sheets...`;
 
       try {
-        const qs = `sites=${encodeURIComponent(sitesParam)}&range=${range}${yearParam}&quarter=${quarter}&month=${month}&_t=${Date.now()}`;
+        const qs = `sites=${encodeURIComponent(sitesParam)}&range=${range}&year=${year}&quarter=${quarter}&month=${month}&_t=${Date.now()}`;
         const res = await fetch(`${API_URL}?${qs}`);
         const json = await res.json();
         cachedPayload = json.data;
 
-        if (Array.isArray(cachedPayload.availableYears) && cachedPayload.availableYears.length > 0) {
-          syncYearFilterOptions(cachedPayload.availableYears);
-        }
-
-        const activeYear = String(document.getElementById('filterYear').value);
-        const fyShort = `FY${activeYear.slice(-2)}`;
-        const minFy = availableYears.length ? `FY${String(availableYears[0]).slice(-2)}` : 'FY22';
-        const maxFy = availableYears.length ? `FY${String(availableYears[availableYears.length - 1]).slice(-2)}` : fyShort;
-
-        let periodText = `Yearly (${minFy} – ${maxFy})`;
+        const fyShort = `FY${year.slice(-2)}`;
+        let periodText = `Yearly (FY22 – FY26)`;
         if (range === 'Quarterly') {
           periodText = `${quarter} ${fyShort}`;
         } else if (range === 'Monthly') {
           const mLabel = document.getElementById('filterMonth').selectedOptions[0].text;
-          periodText = month === 'ALL' ? `Monthly ${fyShort} (Okt ${Number(activeYear)-1}–Sep ${activeYear})` : `${mLabel} (${fyShort})`;
+          periodText = month === 'ALL' ? `Monthly ${fyShort} (Okt ${Number(year)-1}–Sep ${year})` : `${mLabel} (${fyShort})`;
         }
         badge.innerText = `${sitesParam} • ${periodText}`;
 
         renderChartsFromPayload(cachedPayload);
       } catch (err) {
-        badge.innerText = 'Gagal menarik data dari database';
+        badge.innerText = 'Gagal menarik data dari Google Sheets';
       } finally {
         btn.disabled = false;
       }
@@ -856,23 +812,33 @@
               font: { size: 9, weight: '700' },
               formatter: (val) => {
                 if (opts.decimals) return Number(val).toFixed(opts.decimals);
-                if (opts.compactNumber) return Number(val).toLocaleString('id-ID');
                 return isPercent ? val + '%' : val;
               }
             }
           },
           scales: {
-            x: { grid: { display: isHorizontal }, ticks: { font: { size: 9 }, color: '#1E293B' } },
+            x: {
+              beginAtZero: isHorizontal ? true : undefined,
+              grid: { display: isHorizontal, color: '#E2E8F0' },
+              ticks: {
+                font: { size: 9 },
+                color: '#1E293B',
+                callback: function(v) {
+                  if (!isHorizontal) return this.getLabelForValue(v);
+                  return isPercent ? v + '%' : v;
+                }
+              }
+            },
             y: {
-              beginAtZero: opts.beginAtZero !== false,
-              min: opts.minY,
-              max: opts.maxY,
+              beginAtZero: !isHorizontal && opts.beginAtZero !== false,
+              min: isHorizontal ? undefined : opts.minY,
+              max: isHorizontal ? undefined : opts.maxY,
               grid: { display: !isHorizontal, color: '#E2E8F0' },
               ticks: {
                 font: { size: 9 },
                 color: '#1E293B',
-                callback: (v) => {
-                  if (opts.compactNumber) return Number(v).toLocaleString('id-ID');
+                callback: function(v) {
+                  if (isHorizontal) return this.getLabelForValue(v);
                   return isPercent ? v + '%' : v;
                 }
               }
@@ -1109,13 +1075,10 @@
       const barOrange = '#E97132';
 
       const range = document.getElementById('filterRange').value;
-      const year = String(document.getElementById('filterYear').value);
+      const year = document.getElementById('filterYear').value;
       const quarter = document.getElementById('filterQuarter').value;
       const month = document.getElementById('filterMonth').value;
-      const minFy = availableYears.length ? `FY${String(availableYears[0]).slice(-2)}` : 'FY22';
-      const maxFy = availableYears.length ? `FY${String(availableYears[availableYears.length - 1]).slice(-2)}` : `FY${year.slice(-2)}`;
-
-      let suffix = `${minFy}–${maxFy}`;
+      let suffix = 'FY22–FY26';
       if (range === 'Quarterly') suffix = `${quarter} FY${year.slice(-2)}`;
       else if (range === 'Monthly') {
         suffix = month === 'ALL'
@@ -1133,29 +1096,22 @@
       const sLabels = sArr.map(x => x.code);
 
       if (currentView === 'lagging') {
-        document.getElementById('t_lag_pd').innerText = `Property Damage (${suffix})`;
         document.getElementById('t_lag_se').innerText = `SE Incident (${suffix})`;
         document.getElementById('t_lag_inc').innerText = `Incident (${suffix})`;
+        document.getElementById('t_lag_pd').innerText = `Property Damage (${suffix})`;
 
         drawChart('c_lag_trifr', 'line', rLabels, [{ data: rSeries.map(x => x.trifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
         drawChart('c_lag_lwcfr', 'line', rLabels, [{ data: rSeries.map(x => x.lwcfr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
         drawChart('c_lag_faifr', 'line', rLabels, [{ data: rSeries.map(x => x.faifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
         drawChart('c_lag_mtcfr', 'line', rLabels, [{ data: rSeries.map(x => x.mtcfr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
 
-        drawChart('c_lag_fat_m', 'bar', tLabels, [{ data: tSeries.map(x => x.fatality || 0), backgroundColor: barBlue, barPercentage: 0.5 }]);
-        drawChart('c_lag_lwc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.lwc || 0), backgroundColor: barBlue, barPercentage: 0.5 }]);
-        drawChart('c_lag_mtc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.mtc || 0), backgroundColor: barBlue, barPercentage: 0.5 }]);
-        drawChart('c_lag_rwc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.rwc ?? x.rwi ?? 0), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_se_m', 'bar', tLabels, [{ data: tSeries.map(x => x.seIncident), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_se_s', 'bar', sLabels, [{ data: sArr.map(x => x.seIncident), backgroundColor: barBlue, barPercentage: 0.45 }]);
+        drawChart('c_lag_inc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_inc_s', 'bar', sLabels, [{ data: sArr.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        drawChart('c_lag_fai_m', 'bar', tLabels, [{ data: tSeries.map(x => x.fai ?? x.fac ?? 0), backgroundColor: barBlue, barPercentage: 0.5 }]);
-        drawChart('c_lag_pd_m', 'bar', tLabels, [{ data: tSeries.map(x => x.propertyDamage || 0), backgroundColor: barBlue, barPercentage: 0.5 }]);
-        drawChart('c_lag_pd_s', 'bar', sLabels, [{ data: sArr.map(x => x.propertyDamage || 0), backgroundColor: barBlue, barPercentage: 0.45 }]);
-        drawChart('c_lag_pdcost_m', 'bar', tLabels, [{ data: tSeries.map(x => x.propertyDamageLoss ?? x.propertyDamageCost ?? 0), backgroundColor: barBlue, barPercentage: 0.5 }], { compactNumber: true });
-
-        drawChart('c_lag_se_m', 'bar', tLabels, [{ data: tSeries.map(x => x.seIncident || 0), backgroundColor: barBlue, barPercentage: 0.5 }]);
-        drawChart('c_lag_se_s', 'bar', sLabels, [{ data: sArr.map(x => x.seIncident || 0), backgroundColor: barBlue, barPercentage: 0.45 }]);
-        drawChart('c_lag_inc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.incident || 0), backgroundColor: barBlue, barPercentage: 0.5 }]);
-        drawChart('c_lag_inc_s', 'bar', sLabels, [{ data: sArr.map(x => x.incident || 0), backgroundColor: barBlue, barPercentage: 0.45 }]);
+        drawChart('c_lag_pd_m', 'bar', tLabels, [{ data: tSeries.map(x => x.propertyDamage), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_pd_s', 'bar', sLabels, [{ data: sArr.map(x => x.propertyDamage), backgroundColor: barBlue, barPercentage: 0.45 }]);
       }
 
       if (currentView === 'pyramid' && d.pyramid) {
@@ -1217,7 +1173,41 @@
         ];
         drawChart('c_saf_lccv_insp', 'bar', ccLabels, [{ data: d.lccvByCC || [], backgroundColor: barBlue, barPercentage: 0.55 }]);
         drawChart('c_saf_lccv_site', 'bar', sLabels, [{ data: sArr.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.55 }], { horizontal: true });
+
+        const leaderArr = d.lccvByLeader || [];
+        drawChart(
+          'c_saf_lccv_leader',
+          'bar',
+          leaderArr.map(x => x.name),
+          [{ data: leaderArr.map(x => x.count), backgroundColor: barBlue, barPercentage: 0.6 }],
+          { horizontal: true }
+        );
+
         drawChart('c_saf_gemba_site', 'bar', sLabels, [{ data: sArr.map(x => x.gembaActual), backgroundColor: barBlue, barPercentage: 0.45 }]);
+
+        const tierArr = d.lccvByTier || [];
+        drawChart(
+          'c_saf_lccv_tier',
+          'bar',
+          tierArr.map(x => x.tier),
+          [{ data: tierArr.map(x => x.count), backgroundColor: barBlue, barPercentage: 0.5 }]
+        );
+
+        const typeArr = d.lccvByType || [];
+        drawChart(
+          'c_saf_lccv_type',
+          'bar',
+          typeArr.map(x => x.type),
+          [{ data: typeArr.map(x => x.count), backgroundColor: barOrange, barPercentage: 0.45 }]
+        );
+
+        const statusObj = d.lccvStatus || { comply: 0, finding: 0 };
+        drawChart(
+          'c_saf_lccv_status',
+          'bar',
+          ['Comply (Yes/N/A)', 'Finding (No)'],
+          [{ data: [statusObj.comply || 0, statusObj.finding || 0], backgroundColor: [barBlue, barOrange], barPercentage: 0.45 }]
+        );
       }
 
       if (currentView === 'health') {
