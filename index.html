@@ -217,7 +217,6 @@
     }
     .kpi-table td.text-kpi { font-size: 1.2rem; }
 
-    /* INFOGRAFIS / PIRAMIDA INCIDENT */
     .pyramid-card {
       background: #EAE5DF;
       border: 2px solid #000;
@@ -367,7 +366,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: INFOGRAFIS (PIRAMIDA AKTUAL VS ACUAN TEORI FRANK BIRD & GERMAIN) -->
+    <!-- TAB 2: INFOGRAFIS -->
     <div id="view-pyramid" class="excel-sheet">
       <div class="excel-banner-title">Infografis Piramida Incident From HSEQ DEPT</div>
       <div class="pyramid-card">
@@ -449,7 +448,6 @@
         <div class="chart-card"><div class="chart-title">GEMBA By Site</div><div class="chart-wrap tall"><canvas id="c_saf_gemba_site"></canvas></div></div>
       </div>
 
-      <!-- 3 GRAFIK STACKED DARI TAB DASHBOARD LCCV -->
       <div class="grid-1">
         <div class="chart-card">
           <div class="chart-title">LCCV by Person Vs Theme</div>
@@ -546,7 +544,7 @@
       </div>
     </div>
 
-    <!-- PANEL INPUT DATA BULANAN (AUTO-RECALL + UPLOAD EXCEL OTOMATIS) -->
+    <!-- PANEL INPUT DATA BULANAN (AUTO-RECALL + UPLOAD OTOMATIS 1 INDONESIA) -->
     <div id="view-input" class="excel-sheet">
       <div class="form-card">
         <div class="form-sec-title" style="margin-top:0;">1. Identitas Pelaporan Site & Sinkronisasi Otomatis</div>
@@ -590,16 +588,16 @@
           <div class="field"><label>Nama Penginput</label><input type="text" id="inBy" placeholder="Contoh: Fadli"></div>
         </div>
 
-        <!-- PANEL UPLOAD OTOMATIS FILE EXCEL -->
+        <!-- PANEL UPLOAD OTOMATIS FILE EXPORT SHAERS (1 INDONESIA) -->
         <div class="excel-box">
           <div style="font-weight:700;color:#0F2537;font-size:0.9rem;margin-bottom:4px;">
-            Upload Otomatis Export Excel (.xlsx / .xls / .csv) — Man-Hours, Take5 & SAO
+            Upload Otomatis Export SHAERS (.csv / .xlsx / .xls) — 1 INDONESIA (Man-Hours, Take5 & SAO)
           </div>
           <div style="font-size:0.8rem;color:#475569;margin-bottom:10px;">
-            Unggah file export statistik bulanan atau laporan per site. Sistem akan memetakan data secara otomatis dengan validasi konfirmasi sebelum menyimpan ke database.
+            Anda dapat memilih <b>1 atau 2 file sekaligus</b> (misal: <code>Safety_Statistics__SAO_&amp;_Take5_...csv</code> dan file <code>Manhours</code>). Sistem otomatis menjumlahkan dan memetakan seluruh site Indonesia per bulan tanpa menimpa indikator manual lainnya.
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-            <input type="file" id="excelAutoFile" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" style="font-size:0.84rem;">
+            <input type="file" id="excelAutoFile" accept=".xlsx,.xls,.csv" multiple onchange="handleExcelUpload(event)" style="font-size:0.84rem;">
             <span id="excelParseStatus" style="font-size:0.82rem;font-weight:700;color:#155377;"></span>
           </div>
         </div>
@@ -962,7 +960,6 @@
       });
     }
 
-    // Fungsi khusus grafik Stacked Bar dengan total di ujung/atas batang
     function drawStackedChart(canvasId, matrixObj, isHorizontal) {
       if (charts[canvasId]) charts[canvasId].destroy();
       const ctx = document.getElementById(canvasId);
@@ -980,7 +977,6 @@
         barPercentage: isHorizontal ? 0.65 : 0.55
       }));
 
-      // Dataset transparan di ujung tumpukan untuk menampilkan total keseluruhan per baris/kolom
       if (labels.length > 0 && datasets.length > 0) {
         const totals = labels.map((_, i) => datasets.reduce((sum, ds) => sum + Number(ds.data[i] || 0), 0));
         datasets.push({
@@ -1411,7 +1407,6 @@
         drawChart('c_saf_lccv_site', 'bar', sLabels, [{ data: sArr.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.55 }], { horizontal: true });
         drawChart('c_saf_gemba_site', 'bar', sLabels, [{ data: sArr.map(x => x.gembaActual), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        // 3 Grafik Stacked dari Tab Dashboard LCCV
         drawStackedChart('c_lccv_person_theme', d.lccvPersonVsTheme, true);
         drawStackedChart('c_lccv_site_inspector', d.lccvSiteVsInspector, false);
         drawStackedChart('c_lccv_inspector_site', d.lccvInspectorVsSite, false);
@@ -1478,7 +1473,7 @@
     }
 
     // =========================================================================
-    // AUTO-RECALL DATA PERIODE SEBELUMNYA & UPLOAD OTOMATIS EXCEL
+    // AUTO-RECALL DATA PERIODE SEBELUMNYA & UPLOAD OTOMATIS SHAERS (1 INDONESIA)
     // =========================================================================
     const INPUT_FIELD_IDS = [
       'inT5T','inT5A','inSaoT','inSaoA','inRipT','inRipA','inSeHaz',
@@ -1580,17 +1575,74 @@
       return '';
     }
 
-    function extractYearMonthFromRow(r) {
-      let y = Number(r['Tahun'] || r['Tahun_Kalender'] || r['Year'] || 0);
-      let m = Number(r['Bulan'] || r['Bulan_Angka'] || r['Month'] || 0);
-      if (y > 2000 && m >= 1 && m <= 12) return { y, m };
+    function getRowValCI(row, candidates) {
+      const keys = Object.keys(row);
+      for (const cand of candidates) {
+        const candLow = cand.toLowerCase().trim();
+        for (const k of keys) {
+          if (k.toLowerCase().trim() === candLow) {
+            return row[k];
+          }
+        }
+      }
+      return undefined;
+    }
 
-      const p = String(r['Periode'] || r['Periode_YYYYMM'] || r['Period'] || '').trim();
-      if (/^\d{6}$/.test(p)) {
-        return { y: Number(p.slice(0, 4)), m: Number(p.slice(4, 6)) };
+    function parseNumClean(val) {
+      if (val === undefined || val === null) return 0;
+      if (typeof val === 'number') return isNaN(val) ? 0 : val;
+      const cleaned = String(val).replace(/,/g, '').trim();
+      const n = Number(cleaned);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function extractYearMonthFromRow(r) {
+      const MONTH_NAMES = {
+        jan: 1, january: 1, januari: 1,
+        feb: 2, february: 2, februari: 2,
+        mar: 3, march: 3, maret: 3,
+        apr: 4, april: 4,
+        may: 5, mei: 5,
+        jun: 6, june: 6, juni: 6,
+        jul: 7, july: 7, juli: 7,
+        aug: 8, august: 8, agustus: 8, agt: 8,
+        sep: 9, sept: 9, september: 9,
+        oct: 10, october: 10, oktober: 10, okt: 10,
+        nov: 11, november: 11,
+        dec: 12, december: 12, desember: 12, des: 12
+      };
+
+      const yExplicit = Number(getRowValCI(r, ['Tahun', 'Tahun_Kalender', 'Year']) || 0);
+      const mExplicit = Number(getRowValCI(r, ['Bulan', 'Bulan_Angka', 'Month']) || 0);
+      if (yExplicit > 2000 && mExplicit >= 1 && mExplicit <= 12) return { y: yExplicit, m: mExplicit };
+
+      const tpRaw = getRowValCI(r, ['Time period', 'Time Period', 'Periode', 'Periode_YYYYMM', 'Period']);
+      if (tpRaw !== undefined && tpRaw !== null && String(tpRaw).trim() !== '') {
+        if (tpRaw instanceof Date && !isNaN(tpRaw.getTime())) {
+          return { y: tpRaw.getFullYear(), m: tpRaw.getMonth() + 1 };
+        }
+        const tp = String(tpRaw).trim();
+        if (/^\d{6}$/.test(tp)) {
+          return { y: Number(tp.slice(0, 4)), m: Number(tp.slice(4, 6)) };
+        }
+        const ymMatch = tp.match(/^(\d{4})[-\/](\d{1,2})/);
+        if (ymMatch) {
+          return { y: Number(ymMatch[1]), m: Number(ymMatch[2]) };
+        }
+        const myMatch = tp.match(/^(\d{1,2})[-\/](\d{4})$/);
+        if (myMatch) {
+          return { y: Number(myMatch[2]), m: Number(myMatch[1]) };
+        }
+        const wordMatch = tp.match(/([a-zA-Z]+)[-\s\/]+(\d{2,4})/);
+        if (wordMatch) {
+          const mNum = MONTH_NAMES[wordMatch[1].toLowerCase()];
+          let yNum = Number(wordMatch[2]);
+          if (yNum < 100) yNum += 2000;
+          if (mNum && yNum > 2000) return { y: yNum, m: mNum };
+        }
       }
 
-      const rawDate = r['Tanggal'] || r['Date'] || r['Timestamp'];
+      const rawDate = getRowValCI(r, ['Date Entered', 'Tanggal', 'Date', 'Timestamp']);
       if (rawDate instanceof Date && !isNaN(rawDate.getTime())) {
         return { y: rawDate.getFullYear(), m: rawDate.getMonth() + 1 };
       }
@@ -1598,183 +1650,242 @@
         const dt = new Date(Math.round((rawDate - 25569) * 86400 * 1000));
         return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1 };
       }
+      if (typeof rawDate === 'string' && rawDate.trim() !== '') {
+        const str = rawDate.trim().split(' ')[0];
+        const iso = str.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+        if (iso) return { y: Number(iso[1]), m: Number(iso[2]) };
+        const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+        if (dmy) {
+          const p1 = Number(dmy[1]), p2 = Number(dmy[2]), y = Number(dmy[3]);
+          const m = (p1 > 12) ? p2 : (p2 > 12 ? p1 : p2);
+          return { y, m };
+        }
+      }
       return null;
     }
 
-    async function handleExcelUpload(event) {
-      const file = event.target.files[0];
-      const statusEl = document.getElementById('excelParseStatus');
-      if (!file) return;
+    function readWorkbookRows(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
+            const firstSheet = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+            resolve(rows);
+          } catch (err) {
+            reject(err);
+          }
+        };
+        reader.onerror = () => reject(new Error('Gagal membaca file ' + file.name));
+        reader.readAsArrayBuffer(file);
+      });
+    }
 
-      statusEl.innerText = 'Membaca file Excel...';
-      const reader = new FileReader();
-      reader.onload = async function(e) {
-        try {
-          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
-          const firstSheet = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
-          if (!rows.length) {
-            statusEl.innerText = 'File Excel kosong.';
+    async function handleExcelUpload(event) {
+      const files = Array.from(event.target.files || []);
+      const statusEl = document.getElementById('excelParseStatus');
+      if (!files.length) return;
+
+      statusEl.innerText = `Membaca ${files.length} file...`;
+      try {
+        const allFileRows = await Promise.all(files.map(f => readWorkbookRows(f)));
+        const rows = allFileRows.flat();
+
+        if (!rows.length) {
+          statusEl.innerText = 'File kosong / tidak ada baris data.';
+          event.target.value = '';
+          return;
+        }
+
+        const siteSel = document.getElementById('inSite').value.toUpperCase();
+        const bulanSel = Number(document.getElementById('inBulan').value);
+        const tahunSel = Number(document.getElementById('inTahun').value);
+
+        const batchMap = {};
+        let unmappedSites = new Set();
+
+        rows.forEach(r => {
+          const rawSite = getRowValCI(r, ['Site Code', 'Site', 'SITE', 'Lokasi']);
+          const code = normalizeExcelSiteCode(rawSite || siteSel);
+          if (!code) {
+            if (rawSite) unmappedSites.add(String(rawSite).trim());
             return;
           }
 
-          const siteSel = document.getElementById('inSite').value.toUpperCase();
-          const bulanSel = Number(document.getElementById('inBulan').value);
-          const tahunSel = Number(document.getElementById('inTahun').value);
+          const ym = extractYearMonthFromRow(r) || { y: tahunSel, m: bulanSel };
+          if (!ym || !ym.y || !ym.m) return;
 
-          // 1. Cek apakah file berisi multi-site / multi-periode untuk Batch Merge (Man-Hours, Take5, SAO)
-          const batchMap = {};
-          rows.forEach(r => {
-            const code = normalizeExcelSiteCode(r['Site'] || r['SITE'] || r['Lokasi'] || siteSel);
-            const ym = extractYearMonthFromRow(r) || { y: tahunSel, m: bulanSel };
-            if (!code || !ym.y || !ym.m) return;
+          // Deteksi kolom SHAERS Man-Hours
+          const empH = getRowValCI(r, ['No of Employee Hours']);
+          const conH = getRowValCI(r, ['No of Contractor Hours']);
+          const tmpH = getRowValCI(r, ['Number of Temporary Employee Hours']);
+          const directMh = getRowValCI(r, ['Total Man-Hours', 'Man-Hours', 'Man_Hours', 'ManHours']);
+          const hasMhCol = (empH !== undefined || conH !== undefined || tmpH !== undefined || directMh !== undefined);
 
-            const mhVal = r['Total Man-Hours'] ?? r['Man-Hours'] ?? r['Man_Hours'] ?? r['ManHours'];
-            const t5Val = r['Take5 Actual'] ?? r['Take5_Actual'] ?? r['Take 5'] ?? r['Take5'];
-            const saoVal = r['SAO Actual'] ?? r['SAO_Actual'] ?? r['SAO'];
+          // Deteksi kolom SHAERS Safety Statistics (SAO & Take 5)
+          const saoRaw = getRowValCI(r, ['Number of Safe Act Observations', 'SAO Actual', 'SAO_Actual', 'SAO']);
+          const offT5Raw = getRowValCI(r, ['Number of Office Take 5s']);
+          const fldT5Raw = getRowValCI(r, ['Number of Field Take 5s']);
+          const directT5Raw = getRowValCI(r, ['Take5 Actual', 'Take5_Actual', 'Take 5', 'Take5']);
 
-            if (mhVal !== undefined || t5Val !== undefined || saoVal !== undefined) {
-              const key = `${code}_${ym.y}_${ym.m}`;
-              if (!batchMap[key]) {
-                batchMap[key] = { site: code, tahun: ym.y, bulan: ym.m, manHours: 0, take5Actual: 0, saoActual: 0, hasMh: false, hasT5: false, hasSao: false };
-              }
-              if (mhVal !== undefined && String(mhVal).trim() !== '') {
-                batchMap[key].manHours += Number(mhVal || 0);
-                batchMap[key].hasMh = true;
-              }
-              if (t5Val !== undefined && String(t5Val).trim() !== '') {
-                batchMap[key].take5Actual += Number(t5Val || 0);
-                batchMap[key].hasT5 = true;
-              }
-              if (saoVal !== undefined && String(saoVal).trim() !== '') {
-                batchMap[key].saoActual += Number(saoVal || 0);
-                batchMap[key].hasSao = true;
-              }
-            }
-          });
+          const hasSaoCol = (saoRaw !== undefined);
+          const hasT5Col = (offT5Raw !== undefined || fldT5Raw !== undefined || directT5Raw !== undefined);
 
-          const batchRecords = Object.values(batchMap).map(item => ({
+          if (!hasMhCol && !hasSaoCol && !hasT5Col) return;
+
+          const key = `${code}_${ym.y}_${ym.m}`;
+          if (!batchMap[key]) {
+            batchMap[key] = {
+              site: code, tahun: ym.y, bulan: ym.m,
+              manHours: 0, take5Actual: 0, saoActual: 0,
+              hasMh: false, hasT5: false, hasSao: false
+            };
+          }
+
+          if (hasMhCol) {
+            const mhSum = (empH !== undefined || conH !== undefined || tmpH !== undefined)
+              ? (parseNumClean(empH) + parseNumClean(conH) + parseNumClean(tmpH))
+              : parseNumClean(directMh);
+            batchMap[key].manHours += mhSum;
+            batchMap[key].hasMh = true;
+          }
+
+          if (hasT5Col) {
+            const t5Sum = (offT5Raw !== undefined || fldT5Raw !== undefined)
+              ? (parseNumClean(offT5Raw) + parseNumClean(fldT5Raw))
+              : parseNumClean(directT5Raw);
+            batchMap[key].take5Actual += t5Sum;
+            batchMap[key].hasT5 = true;
+          }
+
+          if (hasSaoCol) {
+            batchMap[key].saoActual += parseNumClean(saoRaw);
+            batchMap[key].hasSao = true;
+          }
+        });
+
+        const batchRecords = Object.values(batchMap)
+          .sort((a, b) => (a.tahun * 100 + a.bulan) - (b.tahun * 100 + b.bulan) || a.site.localeCompare(b.site))
+          .map(item => ({
             site: item.site,
             tahun: item.tahun,
             bulan: item.bulan,
-            manHours: item.hasMh ? item.manHours : undefined,
-            take5Actual: item.hasT5 ? item.take5Actual : undefined,
-            saoActual: item.hasSao ? item.saoActual : undefined
+            manHours: item.hasMh ? Math.round(item.manHours) : undefined,
+            take5Actual: item.hasT5 ? Math.round(item.take5Actual) : undefined,
+            saoActual: item.hasSao ? Math.round(item.saoActual) : undefined
           }));
 
-          if (batchRecords.length > 1) {
-            const previewLines = batchRecords.slice(0, 8).map(x =>
-              `• ${x.site} (${String(x.bulan).padStart(2, '0')}/${x.tahun}): MH=${x.manHours ?? '-'}, Take5=${x.take5Actual ?? '-'}, SAO=${x.saoActual ?? '-'}`
-            ).join('\n');
-            const moreText = batchRecords.length > 8 ? `\n...dan ${batchRecords.length - 8} periode lainnya.` : '';
+        if (batchRecords.length > 0) {
+          const previewLines = batchRecords.slice(0, 12).map(x =>
+            `• ${x.site} (${String(x.bulan).padStart(2, '0')}/${x.tahun}): Take5=${x.take5Actual ?? '-'}, SAO=${x.saoActual ?? '-'}, MH=${x.manHours ?? '-'}`
+          ).join('\n');
+          const moreText = batchRecords.length > 12 ? `\n...dan ${batchRecords.length - 12} periode/site lainnya.` : '';
+          const fileNames = files.map(f => f.name).join(' + ');
 
-            const confirmBatch = confirm(
-              `Validasi Pra-Upload Multi-Periode (${batchRecords.length} record ditemukan di "${file.name}"):\n\n${previewLines}${moreText}\n\nKlik OK untuk langsung sinkronisasi ke database, atau Cancel untuk membatalkan.`
-            );
+          const confirmBatch = confirm(
+            `Validasi Pra-Upload 1 INDONESIA (${batchRecords.length} record dari "${fileNames}"):\n\n${previewLines}${moreText}\n\nKlik OK untuk menyinkronkan ke Google Sheets, atau Cancel untuk membatalkan.`
+          );
 
-            if (confirmBatch) {
-              statusEl.innerText = 'Menyinkronkan data multi-periode ke database...';
-              const res = await fetch(API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({
-                  action: 'batchMerge',
-                  inputBy: document.getElementById('inBy').value || 'Upload_Excel',
-                  records: batchRecords
-                })
-              });
-              const json = await res.json();
-              statusEl.innerText = json.message || 'Selesai.';
-              if (json.status === 'success') {
-                await recallSiteData();
-                await fetchDashboardData();
-              }
-            } else {
-              statusEl.innerText = 'Upload multi-periode dibatalkan.';
+          if (confirmBatch) {
+            statusEl.innerText = `Menyinkronkan ${batchRecords.length} record ke database...`;
+            const res = await fetch(API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'batchMerge',
+                inputBy: document.getElementById('inBy').value || 'Upload_SHAERS',
+                records: batchRecords
+              })
+            });
+            const json = await res.json();
+            statusEl.innerText = json.message || 'Sinkronisasi selesai.';
+            if (json.status === 'success') {
+              await recallSiteData();
+              await fetchDashboardData();
             }
-            event.target.value = '';
-            return;
+          } else {
+            statusEl.innerText = 'Upload dibatalkan.';
           }
-
-          // 2. Pemetaan lengkap ke form aktif (single site/periode)
-          const matchedRow = rows.find(r => normalizeExcelSiteCode(r.Site || r.SITE || r.Lokasi) === siteSel) || rows[0];
-          const aliasMap = {
-            inT5T: ['Take5 Target', 'Take5_Target', 'take5Target'],
-            inT5A: ['Take5 Actual', 'Take5_Actual', 'Take 5', 'take5Actual'],
-            inSaoT: ['SAO Target', 'SAO_Target', 'saoTarget'],
-            inSaoA: ['SAO Actual', 'SAO_Actual', 'SAO', 'saoActual'],
-            inRipT: ['Ripit Target', 'Ripit_Target', 'Hazard Target', 'ripitTarget'],
-            inRipA: ['Ripit Actual', 'Ripit_Actual', 'Hazard Actual', 'ripitActual'],
-            inSeHaz: ['SE Hazard', 'SE_Hazard', 'seHazard'],
-            inLccvT: ['LCCV Target', 'LCCV_Target', 'lccvTarget'],
-            inLccvA: ['LCCV Actual', 'LCCV_Actual', 'lccvActual'],
-            inLccvOpen: ['Open Finding LCCV', 'LCCV_Open', 'lccvOpen'],
-            inLccvClose: ['Close Finding LCCV', 'LCCV_Close', 'lccvClose'],
-            inGembaT: ['GEMBA Target', 'Gemba_Target', 'gembaTarget'],
-            inGembaA: ['GEMBA Actual', 'Gemba_Actual', 'gembaActual'],
-            inCcv: ['CCV (%)', 'CCV_Pct', 'CCV', 'ccvPct'],
-            inMrm: ['MRM / Meeting (%)', 'MRM_Pct', 'MRM', 'mrmPct'],
-            inAudit: ['Internal Audit (%)', 'Internal_Audit_Pct', 'Internal Audit', 'auditPct'],
-            inHazR: ['Hazard Alert Received', 'Hazard_Alert_Received', 'hazReceived'],
-            inHazC: ['Hazard Alert Comm.', 'Hazard_Alert_Comm', 'hazComm'],
-            inFreeMf: ['Free Misfire Day', 'Free_Misfire_Days', 'freeMisfire'],
-            inFreeBg: ['Free Bogged MPU Day', 'Free_Bogged_Days', 'freeBogged'],
-            inFreeTri: ['Free TRI Day', 'Free_TRI_Days', 'freeTri'],
-            inEnvPct: ['Env. Inspection (%)', 'Env_Insp_Pct', 'envInspPct'],
-            inAir: ['Penggunaan Air (m3)', 'Penggunaan Air (m³)', 'Air_m3', 'airM3'],
-            inSolar: ['Penggunaan Solar (KL)', 'Solar_KL', 'solarKL'],
-            inListrik: ['Energi Listrik (MWh)', 'Listrik_MWh', 'listrikMWh'],
-            inCo2: ['Emisi CO2E (Ton)', 'CO2E_Ton', 'CO2E', 'co2Ton'],
-            inB3: ['Limbah B3 (Ton)', 'Limbah_B3_Ton', 'Limbah B3', 'limbahB3'],
-            inSpill: ['Spill Incident', 'Spill_Incident', 'spillIncident'],
-            inMh: ['Total Man-Hours', 'Man-Hours', 'Man_Hours', 'manHours'],
-            inFat: ['Fatality', 'fatality'],
-            inLwc: ['LWC', 'lwc'],
-            inRwi: ['RWI', 'rwi'],
-            inMtc: ['MTC', 'mtc'],
-            inFac: ['FAC', 'fac'],
-            inPd: ['Property Damage', 'Property_Damage', 'propertyDamage'],
-            inNm: ['Near Miss', 'Near_Miss', 'nearMiss'],
-            inSeNm: ['SE Near Miss', 'SE_Near_Miss', 'seNearMiss'],
-            inLd: ['Lost Days', 'Lost_Days', 'lostDays'],
-            inSe: ['SE Incident', 'SE_Incident', 'seIncident'],
-            inOpenAct: ['Open Action SHAERS', 'Open_Action_Shaers', 'openShaers'],
-            inOverdue: ['Overdue Investigation', 'Overdue_Investigation', 'overdueInv'],
-            inMocO: ['MOC Open', 'MOC_Open', 'mocOpen'],
-            inMocC: ['MOC Close', 'MOC_Close', 'mocClose'],
-            inCrude: ['Crude Morbidity (%)', 'Crude_Morbidity_Pct', 'crudeMorb'],
-            inMorbF: ['Morbidity Freq. Rate', 'Morbidity_Freq_Rate', 'morbFreq'],
-            inAbsS: ['Absence Severity Rate', 'Absence_Severity_Rate', 'absSeverity'],
-            inSpellS: ['Spell Severity Rate', 'Spell_Severity_Rate', 'spellSeverity'],
-            inPak: ['PAK Rate (%)', 'PAK_Rate_Pct', 'pakRate'],
-            inWork: ['Workability Ratio (%)', 'Workability_Ratio_Pct', 'workability']
-          };
-
-          let filledCount = 0;
-          Object.entries(aliasMap).forEach(([inputId, keys]) => {
-            for (const k of keys) {
-              if (matchedRow[k] !== undefined && matchedRow[k] !== '') {
-                const el = document.getElementById(inputId);
-                if (el) {
-                  el.value = matchedRow[k];
-                  el.style.backgroundColor = '#EFF6FF';
-                  filledCount++;
-                }
-                break;
-              }
-            }
-          });
-
-          const ok = confirm(`Validasi Pra-Upload: ${filledCount} parameter berhasil dipetakan dari "${file.name}" untuk Site ${siteSel}.\n\nKlik OK untuk menyimpan ke form, atau Cancel untuk membatalkan.`);
-          statusEl.innerText = ok
-            ? `Berhasil memuat ${filledCount} parameter dari ${file.name}. Silakan periksa lalu klik "Simpan Data Site".`
-            : 'Import dibatalkan.';
-        } catch (err) {
-          statusEl.innerText = 'Gagal membaca file Excel: ' + err.message;
+          event.target.value = '';
+          return;
         }
-        event.target.value = '';
-      };
-      reader.readAsArrayBuffer(file);
+
+        // Fallback: template lengkap single-site jika bukan file ekspor SHAERS
+        const matchedRow = rows.find(r => normalizeExcelSiteCode(getRowValCI(r, ['Site', 'SITE', 'Lokasi'])) === siteSel) || rows[0];
+        const aliasMap = {
+          inT5T: ['Take5 Target', 'Take5_Target', 'take5Target'],
+          inT5A: ['Take5 Actual', 'Take5_Actual', 'Take 5', 'take5Actual'],
+          inSaoT: ['SAO Target', 'SAO_Target', 'saoTarget'],
+          inSaoA: ['SAO Actual', 'SAO_Actual', 'SAO', 'saoActual'],
+          inRipT: ['Ripit Target', 'Ripit_Target', 'Hazard Target', 'ripitTarget'],
+          inRipA: ['Ripit Actual', 'Ripit_Actual', 'Hazard Actual', 'ripitActual'],
+          inSeHaz: ['SE Hazard', 'SE_Hazard', 'seHazard'],
+          inLccvT: ['LCCV Target', 'LCCV_Target', 'lccvTarget'],
+          inLccvA: ['LCCV Actual', 'LCCV_Actual', 'lccvActual'],
+          inLccvOpen: ['Open Finding LCCV', 'LCCV_Open', 'lccvOpen'],
+          inLccvClose: ['Close Finding LCCV', 'LCCV_Close', 'lccvClose'],
+          inGembaT: ['GEMBA Target', 'Gemba_Target', 'gembaTarget'],
+          inGembaA: ['GEMBA Actual', 'Gemba_Actual', 'gembaActual'],
+          inCcv: ['CCV (%)', 'CCV_Pct', 'CCV', 'ccvPct'],
+          inMrm: ['MRM / Meeting (%)', 'MRM_Pct', 'MRM', 'mrmPct'],
+          inAudit: ['Internal Audit (%)', 'Internal_Audit_Pct', 'Internal Audit', 'auditPct'],
+          inHazR: ['Hazard Alert Received', 'Hazard_Alert_Received', 'hazReceived'],
+          inHazC: ['Hazard Alert Comm.', 'Hazard_Alert_Comm', 'hazComm'],
+          inFreeMf: ['Free Misfire Day', 'Free_Misfire_Days', 'freeMisfire'],
+          inFreeBg: ['Free Bogged MPU Day', 'Free_Bogged_Days', 'freeBogged'],
+          inFreeTri: ['Free TRI Day', 'Free_TRI_Days', 'freeTri'],
+          inEnvPct: ['Env. Inspection (%)', 'Env_Insp_Pct', 'envInspPct'],
+          inAir: ['Penggunaan Air (m3)', 'Penggunaan Air (m³)', 'Air_m3', 'airM3'],
+          inSolar: ['Penggunaan Solar (KL)', 'Solar_KL', 'solarKL'],
+          inListrik: ['Energi Listrik (MWh)', 'Listrik_MWh', 'listrikMWh'],
+          inCo2: ['Emisi CO2E (Ton)', 'CO2E_Ton', 'CO2E', 'co2Ton'],
+          inB3: ['Limbah B3 (Ton)', 'Limbah_B3_Ton', 'Limbah B3', 'limbahB3'],
+          inSpill: ['Spill Incident', 'Spill_Incident', 'spillIncident'],
+          inMh: ['Total Man-Hours', 'Man-Hours', 'Man_Hours', 'manHours'],
+          inFat: ['Fatality', 'fatality'],
+          inLwc: ['LWC', 'lwc'],
+          inRwi: ['RWI', 'rwi'],
+          inMtc: ['MTC', 'mtc'],
+          inFac: ['FAC', 'fac'],
+          inPd: ['Property Damage', 'Property_Damage', 'propertyDamage'],
+          inNm: ['Near Miss', 'Near_Miss', 'nearMiss'],
+          inSeNm: ['SE Near Miss', 'SE_Near_Miss', 'seNearMiss'],
+          inLd: ['Lost Days', 'Lost_Days', 'lostDays'],
+          inSe: ['SE Incident', 'SE_Incident', 'seIncident'],
+          inOpenAct: ['Open Action SHAERS', 'Open_Action_Shaers', 'openShaers'],
+          inOverdue: ['Overdue Investigation', 'Overdue_Investigation', 'overdueInv'],
+          inMocO: ['MOC Open', 'MOC_Open', 'mocOpen'],
+          inMocC: ['MOC Close', 'MOC_Close', 'mocClose'],
+          inCrude: ['Crude Morbidity (%)', 'Crude_Morbidity_Pct', 'crudeMorb'],
+          inMorbF: ['Morbidity Freq. Rate', 'Morbidity_Freq_Rate', 'morbFreq'],
+          inAbsS: ['Absence Severity Rate', 'Absence_Severity_Rate', 'absSeverity'],
+          inSpellS: ['Spell Severity Rate', 'Spell_Severity_Rate', 'spellSeverity'],
+          inPak: ['PAK Rate (%)', 'PAK_Rate_Pct', 'pakRate'],
+          inWork: ['Workability Ratio (%)', 'Workability_Ratio_Pct', 'workability']
+        };
+
+        let filledCount = 0;
+        Object.entries(aliasMap).forEach(([inputId, keys]) => {
+          const val = getRowValCI(matchedRow, keys);
+          if (val !== undefined && val !== '') {
+            const el = document.getElementById(inputId);
+            if (el) {
+              el.value = val;
+              el.style.backgroundColor = '#EFF6FF';
+              filledCount++;
+            }
+          }
+        });
+
+        const ok = confirm(`Validasi Pra-Upload: ${filledCount} parameter berhasil dipetakan untuk Site ${siteSel}.\n\nKlik OK untuk memuat ke form, atau Cancel untuk membatalkan.`);
+        statusEl.innerText = ok
+          ? `Berhasil memuat ${filledCount} parameter. Silakan periksa lalu klik "Simpan Data Site".`
+          : 'Import dibatalkan.';
+      } catch (err) {
+        statusEl.innerText = 'Gagal memproses file: ' + err.message;
+      }
+      event.target.value = '';
     }
 
     async function submitForm() {
