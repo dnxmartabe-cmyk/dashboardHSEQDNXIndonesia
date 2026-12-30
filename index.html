@@ -79,7 +79,7 @@
     }
     .field { display: flex; flex-direction: column; gap: 4px; min-width: 170px; position: relative; }
     .field label { font-size: 0.78rem; font-weight: 700; color: var(--navy); }
-    select, input[type="number"], input[type="text"], .multi-btn {
+    select, input[type="number"], input[type="text"], input[type="date"], .multi-btn {
       padding: 8px 10px;
       border: 1px solid #94A3B8;
       border-radius: 6px;
@@ -107,8 +107,8 @@
       border-radius: 6px;
       box-shadow: 0 6px 18px rgba(0,0,0,0.14);
       padding: 8px;
-      min-width: 260px;
-      max-height: 300px;
+      min-width: 270px;
+      max-height: 320px;
       overflow-y: auto;
     }
     .multi-menu.open { display: block; }
@@ -275,6 +275,60 @@
       border-radius: 8px;
     }
 
+    /* PANEL PEMBAGIAN MANUAL INCIDENT DARI CSV */
+    .incident-split-panel {
+      display: none;
+      margin-top: 14px;
+      margin-bottom: 16px;
+      background: #FFF7ED;
+      border: 2px solid var(--orange);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .incident-split-panel.open { display: block; }
+    .split-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .split-badge {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .split-badge.match { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+    .split-badge.mismatch { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+    .inc-ref-list {
+      max-height: 170px;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 1px solid #FED7AA;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      font-size: 0.81rem;
+    }
+    .inc-ref-item {
+      padding: 5px 0;
+      border-bottom: 1px dashed #E2E8F0;
+      line-height: 1.35;
+    }
+    .inc-ref-item:last-child { border-bottom: none; }
+    .date-trigger-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
     /* CUSTOM MODAL VALIDASI PRA-UPLOAD (TEMA NAVY BLUE & ORANGE) */
     .hseq-modal-backdrop {
       display: none;
@@ -291,7 +345,7 @@
     .hseq-modal-card {
       background: #FFFFFF;
       width: 100%;
-      max-width: 960px;
+      max-width: 1120px;
       max-height: 90vh;
       border-radius: 10px;
       overflow: hidden;
@@ -392,17 +446,18 @@
     .modal-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.83rem;
+      font-size: 0.81rem;
     }
     .modal-table thead th {
       position: sticky;
       top: 0;
       background: var(--navy);
       color: #FFFFFF;
-      padding: 9px 10px;
+      padding: 9px 8px;
       text-align: left;
       font-weight: 700;
       z-index: 2;
+      white-space: nowrap;
     }
     .modal-table thead th.num,
     .modal-table tbody td.num {
@@ -412,9 +467,10 @@
     .modal-table tbody tr:nth-child(even) { background: #F8FAFC; }
     .modal-table tbody tr:hover { background: #FFF7ED; }
     .modal-table tbody td {
-      padding: 7px 10px;
+      padding: 7px 8px;
       border-bottom: 1px solid #E2E8F0;
       color: #0F172A;
+      white-space: nowrap;
     }
     .site-pill {
       display: inline-block;
@@ -422,9 +478,18 @@
       color: #0369A1;
       border: 1px solid #BAE6FD;
       font-weight: 800;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       padding: 2px 8px;
       border-radius: 12px;
+    }
+    .inc-alert-pill {
+      display: inline-block;
+      background: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 10px;
     }
     .val-empty { color: #94A3B8; font-weight: 600; }
     .hseq-modal-footer {
@@ -484,7 +549,7 @@
         <button class="nav-btn" onclick="switchView('env', this)">5. Environmental Performance</button>
       </div>
       <div class="nav-group">
-        <button class="nav-btn input-tab" onclick="switchView('input', this)">+ Input Data Bulanan</button>
+        <button class="nav-btn input-tab" id="btnTabInput" onclick="switchView('input', this)">+ Input Data Bulanan</button>
       </div>
     </div>
 
@@ -549,7 +614,24 @@
         <div class="chart-card"><div class="chart-title" id="t_lag_inc">Incident per Site</div><div class="chart-wrap"><canvas id="c_lag_inc_s"></canvas></div></div>
       </div>
 
+      <!-- GRAFIK RINCIAN CASE: FATALITY, LWC, MTC, RWC, FAI, PD (SATU PER SATU) -->
       <div class="grid-4">
+        <div class="chart-card"><div class="chart-title">Fatality</div><div class="chart-wrap"><canvas id="c_lag_fat_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_lag_fat">Fatality per Site</div><div class="chart-wrap"><canvas id="c_lag_fat_s"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">LWC</div><div class="chart-wrap"><canvas id="c_lag_lwc_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_lag_lwc">LWC per Site</div><div class="chart-wrap"><canvas id="c_lag_lwc_s"></canvas></div></div>
+      </div>
+
+      <div class="grid-4">
+        <div class="chart-card"><div class="chart-title">MTC</div><div class="chart-wrap"><canvas id="c_lag_mtc_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_lag_mtc">MTC per Site</div><div class="chart-wrap"><canvas id="c_lag_mtc_s"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">RWC</div><div class="chart-wrap"><canvas id="c_lag_rwc_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_lag_rwc">RWC per Site</div><div class="chart-wrap"><canvas id="c_lag_rwc_s"></canvas></div></div>
+      </div>
+
+      <div class="grid-4">
+        <div class="chart-card"><div class="chart-title">FAI</div><div class="chart-wrap"><canvas id="c_lag_fai_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_lag_fai">FAI per Site</div><div class="chart-wrap"><canvas id="c_lag_fai_s"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Property Damage</div><div class="chart-wrap"><canvas id="c_lag_pd_m"></canvas></div></div>
         <div class="chart-card"><div class="chart-title" id="t_lag_pd">Property Damage per Site</div><div class="chart-wrap"><canvas id="c_lag_pd_s"></canvas></div></div>
       </div>
@@ -604,7 +686,7 @@
       </table>
 
       <div class="grid-4">
-        <div class="chart-card"><div class="chart-title">Hazard (Jumlah Ripit)</div><div class="chart-wrap"><canvas id="c_lead_haz_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">Hazard</div><div class="chart-wrap"><canvas id="c_lead_haz_m"></canvas></div></div>
         <div class="chart-card"><div class="chart-title" id="t_lead_haz_s">Hazard per Site</div><div class="chart-wrap"><canvas id="c_lead_haz_s"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">SE Hazard</div><div class="chart-wrap"><canvas id="c_lead_sehaz_m"></canvas></div></div>
         <div class="chart-card"><div class="chart-title" id="t_lead_sehaz_s">SE Hazard per Site</div><div class="chart-wrap"><canvas id="c_lead_sehaz_s"></canvas></div></div>
@@ -751,9 +833,21 @@
               <option value="BMO">BMO - Binungan</option>
               <option value="MTB">MTB - Martabe</option>
               <option value="BSS">BSS - BSS Melak</option>
-              <option value="BAS">BAS - Baleh Dam</option>
+              <option value="Baleh Dam">Baleh Dam (Sinohydro)</option>
               <option value="GMO">GMO - Gurimbang</option>
               <option value="MSM">MSM - MSM Tokatindung</option>
+              <option value="LMO">LMO - Lati</option>
+              <option value="KJA">KJA - Kideco</option>
+              <option value="ADR">ADR - Adaro</option>
+              <option value="Handil">Handil - Handil Plant</option>
+              <option value="EBB">EBB - Sanga-Sanga</option>
+              <option value="HO">HO - Jakarta Head Office</option>
+              <option value="AKT">AKT - AKT</option>
+              <option value="MSJ">MSJ - MSJ</option>
+              <option value="PSG">PSG - PSG</option>
+              <option value="NHM">NHM - NHM</option>
+              <option value="Rinjani">Rinjani - Rinjani</option>
+              <option value="Bakan">Bakan - Bakan</option>
             </select>
           </div>
           <div class="field">
@@ -780,14 +874,60 @@
         <!-- PANEL UPLOAD OTOMATIS FILE EXPORT SHAERS (1 INDONESIA) -->
         <div class="excel-box">
           <div style="font-weight:700;color:#0F2537;font-size:0.9rem;margin-bottom:4px;">
-            Upload Otomatis Export SHAERS (.csv / .xlsx / .xls) — 1 INDONESIA (Man-Hours, Take5 & SAO)
+            Upload Otomatis Export SHAERS (.csv / .xlsx / .xls) — 1 INDONESIA (Man-Hours, Take5, SAO, Hazard, NM &amp; Incident)
           </div>
           <div style="font-size:0.8rem;color:#475569;margin-bottom:10px;">
-            Anda dapat memilih <b>1 atau 2 file sekaligus</b> (misal: <code>Safety_Statistics__SAO_&amp;_Take5_...csv</code> dan <code>Hours_Worked_(All)_...csv</code>). Sistem otomatis menjumlahkan dan memetakan seluruh site Indonesia per bulan tanpa menimpa indikator manual lainnya.
+            Anda dapat memilih <b>1 hingga 3 file sekaligus</b> (<code>Hours_Worked</code>, <code>Safety_Statistics__SAO_&amp;_Take5</code>, dan <code>List_tampilan_FC</code>). Sistem otomatis memfilter data aktif, menghitung Hazard, Undefined, Near Miss, SE, Open SHAERS, serta Total Incident per site &amp; bulan.
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
             <input type="file" id="excelAutoFile" accept=".xlsx,.xls,.csv" multiple onchange="handleExcelUpload(event)" style="font-size:0.84rem;">
             <span id="excelParseStatus" style="font-size:0.82rem;font-weight:700;color:#155377;"></span>
+          </div>
+        </div>
+
+        <!-- PANEL PEMBAGIAN MANUAL INCIDENT (OTOMATIS MUNCUL SAAT TOTAL INCIDENT >= 1) -->
+        <div id="incidentSplitPanel" class="incident-split-panel">
+          <div class="split-header">
+            <div>
+              <div style="font-weight:800;color:#0F2537;font-size:0.95rem;">
+                PEMBAGIAN MANUAL TOTAL INCIDENT SHAERS: <span id="splitTargetIncidentCount" style="color:#EA580C;font-size:1.05rem;">0</span> KASUS
+              </div>
+              <div style="font-size:0.79rem;color:#475569;">
+                Bagikan angka Total Incident ke dalam <b>Fatality, LWC, MTC, RWC, FAI, &amp; PD</b> pada form di bawah. <b>Bogged MPU</b> &amp; <b>Misfire</b> dicatat sebagai penanda kejadian tambahan.
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="pendingIncidentPeriodSelect" onchange="jumpToPendingIncidentPeriod()" style="display:none;font-size:0.8rem;font-weight:700;"></select>
+              <span id="splitValidationBadge" class="split-badge mismatch">Terbagi: 0 / 0</span>
+            </div>
+          </div>
+
+          <div id="incidentRefList" class="inc-ref-list"></div>
+
+          <div class="form-grid" style="margin-top:8px;">
+            <div class="field">
+              <label>Bogged MPU (Penanda Tambahan)</label>
+              <input type="number" id="inBoggedCount" min="0" placeholder="0" oninput="onIncidentSplitChange()">
+            </div>
+            <div class="field">
+              <label>Misfire (Penanda Tambahan)</label>
+              <input type="number" id="inMisfireCount" min="0" placeholder="0" oninput="onIncidentSplitChange()">
+            </div>
+          </div>
+
+          <div class="date-trigger-box" id="dateTriggerBox">
+            <div class="field" id="wrapTriDate" style="display:none;">
+              <label>Tanggal Kejadian TRI (RWC/MTC/LWC/Fatality)</label>
+              <input type="date" id="inLastTriDate" onchange="recalcFreeDaysFromDates()">
+            </div>
+            <div class="field" id="wrapBoggedDate" style="display:none;">
+              <label>Tanggal Kejadian Bogged MPU</label>
+              <input type="date" id="inLastBoggedDate" onchange="recalcFreeDaysFromDates()">
+            </div>
+            <div class="field" id="wrapMisfireDate" style="display:none;">
+              <label>Tanggal Kejadian Misfire</label>
+              <input type="date" id="inLastMisfireDate" onchange="recalcFreeDaysFromDates()">
+            </div>
           </div>
         </div>
 
@@ -797,8 +937,10 @@
           <div class="field"><label>Take5 Actual</label><input type="number" id="inT5A"></div>
           <div class="field"><label>SAO Target</label><input type="number" id="inSaoT"></div>
           <div class="field"><label>SAO Actual</label><input type="number" id="inSaoA"></div>
-          <div class="field"><label>Ripit (Hazard) Target</label><input type="number" id="inRipT"></div>
-          <div class="field"><label>Ripit (Hazard) Actual</label><input type="number" id="inRipA"></div>
+          <div class="field"><label>Ripit Target</label><input type="number" id="inRipT"></div>
+          <div class="field"><label>Ripit Actual</label><input type="number" id="inRipA"></div>
+          <div class="field"><label>Hazard Actual (SHAERS)</label><input type="number" id="inHazAct"></div>
+          <div class="field"><label>Hazard Undefined (SHAERS)</label><input type="number" id="inHazUndef"></div>
           <div class="field"><label>SE Hazard</label><input type="number" id="inSeHaz"></div>
           <div class="field"><label>LCCV Target</label><input type="number" id="inLccvT"></div>
           <div class="field"><label>LCCV Actual (Live Sync)</label><input type="number" id="inLccvA"></div>
@@ -811,9 +953,9 @@
           <div class="field"><label>Internal Audit (%)</label><input type="number" id="inAudit"></div>
           <div class="field"><label>Hazard Alert Received</label><input type="number" id="inHazR"></div>
           <div class="field"><label>Hazard Alert Comm.</label><input type="number" id="inHazC"></div>
-          <div class="field"><label>Free Misfire Day</label><input type="number" id="inFreeMf"></div>
-          <div class="field"><label>Free Bogged MPU Day</label><input type="number" id="inFreeBg"></div>
-          <div class="field"><label>Free TRI Day</label><input type="number" id="inFreeTri"></div>
+          <div class="field"><label>Free Misfire Day (Auto/Manual)</label><input type="number" id="inFreeMf"></div>
+          <div class="field"><label>Free Bogged MPU Day (Auto/Manual)</label><input type="number" id="inFreeBg"></div>
+          <div class="field"><label>Free TRI Day (Auto/Manual)</label><input type="number" id="inFreeTri"></div>
         </div>
 
         <div class="form-sec-title">3. Environmental Performance</div>
@@ -830,12 +972,12 @@
         <div class="form-sec-title">4. Lagging Indicator, Near Miss & Health Performance</div>
         <div class="form-grid">
           <div class="field"><label>Total Man-Hours</label><input type="number" id="inMh"></div>
-          <div class="field"><label>Fatality</label><input type="number" id="inFat"></div>
-          <div class="field"><label>LWC (Lost Work Case)</label><input type="number" id="inLwc"></div>
-          <div class="field"><label>RWI</label><input type="number" id="inRwi"></div>
-          <div class="field"><label>MTC (Medical Treatment)</label><input type="number" id="inMtc"></div>
-          <div class="field"><label>FAC</label><input type="number" id="inFac"></div>
-          <div class="field"><label>Property Damage</label><input type="number" id="inPd"></div>
+          <div class="field"><label>Fatality</label><input type="number" id="inFat" oninput="onIncidentSplitChange()"></div>
+          <div class="field"><label>LWC (Lost Work Case)</label><input type="number" id="inLwc" oninput="onIncidentSplitChange()"></div>
+          <div class="field"><label>RWC (Restricted Work Case)</label><input type="number" id="inRwi" oninput="onIncidentSplitChange()"></div>
+          <div class="field"><label>MTC (Medical Treatment)</label><input type="number" id="inMtc" oninput="onIncidentSplitChange()"></div>
+          <div class="field"><label>FAI (First Aid Injury)</label><input type="number" id="inFac" oninput="onIncidentSplitChange()"></div>
+          <div class="field"><label>PD (Property Damage)</label><input type="number" id="inPd" oninput="onIncidentSplitChange()"></div>
           <div class="field"><label>Near Miss</label><input type="number" id="inNm"></div>
           <div class="field"><label>SE Near Miss</label><input type="number" id="inSeNm"></div>
           <div class="field"><label>Lost Days</label><input type="number" id="inLd"></div>
@@ -876,16 +1018,16 @@
             <div class="modal-kpi-val" id="mKpiRecords">0</div>
           </div>
           <div class="modal-kpi-box accent">
-            <div class="modal-kpi-label">Total Take 5 Actual</div>
-            <div class="modal-kpi-val" id="mKpiTake5">0</div>
+            <div class="modal-kpi-label">Hazard + Undefined</div>
+            <div class="modal-kpi-val" id="mKpiHazard">0</div>
           </div>
           <div class="modal-kpi-box">
-            <div class="modal-kpi-label">Total SAO Actual</div>
-            <div class="modal-kpi-val" id="mKpiSao">0</div>
+            <div class="modal-kpi-label">Near Miss / Open SHAERS</div>
+            <div class="modal-kpi-val" id="mKpiNmOpen">0</div>
           </div>
           <div class="modal-kpi-box accent">
-            <div class="modal-kpi-label">Total Man-Hours</div>
-            <div class="modal-kpi-val" id="mKpiMh">0</div>
+            <div class="modal-kpi-label">Total Incident (Conseq ≥ 1)</div>
+            <div class="modal-kpi-val" id="mKpiIncident">0</div>
           </div>
         </div>
 
@@ -904,12 +1046,18 @@
           <table class="modal-table">
             <thead>
               <tr>
-                <th style="width:46px;">No</th>
+                <th style="width:42px;">No</th>
                 <th>Site</th>
                 <th>Periode</th>
-                <th class="num">Take 5 Actual</th>
-                <th class="num">SAO Actual</th>
-                <th class="num">Total Man-Hours</th>
+                <th class="num">Hazard</th>
+                <th class="num">Undef.</th>
+                <th class="num">Near Miss</th>
+                <th class="num">Incident</th>
+                <th class="num">SE (H/NM/I)</th>
+                <th class="num">Open</th>
+                <th class="num">Take 5</th>
+                <th class="num">SAO</th>
+                <th class="num">Man-Hours</th>
               </tr>
             </thead>
             <tbody id="modalPreviewTbody"></tbody>
@@ -919,7 +1067,7 @@
 
       <div class="hseq-modal-footer">
         <div class="modal-note">
-          * Data digabung aman (Smart Merge) per Site &amp; Bulan tanpa duplikasi dan tanpa menimpa indikator manual lain.
+          * Jika terdapat <b>Incident ≥ 1</b>, setelah simpan layar otomatis berpindah ke tab Input Manual untuk pembagian kategori case.
         </div>
         <div style="display:flex;gap:10px;">
           <button type="button" class="btn-modal-cancel" onclick="closeUploadPreviewModal()">Batal</button>
@@ -934,7 +1082,52 @@
 
     Chart.register(ChartDataLabels);
 
-    const SITE_CODES = ['SMO', 'BMO', 'MTB', 'BSS', 'BAS', 'GMO', 'MSM'];
+    const CORE_SITE_CODES = ['SMO', 'BMO', 'MTB', 'BSS', 'Baleh Dam', 'GMO', 'MSM'];
+    const SITE_DISPLAY_LABELS = {
+      'SMO': 'SMO - Sambarata',
+      'BMO': 'BMO - Binungan',
+      'MTB': 'MTB - Martabe',
+      'BSS': 'BSS - BSS Melak',
+      'Baleh Dam': 'Baleh Dam (Sinohydro)',
+      'GMO': 'GMO - Gurimbang',
+      'MSM': 'MSM - MSM Tokatindung',
+      'LMO': 'LMO - Lati',
+      'KJA': 'KJA - Kideco',
+      'ADR': 'ADR - Adaro',
+      'Handil': 'Handil - Handil Plant',
+      'EBB': 'EBB - Sanga-Sanga',
+      'HO': 'HO - Jakarta Head Office',
+      'AKT': 'AKT - AKT',
+      'MSJ': 'MSJ - MSJ',
+      'PSG': 'PSG - PSG',
+      'NHM': 'NHM - NHM',
+      'Rinjani': 'Rinjani',
+      'Bakan': 'Bakan'
+    };
+
+    const SITE_ALIAS_MAP_FE = {
+      'sambarata id': 'SMO', 'sambarata': 'SMO', 'smo': 'SMO',
+      'binungan id': 'BMO', 'binungan': 'BMO', 'bmo': 'BMO',
+      'martabe id': 'MTB', 'martabe': 'MTB', 'mtb': 'MTB',
+      'bss melak id': 'BSS', 'bss melak': 'BSS', 'melak id': 'BSS', 'melak': 'BSS', 'bss': 'BSS',
+      'baleh dam': 'Baleh Dam', 'sinohydro corp sdn. bhd. my': 'Baleh Dam', 'sinohydro': 'Baleh Dam', 'bas': 'Baleh Dam',
+      'gurimbang id': 'GMO', 'gurimbang': 'GMO', 'gmo': 'GMO',
+      'msm tokatindung': 'MSM', 'msm toka tindung': 'MSM', 'msm id': 'MSM', 'msm': 'MSM',
+      'lati id': 'LMO', 'lati': 'LMO', 'lmo': 'LMO',
+      'kideco id': 'KJA', 'kideco': 'KJA', 'kja': 'KJA',
+      'adaro id': 'ADR', 'adaro': 'ADR', 'adr': 'ADR',
+      'handil plant id': 'Handil', 'handil plant': 'Handil', 'handil': 'Handil',
+      'sanga-sanga': 'EBB', 'sanga sanga': 'EBB', 'bbp sanga-sanga': 'EBB', 'bbp sanga sanga': 'EBB', 'ebb': 'EBB',
+      'jakarta id': 'HO', 'jakarta': 'HO', 'ho': 'HO',
+      'akt id': 'AKT', 'akt': 'AKT',
+      'msj id': 'MSJ', 'msj': 'MSJ',
+      'psg id': 'PSG', 'psg': 'PSG',
+      'nhm id': 'NHM', 'nhm': 'NHM',
+      'rinjani id': 'Rinjani', 'rinjani': 'Rinjani',
+      'bakan': 'Bakan'
+    };
+
+    const EXCLUDED_SITE_KEYS_FE = new Set(['east kalimantan', 'south kalimantan']);
     const MONTH_LABELS_ID = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     const STACK_PALETTE = [
       '#3B82F6', '#EF4444', '#F59E0B', '#10B981', '#F97316',
@@ -949,9 +1142,12 @@
     let isFirstLoad = true;
     let detectedYears = [];
     let pendingBatchRecords = [];
+    let uploadedIncidentRefMap = {};
+    let pendingIncidentPeriods = [];
+    let activeTargetIncidentTotal = 0;
 
     window.onload = function() {
-      buildSiteMultiSelect();
+      buildSiteMultiSelect(CORE_SITE_CODES);
       fetchDashboardData();
     };
 
@@ -1032,24 +1228,37 @@
       fetchDashboardData();
     }
 
-    function buildSiteMultiSelect() {
+    function buildSiteMultiSelect(siteCodesList) {
       const menu = document.getElementById('siteMenu');
+      const codes = (Array.isArray(siteCodesList) && siteCodesList.length > 0) ? siteCodesList : CORE_SITE_CODES;
+
       const allOptions = [
-        { val: 'INDONESIA', label: 'INDONESIA (Konsolidasi 7 Site)' },
-        ...SITE_CODES.map(c => ({ val: c, label: `Site ${c}` }))
+        { val: 'INDONESIA', label: 'INDONESIA (Semua Site Aktif)' },
+        ...codes.map(c => ({ val: c, label: SITE_DISPLAY_LABELS[c] || c }))
       ];
 
       menu.innerHTML = allOptions.map(opt => `
         <label class="multi-item">
-          <input type="checkbox" value="${opt.val}" ${opt.val === 'INDONESIA' ? 'checked' : ''} onchange="onSiteCheck(this)">
+          <input type="checkbox" value="${opt.val}" ${selectedSites.includes(opt.val) ? 'checked' : ''} onchange="onSiteCheck(this)">
           <span>${opt.label}</span>
         </label>
       `).join('');
 
-      document.addEventListener('click', (e) => {
-        if (!e.target.closest('.field')) menu.classList.remove('open');
-      });
+      // Sinkronkan juga dropdown input manual jika ada site baru
+      const inSiteSel = document.getElementById('inSite');
+      if (inSiteSel) {
+        const curVal = inSiteSel.value;
+        inSiteSel.innerHTML = codes.map(c => `<option value="${c}">${SITE_DISPLAY_LABELS[c] || c}</option>`).join('');
+        if (codes.includes(curVal)) inSiteSel.value = curVal;
+      }
     }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.field')) {
+        const menu = document.getElementById('siteMenu');
+        if (menu) menu.classList.remove('open');
+      }
+    });
 
     function toggleSiteMenu() {
       document.getElementById('siteMenu').classList.toggle('open');
@@ -1095,7 +1304,11 @@
       document.querySelectorAll('.excel-sheet').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
       document.getElementById('view-' + viewName).classList.add('active');
-      btn.classList.add('active');
+      if (btn) {
+        btn.classList.add('active');
+      } else if (viewName === 'input') {
+        document.getElementById('btnTabInput').classList.add('active');
+      }
 
       document.getElementById('mainFilterBar').style.display = viewName === 'input' ? 'none' : 'flex';
       if (viewName === 'input') {
@@ -1124,6 +1337,9 @@
         const json = await res.json();
         cachedPayload = json.data;
 
+        if (cachedPayload.availableSiteCodes) {
+          buildSiteMultiSelect(cachedPayload.availableSiteCodes);
+        }
         syncDynamicYearDropdown(cachedPayload.availableYears, cachedPayload.activeYear);
 
         const activeYearStr = String(document.getElementById('filterYear').value || cachedPayload.activeYear);
@@ -1197,6 +1413,7 @@
               ticks: {
                 font: { size: 9 },
                 color: '#1E293B',
+                autoSkip: false,
                 callback: function(v) {
                   if (!isHorizontal) return this.getLabelForValue(v);
                   return isPercent ? v + '%' : v;
@@ -1453,7 +1670,7 @@
         { label: 'FAI', count: fai, rate: Number(p.faiRate || 0), color: '#0095D9' },
         { label: 'Property Damage', count: pd, rate: Number(p.propertyDamageRate || 0), color: '#FFD100' },
         { label: 'Near Miss Report', count: nm, rate: Number(p.nearMissRate || 0), color: '#92BE55' },
-        { label: 'Hazards Report', count: haz, rate: Number(p.hazardsRate || 0), color: '#00B050' }
+        { label: 'Hazards Report (Ripit)', count: haz, rate: Number(p.hazardsRate || 0), color: '#00B050' }
       ];
 
       let html = '';
@@ -1592,6 +1809,11 @@
       if (currentView === 'lagging') {
         document.getElementById('t_lag_se').innerText = `SE Incident (${suffix})`;
         document.getElementById('t_lag_inc').innerText = `Incident (${suffix})`;
+        document.getElementById('t_lag_fat').innerText = `Fatality (${suffix})`;
+        document.getElementById('t_lag_lwc').innerText = `LWC (${suffix})`;
+        document.getElementById('t_lag_mtc').innerText = `MTC (${suffix})`;
+        document.getElementById('t_lag_rwc').innerText = `RWC (${suffix})`;
+        document.getElementById('t_lag_fai').innerText = `FAI (${suffix})`;
         document.getElementById('t_lag_pd').innerText = `Property Damage (${suffix})`;
 
         drawChart('c_lag_trifr', 'line', rLabels, [{ data: rSeries.map(x => x.trifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
@@ -1603,6 +1825,22 @@
         drawChart('c_lag_se_s', 'bar', sLabels, [{ data: sArr.map(x => x.seIncident), backgroundColor: barBlue, barPercentage: 0.45 }]);
         drawChart('c_lag_inc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_inc_s', 'bar', sLabels, [{ data: sArr.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.45 }]);
+
+        // Grafik rincian case satu per satu (Fatality, LWC, MTC, RWC, FAI, PD)
+        drawChart('c_lag_fat_m', 'bar', tLabels, [{ data: tSeries.map(x => x.fatality), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_fat_s', 'bar', sLabels, [{ data: sArr.map(x => x.fatality), backgroundColor: barBlue, barPercentage: 0.45 }]);
+
+        drawChart('c_lag_lwc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.lwc), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_lwc_s', 'bar', sLabels, [{ data: sArr.map(x => x.lwc), backgroundColor: barBlue, barPercentage: 0.45 }]);
+
+        drawChart('c_lag_mtc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.mtc), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_mtc_s', 'bar', sLabels, [{ data: sArr.map(x => x.mtc), backgroundColor: barBlue, barPercentage: 0.45 }]);
+
+        drawChart('c_lag_rwc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.rwc), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_rwc_s', 'bar', sLabels, [{ data: sArr.map(x => x.rwc), backgroundColor: barBlue, barPercentage: 0.45 }]);
+
+        drawChart('c_lag_fai_m', 'bar', tLabels, [{ data: tSeries.map(x => x.fai), backgroundColor: barBlue, barPercentage: 0.5 }]);
+        drawChart('c_lag_fai_s', 'bar', sLabels, [{ data: sArr.map(x => x.fai), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
         drawChart('c_lag_pd_m', 'bar', tLabels, [{ data: tSeries.map(x => x.propertyDamage), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_pd_s', 'bar', sLabels, [{ data: sArr.map(x => x.propertyDamage), backgroundColor: barBlue, barPercentage: 0.45 }]);
@@ -1633,8 +1871,16 @@
         document.getElementById('kpi_lccv_open').innerText = k.lccvOpen;
         document.getElementById('kpi_lccv_close').innerText = k.lccvClose;
 
-        drawChart('c_lead_haz_m', 'bar', tLabels, [{ data: tSeries.map(x => x.ripitActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
-        drawChart('c_lead_haz_s', 'bar', sLabels, [{ data: sArr.map(x => x.ripitActual), backgroundColor: barBlue, barPercentage: 0.45 }]);
+        // Clustered Bar Chart untuk Hazard & Undefined (1 grafik 2 batang berdampingan)
+        drawChart('c_lead_haz_m', 'bar', tLabels, [
+          { label: 'Hazard', data: tSeries.map(x => x.hazardActual), backgroundColor: barBlue },
+          { label: 'Undefined', data: tSeries.map(x => x.hazardUndefined), backgroundColor: barOrange }
+        ]);
+        drawChart('c_lead_haz_s', 'bar', sLabels, [
+          { label: 'Hazard', data: sArr.map(x => x.hazardActual), backgroundColor: barBlue },
+          { label: 'Undefined', data: sArr.map(x => x.hazardUndefined), backgroundColor: barOrange }
+        ]);
+
         drawChart('c_lead_sehaz_m', 'bar', tLabels, [{ data: tSeries.map(x => x.seHazard), backgroundColor: barBlue, barPercentage: 0.55 }]);
         drawChart('c_lead_sehaz_s', 'bar', sLabels, [{ data: sArr.map(x => x.seHazard), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
@@ -1735,16 +1981,17 @@
     }
 
     // =========================================================================
-    // AUTO-RECALL DATA PERIODE SEBELUMNYA & UPLOAD OTOMATIS SHAERS (1 INDONESIA)
+    // AUTO-RECALL, PEMBAGIAN MANUAL INCIDENT & UPLOAD OTOMATIS SHAERS
     // =========================================================================
     const INPUT_FIELD_IDS = [
-      'inT5T','inT5A','inSaoT','inSaoA','inRipT','inRipA','inSeHaz',
+      'inT5T','inT5A','inSaoT','inSaoA','inRipT','inRipA','inHazAct','inHazUndef','inSeHaz',
       'inLccvT','inLccvA','inLccvOpen','inLccvClose','inGembaT','inGembaA',
       'inCcv','inMrm','inAudit','inHazR','inHazC','inFreeMf','inFreeBg','inFreeTri',
       'inEnvPct','inAir','inSolar','inListrik','inCo2','inB3','inSpill',
       'inMh','inFat','inLwc','inRwi','inMtc','inFac','inPd','inNm','inSeNm',
       'inLd','inSe','inOpenAct','inOverdue','inMocO','inMocC',
-      'inCrude','inMorbF','inAbsS','inSpellS','inPak','inWork'
+      'inCrude','inMorbF','inAbsS','inSpellS','inPak','inWork',
+      'inBoggedCount','inMisfireCount','inLastTriDate','inLastBoggedDate','inLastMisfireDate'
     ];
 
     function setInputHighlight(isEmptyPeriod) {
@@ -1754,6 +2001,132 @@
         el.style.backgroundColor = isEmptyPeriod ? '#FEF9C3' : '#FFFFFF';
         el.style.borderColor = isEmptyPeriod ? '#EAB308' : '#94A3B8';
       });
+    }
+
+    function calcDaysSinceLocalYMD(ymdStr) {
+      if (!ymdStr) return null;
+      const parts = ymdStr.split('-').map(Number);
+      if (parts.length !== 3) return null;
+      const eventUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+      const now = new Date();
+      const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const diff = Math.floor((todayUtc - eventUtc) / 86400000);
+      return diff >= 0 ? diff : 0;
+    }
+
+    function recalcFreeDaysFromDates() {
+      const triDt = document.getElementById('inLastTriDate').value;
+      const bogDt = document.getElementById('inLastBoggedDate').value;
+      const misDt = document.getElementById('inLastMisfireDate').value;
+
+      if (triDt) {
+        const d = calcDaysSinceLocalYMD(triDt);
+        if (d !== null) document.getElementById('inFreeTri').value = d;
+      }
+      if (bogDt) {
+        const d = calcDaysSinceLocalYMD(bogDt);
+        if (d !== null) document.getElementById('inFreeBg').value = d;
+      }
+      if (misDt) {
+        const d = calcDaysSinceLocalYMD(misDt);
+        if (d !== null) document.getElementById('inFreeMf').value = d;
+      }
+    }
+
+    function updateIncidentSplitUI(totalIncFromShaers, siteCode, year, month) {
+      const panel = document.getElementById('incidentSplitPanel');
+      const key = `${siteCode}_${year}_${month}`;
+      const refList = uploadedIncidentRefMap[key] || [];
+      const target = Number(totalIncFromShaers || 0);
+      activeTargetIncidentTotal = target;
+
+      if (target <= 0 && refList.length === 0) {
+        panel.classList.remove('open');
+        return;
+      }
+
+      panel.classList.add('open');
+      document.getElementById('splitTargetIncidentCount').innerText = target;
+
+      const refContainer = document.getElementById('incidentRefList');
+      if (refList.length > 0) {
+        refContainer.innerHTML = refList.map((item, idx) => `
+          <div class="inc-ref-item">
+            <b>${idx + 1}. [${item.incNo}]</b> (${item.dateDisp}) • <b>Consequence: ${item.conseq}</b> — ${item.desc}
+          </div>
+        `).join('');
+      } else {
+        refContainer.innerHTML = `<div class="inc-ref-item" style="color:#64748B;">Terdapat <b>${target}</b> Incident dari unggahan SHAERS pada periode ini. Silakan masukkan pembagian angkanya di bawah.</div>`;
+      }
+
+      // Isi default tanggal kejadian dari incident terbaru di CSV jika masih kosong
+      const latestYMD = refList.length > 0 ? refList[0].ymd : '';
+      if (latestYMD) {
+        if (!document.getElementById('inLastTriDate').value) document.getElementById('inLastTriDate').dataset.defaultYmd = latestYMD;
+        if (!document.getElementById('inLastBoggedDate').value) document.getElementById('inLastBoggedDate').dataset.defaultYmd = latestYMD;
+        if (!document.getElementById('inLastMisfireDate').value) document.getElementById('inLastMisfireDate').dataset.defaultYmd = latestYMD;
+      }
+
+      onIncidentSplitChange();
+    }
+
+    function onIncidentSplitChange() {
+      const fat = Number(document.getElementById('inFat').value || 0);
+      const lwc = Number(document.getElementById('inLwc').value || 0);
+      const rwc = Number(document.getElementById('inRwi').value || 0);
+      const mtc = Number(document.getElementById('inMtc').value || 0);
+      const fai = Number(document.getElementById('inFac').value || 0);
+      const pd = Number(document.getElementById('inPd').value || 0);
+
+      const bogged = Number(document.getElementById('inBoggedCount').value || 0);
+      const misfire = Number(document.getElementById('inMisfireCount').value || 0);
+
+      const allocated = fat + lwc + rwc + mtc + fai + pd;
+      const badge = document.getElementById('splitValidationBadge');
+
+      if (activeTargetIncidentTotal > 0) {
+        badge.style.display = 'inline-block';
+        badge.innerText = `Terbagi: ${allocated} / ${activeTargetIncidentTotal}`;
+        if (allocated === activeTargetIncidentTotal) {
+          badge.className = 'split-badge match';
+        } else {
+          badge.className = 'split-badge mismatch';
+        }
+      } else {
+        badge.style.display = 'none';
+      }
+
+      // Tampilkan input tanggal jika terdapat TRI / Bogged MPU / Misfire
+      const hasTri = (fat + lwc + rwc + mtc) > 0;
+      const wrapTri = document.getElementById('wrapTriDate');
+      const wrapBog = document.getElementById('wrapBoggedDate');
+      const wrapMis = document.getElementById('wrapMisfireDate');
+
+      wrapTri.style.display = hasTri ? 'flex' : 'none';
+      wrapBog.style.display = bogged > 0 ? 'flex' : 'none';
+      wrapMis.style.display = misfire > 0 ? 'flex' : 'none';
+
+      if (hasTri && !document.getElementById('inLastTriDate').value && document.getElementById('inLastTriDate').dataset.defaultYmd) {
+        document.getElementById('inLastTriDate').value = document.getElementById('inLastTriDate').dataset.defaultYmd;
+      }
+      if (bogged > 0 && !document.getElementById('inLastBoggedDate').value && document.getElementById('inLastBoggedDate').dataset.defaultYmd) {
+        document.getElementById('inLastBoggedDate').value = document.getElementById('inLastBoggedDate').dataset.defaultYmd;
+      }
+      if (misfire > 0 && !document.getElementById('inLastMisfireDate').value && document.getElementById('inLastMisfireDate').dataset.defaultYmd) {
+        document.getElementById('inLastMisfireDate').value = document.getElementById('inLastMisfireDate').dataset.defaultYmd;
+      }
+
+      recalcFreeDaysFromDates();
+    }
+
+    function jumpToPendingIncidentPeriod() {
+      const sel = document.getElementById('pendingIncidentPeriodSelect');
+      if (!sel || !sel.value) return;
+      const [sCode, yStr, mStr] = sel.value.split('|');
+      document.getElementById('inSite').value = sCode;
+      document.getElementById('inTahun').value = Number(yStr);
+      document.getElementById('inBulan').value = Number(mStr);
+      recallSiteData();
     }
 
     async function recallSiteData() {
@@ -1779,6 +2152,7 @@
             inT5T: r.take5Target, inT5A: r.take5Actual,
             inSaoT: r.saoTarget, inSaoA: r.saoActual,
             inRipT: r.ripitTarget, inRipA: r.ripitActual,
+            inHazAct: r.hazardActual, inHazUndef: r.hazardUndefined,
             inSeHaz: r.seHazard,
             inLccvT: r.lccvTarget, inLccvA: r.lccvActual,
             inLccvOpen: r.lccvOpen, inLccvClose: r.lccvClose,
@@ -1795,7 +2169,9 @@
             inMocO: r.mocOpen, inMocC: r.mocClose,
             inCrude: r.crudeMorb, inMorbF: r.morbFreq,
             inAbsS: r.absSeverity, inSpellS: r.spellSeverity,
-            inPak: r.pakRate, inWork: r.workability
+            inPak: r.pakRate, inWork: r.workability,
+            inBoggedCount: r.boggedMpu, inMisfireCount: r.misfireCount,
+            inLastTriDate: r.lastTriDate, inLastBoggedDate: r.lastBoggedDate, inLastMisfireDate: r.lastMisfireDate
           };
           Object.entries(map).forEach(([elId, val]) => {
             const el = document.getElementById(elId);
@@ -1805,6 +2181,7 @@
           banner.style.background = '#F0FDF4';
           banner.style.borderColor = '#86EFAC';
           statusText.innerText = `Data ${site} (${String(bulan).padStart(2, '0')}/${tahun}) berhasil di-recall dari database.`;
+          updateIncidentSplitUI(r.totalIncidentShaers, site, tahun, bulan);
         } else {
           INPUT_FIELD_IDS.forEach(id => {
             const el = document.getElementById(id);
@@ -1817,6 +2194,7 @@
           banner.style.background = '#FEFCE8';
           banner.style.borderColor = '#FDE047';
           statusText.innerText = `Belum ada data tersimpan untuk ${site} (${String(bulan).padStart(2, '0')}/${tahun}). Kolom ditandai kuning siap diisi.`;
+          updateIncidentSplitUI(0, site, tahun, bulan);
         }
       } catch (err) {
         statusText.innerText = 'Gagal melakukan recall data: ' + err.message;
@@ -1824,17 +2202,14 @@
     }
 
     function normalizeExcelSiteCode(raw) {
-      const s = String(raw || '').trim().toUpperCase();
+      const s = String(raw || '').trim().replace(/\s+/g, ' ');
       if (!s) return '';
-      if (SITE_CODES.includes(s)) return s;
-      if (s.includes('SAMBARATA') || s.includes('SMO')) return 'SMO';
-      if (s.includes('BINUNGAN') || s.includes('BMO')) return 'BMO';
-      if (s.includes('MARTABE') || s.includes('MTB')) return 'MTB';
-      if (s.includes('BSS') || s.includes('MELAK')) return 'BSS';
-      if (s.includes('BALEH') || s.includes('BAS')) return 'BAS';
-      if (s.includes('GURIMBANG') || s.includes('GMO')) return 'GMO';
-      if (s.includes('MSM') || s.includes('TOKATINDUNG') || s.includes('TOKA TINDUNG')) return 'MSM';
-      return '';
+      const low = s.toLowerCase();
+      if (low.includes('inactive') || EXCLUDED_SITE_KEYS_FE.has(low)) return '';
+      if (Object.prototype.hasOwnProperty.call(SITE_ALIAS_MAP_FE, low)) {
+        return SITE_ALIAS_MAP_FE[low];
+      }
+      return s.replace(/\s+ID$/i, '').trim();
     }
 
     function getRowValCI(row, candidates) {
@@ -1858,7 +2233,7 @@
       return isNaN(n) ? 0 : n;
     }
 
-    function extractYearMonthFromRow(r) {
+    function extractDatePartsFromRow(r) {
       const MONTH_NAMES = {
         jan: 1, january: 1, januari: 1,
         feb: 2, february: 2, februari: 2,
@@ -1876,51 +2251,75 @@
 
       const yExplicit = Number(getRowValCI(r, ['Tahun', 'Tahun_Kalender', 'Year']) || 0);
       const mExplicit = Number(getRowValCI(r, ['Bulan', 'Bulan_Angka', 'Month']) || 0);
-      if (yExplicit > 2000 && mExplicit >= 1 && mExplicit <= 12) return { y: yExplicit, m: mExplicit };
+      if (yExplicit > 2000 && mExplicit >= 1 && mExplicit <= 12) {
+        return { y: yExplicit, m: mExplicit, d: 1, ymd: `${yExplicit}-${String(mExplicit).padStart(2, '0')}-01` };
+      }
 
       const tpRaw = getRowValCI(r, ['Time period', 'Time Period', 'Periode', 'Periode_YYYYMM', 'Period']);
       if (tpRaw !== undefined && tpRaw !== null && String(tpRaw).trim() !== '') {
         if (tpRaw instanceof Date && !isNaN(tpRaw.getTime())) {
-          return { y: tpRaw.getFullYear(), m: tpRaw.getMonth() + 1 };
+          const y = tpRaw.getFullYear(), m = tpRaw.getMonth() + 1, d = tpRaw.getDate();
+          return { y, m, d, ymd: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` };
         }
         const tp = String(tpRaw).trim();
         if (/^\d{6}$/.test(tp)) {
-          return { y: Number(tp.slice(0, 4)), m: Number(tp.slice(4, 6)) };
+          const y = Number(tp.slice(0, 4)), m = Number(tp.slice(4, 6));
+          return { y, m, d: 1, ymd: `${y}-${String(m).padStart(2, '0')}-01` };
         }
         const ymMatch = tp.match(/^(\d{4})[-\/](\d{1,2})/);
         if (ymMatch) {
-          return { y: Number(ymMatch[1]), m: Number(ymMatch[2]) };
+          const y = Number(ymMatch[1]), m = Number(ymMatch[2]);
+          return { y, m, d: 1, ymd: `${y}-${String(m).padStart(2, '0')}-01` };
         }
         const myMatch = tp.match(/^(\d{1,2})[-\/](\d{4})$/);
         if (myMatch) {
-          return { y: Number(myMatch[2]), m: Number(myMatch[1]) };
+          const y = Number(myMatch[2]), m = Number(myMatch[1]);
+          return { y, m, d: 1, ymd: `${y}-${String(m).padStart(2, '0')}-01` };
         }
         const wordMatch = tp.match(/([a-zA-Z]+)[-\s\/]+(\d{2,4})/);
         if (wordMatch) {
           const mNum = MONTH_NAMES[wordMatch[1].toLowerCase()];
           let yNum = Number(wordMatch[2]);
           if (yNum < 100) yNum += 2000;
-          if (mNum && yNum > 2000) return { y: yNum, m: mNum };
+          if (mNum && yNum > 2000) {
+            return { y: yNum, m: mNum, d: 1, ymd: `${yNum}-${String(mNum).padStart(2, '0')}-01` };
+          }
         }
       }
 
-      const rawDate = getRowValCI(r, ['Date Entered', 'Tanggal', 'Date', 'Timestamp']);
+      const rawDate = getRowValCI(r, ['Incident Date', 'Reported Date', 'Date Entered', 'Tanggal', 'Date', 'Timestamp']);
       if (rawDate instanceof Date && !isNaN(rawDate.getTime())) {
-        return { y: rawDate.getFullYear(), m: rawDate.getMonth() + 1 };
+        const y = rawDate.getFullYear(), m = rawDate.getMonth() + 1, d = rawDate.getDate();
+        return { y, m, d, ymd: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` };
       }
       if (typeof rawDate === 'number' && rawDate > 20000) {
         const dt = new Date(Math.round((rawDate - 25569) * 86400 * 1000));
-        return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1 };
+        const y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate();
+        return { y, m, d, ymd: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` };
       }
       if (typeof rawDate === 'string' && rawDate.trim() !== '') {
         const str = rawDate.trim().split(' ')[0];
+        // Format DD/Month/YYYY (contoh: 29/December/2026)
+        const dmyWord = str.match(/^(\d{1,2})[\/\-]([a-zA-Z]+)[\/\-](\d{4})$/);
+        if (dmyWord) {
+          const d = Number(dmyWord[1]);
+          const m = MONTH_NAMES[dmyWord[2].toLowerCase()];
+          const y = Number(dmyWord[3]);
+          if (m && y > 2000) {
+            return { y, m, d, ymd: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` };
+          }
+        }
         const iso = str.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
-        if (iso) return { y: Number(iso[1]), m: Number(iso[2]) };
+        if (iso) {
+          const y = Number(iso[1]), m = Number(iso[2]), d = Number(iso[3]);
+          return { y, m, d, ymd: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` };
+        }
         const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
         if (dmy) {
           const p1 = Number(dmy[1]), p2 = Number(dmy[2]), y = Number(dmy[3]);
           const m = (p1 > 12) ? p2 : (p2 > 12 ? p1 : p2);
-          return { y, m };
+          const d = (p1 > 12) ? p1 : (p2 > 12 ? p2 : p1);
+          return { y, m, d, ymd: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` };
         }
       }
       return null;
@@ -1959,9 +2358,9 @@
               return;
             }
 
-            // Cari baris header asli (melewati baris judul/filter di bagian atas file export SHAERS)
             const headerKeywords = [
               'site', 'site code', 'time period',
+              'incident no.', 'incident date', 'actual consequence', 'significant event (generated on save)',
               'no of employee hours', 'number of employee hours',
               'no of contractor hours', 'number of temporary employee hours',
               'number of safe act observations', 'number of office take 5s', 'number of field take 5s',
@@ -2026,21 +2425,22 @@
 
       document.getElementById('modalFileSubtitle').innerText = `Sumber File: ${fileNames}`;
 
-      const totTake5 = records.reduce((s, r) => s + (r.take5Actual || 0), 0);
-      const totSao = records.reduce((s, r) => s + (r.saoActual || 0), 0);
-      const totMh = records.reduce((s, r) => s + (r.manHours || 0), 0);
+      const totHaz = records.reduce((s, r) => s + (r.hazardActual || 0) + (r.hazardUndefined || 0), 0);
+      const totNm = records.reduce((s, r) => s + (r.nearMiss || 0), 0);
+      const totOpen = records.reduce((s, r) => s + (r.openShaers || 0), 0);
+      const totInc = records.reduce((s, r) => s + (r.totalIncidentShaers || 0), 0);
 
       document.getElementById('mKpiRecords').innerText = records.length.toLocaleString('id-ID');
-      document.getElementById('mKpiTake5').innerText = totTake5.toLocaleString('id-ID');
-      document.getElementById('mKpiSao').innerText = totSao.toLocaleString('id-ID');
-      document.getElementById('mKpiMh').innerText = totMh.toLocaleString('id-ID');
+      document.getElementById('mKpiHazard').innerText = totHaz.toLocaleString('id-ID');
+      document.getElementById('mKpiNmOpen').innerText = `${totNm.toLocaleString('id-ID')} NM / ${totOpen} Open`;
+      document.getElementById('mKpiIncident').innerText = totInc.toLocaleString('id-ID');
 
       const sites = Array.from(new Set(records.map(r => r.site))).sort();
       const years = Array.from(new Set(records.map(r => r.tahun))).sort((a, b) => b - a);
 
       const siteSel = document.getElementById('modalFilterSite');
       siteSel.innerHTML = `<option value="ALL">Semua Site (${sites.length} Site)</option>` +
-        sites.map(s => `<option value="${s}">Site ${s}</option>`).join('');
+        sites.map(s => `<option value="${s}">${s}</option>`).join('');
 
       const yearSel = document.getElementById('modalFilterYear');
       yearSel.innerHTML = `<option value="ALL">Semua Tahun (${years.length} Tahun)</option>` +
@@ -2065,15 +2465,29 @@
 
       const tbody = document.getElementById('modalPreviewTbody');
       tbody.innerHTML = filtered.map((r, idx) => {
-        const periodLabel = `${MONTH_LABELS_ID[r.bulan] || r.bulan} ${r.tahun} (${String(r.bulan).padStart(2, '0')}/${r.tahun})`;
+        const periodLabel = `${MONTH_LABELS_ID[r.bulan] || r.bulan} ${r.tahun}`;
+        const incCell = (r.totalIncidentShaers !== undefined && r.totalIncidentShaers > 0)
+          ? `<span class="inc-alert-pill">${r.totalIncidentShaers}</span>`
+          : formatIdNumber(r.totalIncidentShaers);
+
+        const seSummary = (r.seHazard !== undefined || r.seNearMiss !== undefined || r.seIncident !== undefined)
+          ? `${r.seHazard || 0} / ${r.seNearMiss || 0} / ${r.seIncident || 0}`
+          : '<span class="val-empty">-</span>';
+
         return `
           <tr>
             <td>${idx + 1}</td>
             <td><span class="site-pill">${r.site}</span></td>
             <td>${periodLabel}</td>
-            <td class="num"><b>${formatIdNumber(r.take5Actual)}</b></td>
-            <td class="num"><b>${formatIdNumber(r.saoActual)}</b></td>
-            <td class="num"><b>${formatIdNumber(r.manHours)}</b></td>
+            <td class="num"><b>${formatIdNumber(r.hazardActual)}</b></td>
+            <td class="num">${formatIdNumber(r.hazardUndefined)}</td>
+            <td class="num">${formatIdNumber(r.nearMiss)}</td>
+            <td class="num">${incCell}</td>
+            <td class="num">${seSummary}</td>
+            <td class="num">${formatIdNumber(r.openShaers)}</td>
+            <td class="num">${formatIdNumber(r.take5Actual)}</td>
+            <td class="num">${formatIdNumber(r.saoActual)}</td>
+            <td class="num">${formatIdNumber(r.manHours)}</td>
           </tr>
         `;
       }).join('');
@@ -2090,6 +2504,11 @@
       const btn = document.getElementById('btnConfirmBatchUpload');
       const statusEl = document.getElementById('excelParseStatus');
       const count = pendingBatchRecords.length;
+
+      // Deteksi periode yang memiliki Incident >= 1 untuk diarahkan ke tab Input Manual
+      const incidentPeriods = pendingBatchRecords
+        .filter(r => (r.totalIncidentShaers || 0) > 0)
+        .sort((a, b) => (b.tahun * 100 + b.bulan) - (a.tahun * 100 + a.bulan) || a.site.localeCompare(b.site));
 
       btn.disabled = true;
       btn.innerText = 'Menyinkronkan ke Google Sheets...';
@@ -2111,8 +2530,29 @@
         statusEl.innerText = json.message || 'Sinkronisasi selesai.';
 
         if (json.status === 'success') {
-          await recallSiteData();
           await fetchDashboardData();
+
+          if (incidentPeriods.length > 0) {
+            pendingIncidentPeriods = incidentPeriods;
+            const pSel = document.getElementById('pendingIncidentPeriodSelect');
+            if (incidentPeriods.length > 1) {
+              pSel.style.display = 'inline-block';
+              pSel.innerHTML = incidentPeriods.map(p =>
+                `<option value="${p.site}|${p.tahun}|${p.bulan}">${p.site} - ${MONTH_LABELS_ID[p.bulan]} ${p.tahun} (${p.totalIncidentShaers} Incident)</option>`
+              ).join('');
+            } else {
+              pSel.style.display = 'none';
+            }
+
+            const first = incidentPeriods[0];
+            switchView('input', document.getElementById('btnTabInput'));
+            document.getElementById('inSite').value = first.site;
+            document.getElementById('inTahun').value = first.tahun;
+            document.getElementById('inBulan').value = first.bulan;
+            await recallSiteData();
+          } else {
+            await recallSiteData();
+          }
         }
       } catch (err) {
         statusEl.innerText = 'Gagal menyinkronkan: ' + err.message;
@@ -2142,11 +2582,14 @@
         }
 
         const batchMap = {};
+        uploadedIncidentRefMap = {};
         let skippedNoSite = 0;
         let skippedNoPeriod = 0;
-        let skippedNoMetric = 0;
+        let skippedFiltered = 0;
 
         rows.forEach(r => {
+          const rawDept = String(getRowValCI(r, ['Deprtment', 'Department']) || '').trim();
+          const rawType = String(getRowValCI(r, ['Type']) || '').trim();
           const rawSiteCode = getRowValCI(r, ['Site Code', 'Site_Code']);
           const rawSiteName = getRowValCI(r, ['Site', 'SITE', 'Lokasi', 'Business Unit']);
           const rawSite = (rawSiteCode !== undefined && String(rawSiteCode).trim() !== '') ? rawSiteCode : rawSiteName;
@@ -2156,45 +2599,55 @@
             return;
           }
 
+          // Buang External {Non-IPL} & INACTIVE sesuai aturan
+          if (/inactive/i.test(rawDept) || /inactive/i.test(String(rawSite)) || rawType.toLowerCase() === 'external {non-ipl}') {
+            skippedFiltered++;
+            return;
+          }
+
           const code = normalizeExcelSiteCode(rawSiteCode) || normalizeExcelSiteCode(rawSiteName);
           if (!code) {
             skippedNoSite++;
             return;
           }
 
-          const ym = extractYearMonthFromRow(r);
-          if (!ym || !ym.y || !ym.m) {
+          const dtParts = extractDatePartsFromRow(r);
+          if (!dtParts || !dtParts.y || !dtParts.m) {
             skippedNoPeriod++;
             return;
           }
 
-          // 3 Komponen Man-Hours SHAERS
+          // Deteksi 3 jenis file export SHAERS
           const empH = getRowValCI(r, ['No of Employee Hours', 'Number of Employee Hours', 'Employee Hours']);
           const conH = getRowValCI(r, ['No of Contractor Hours', 'Number of Contractor Hours', 'Contractor Hours']);
           const tmpH = getRowValCI(r, ['Number of Temporary Employee Hours', 'No of Temporary Employee Hours', 'Temporary Employee Hours']);
           const directMh = getRowValCI(r, ['Total Man-Hours', 'Man-Hours', 'Man_Hours', 'ManHours', 'Hours Worked']);
           const hasMhCol = (empH !== undefined || conH !== undefined || tmpH !== undefined || directMh !== undefined);
 
-          // 2 Komponen Take 5 & SAO SHAERS
           const saoRaw = getRowValCI(r, ['Number of Safe Act Observations', 'SAO Actual', 'SAO_Actual', 'SAO']);
           const offT5Raw = getRowValCI(r, ['Number of Office Take 5s', 'No of Office Take 5s']);
           const fldT5Raw = getRowValCI(r, ['Number of Field Take 5s', 'No of Field Take 5s']);
           const directT5Raw = getRowValCI(r, ['Take5 Actual', 'Take5_Actual', 'Take 5', 'Take5']);
-
           const hasSaoCol = (saoRaw !== undefined);
           const hasT5Col = (offT5Raw !== undefined || fldT5Raw !== undefined || directT5Raw !== undefined);
 
-          if (!hasMhCol && !hasSaoCol && !hasT5Col) {
-            skippedNoMetric++;
+          const incNoRaw = getRowValCI(r, ['Incident No.', 'Incident No']);
+          const isRegisterRow = (rawType !== '' || incNoRaw !== undefined);
+
+          if (!hasMhCol && !hasSaoCol && !hasT5Col && !isRegisterRow) {
+            skippedFiltered++;
             return;
           }
 
-          const key = `${code}_${ym.y}_${ym.m}`;
+          const key = `${code}_${dtParts.y}_${dtParts.m}`;
           if (!batchMap[key]) {
             batchMap[key] = {
-              site: code, tahun: ym.y, bulan: ym.m,
+              site: code, tahun: dtParts.y, bulan: dtParts.m,
               manHours: 0, take5Actual: 0, saoActual: 0,
-              hasMh: false, hasT5: false, hasSao: false
+              hazardActual: 0, hazardUndefined: 0, nearMiss: 0,
+              seHazard: 0, seNearMiss: 0, seIncident: 0,
+              openShaers: 0, totalIncidentShaers: 0,
+              hasMh: false, hasT5: false, hasSao: false, hasReg: false
             };
           }
 
@@ -2218,6 +2671,43 @@
             batchMap[key].saoActual += parseNumClean(saoRaw);
             batchMap[key].hasSao = true;
           }
+
+          if (isRegisterRow) {
+            batchMap[key].hasReg = true;
+            const tLow = rawType.toLowerCase();
+            const statusVal = String(getRowValCI(r, ['Status']) || '').trim().toLowerCase();
+            const seVal = String(getRowValCI(r, ['Significant Event (generated on save)', 'Significant Event']) || '').trim().toLowerCase();
+            const conseqRaw = String(getRowValCI(r, ['Actual Consequence']) || '').trim();
+            const conseqNum = Number(conseqRaw);
+
+            // Status Open dihitung dari semua Type
+            if (statusVal === 'open') {
+              batchMap[key].openShaers += 1;
+            }
+
+            if (tLow === 'hazard') {
+              batchMap[key].hazardActual += 1;
+              if (seVal === 'yes') batchMap[key].seHazard += 1;
+            } else if (tLow === '<undefined>' || tLow === 'undefined') {
+              batchMap[key].hazardUndefined += 1;
+            } else if (tLow === 'near miss') {
+              batchMap[key].nearMiss += 1;
+              if (seVal === 'yes') batchMap[key].seNearMiss += 1;
+            } else if (tLow === 'incident') {
+              if (seVal === 'yes') batchMap[key].seIncident += 1;
+              if (!isNaN(conseqNum) && conseqNum >= 1) {
+                batchMap[key].totalIncidentShaers += 1;
+                if (!uploadedIncidentRefMap[key]) uploadedIncidentRefMap[key] = [];
+                uploadedIncidentRefMap[key].push({
+                  incNo: String(incNoRaw || '-'),
+                  dateDisp: String(getRowValCI(r, ['Incident Date']) || dtParts.ymd),
+                  ymd: dtParts.ymd,
+                  conseq: conseqRaw,
+                  desc: String(getRowValCI(r, ['Brief Description']) || '(Tanpa deskripsi)')
+                });
+              }
+            }
+          }
         });
 
         const batchRecords = Object.values(batchMap)
@@ -2228,7 +2718,15 @@
             bulan: item.bulan,
             manHours: item.hasMh ? Math.round(item.manHours) : undefined,
             take5Actual: item.hasT5 ? Math.round(item.take5Actual) : undefined,
-            saoActual: item.hasSao ? Math.round(item.saoActual) : undefined
+            saoActual: item.hasSao ? Math.round(item.saoActual) : undefined,
+            hazardActual: item.hasReg ? item.hazardActual : undefined,
+            hazardUndefined: item.hasReg ? item.hazardUndefined : undefined,
+            nearMiss: item.hasReg ? item.nearMiss : undefined,
+            seHazard: item.hasReg ? item.seHazard : undefined,
+            seNearMiss: item.hasReg ? item.seNearMiss : undefined,
+            seIncident: item.hasReg ? item.seIncident : undefined,
+            openShaers: item.hasReg ? item.openShaers : undefined,
+            totalIncidentShaers: item.hasReg ? item.totalIncidentShaers : undefined
           }));
 
         if (batchRecords.length > 0) {
@@ -2240,10 +2738,9 @@
           return;
         }
 
-        // Diagnostik jika 0 record terpetakan
         const sampleKeys = Object.keys(rows[0] || {}).slice(0, 8).join(', ');
         statusEl.style.color = '#DC2626';
-        statusEl.innerText = `0 record terbaca (skip site: ${skippedNoSite}, periode: ${skippedNoPeriod}, kolom: ${skippedNoMetric}). Header terdeteksi: [${sampleKeys}]`;
+        statusEl.innerText = `0 record terbaca (skip site: ${skippedNoSite}, periode: ${skippedNoPeriod}, filter: ${skippedFiltered}). Header: [${sampleKeys}]`;
       } catch (err) {
         statusEl.style.color = '#DC2626';
         statusEl.innerText = 'Gagal memproses file: ' + err.message;
@@ -2254,6 +2751,22 @@
     async function submitForm() {
       const btn = document.getElementById('btnSubmit');
       const toast = document.getElementById('toast');
+
+      const fat = Number(document.getElementById('inFat').value || 0);
+      const lwc = Number(document.getElementById('inLwc').value || 0);
+      const rwc = Number(document.getElementById('inRwi').value || 0);
+      const mtc = Number(document.getElementById('inMtc').value || 0);
+      const fai = Number(document.getElementById('inFac').value || 0);
+      const pd = Number(document.getElementById('inPd').value || 0);
+      const allocated = fat + lwc + rwc + mtc + fai + pd;
+
+      if (activeTargetIncidentTotal > 0 && allocated !== activeTargetIncidentTotal) {
+        const proceed = confirm(
+          `Perhatian: Total pembagian case (${allocated}) belum sama dengan Total Incident SHAERS (${activeTargetIncidentTotal}). Tetap lanjutkan simpan?`
+        );
+        if (!proceed) return;
+      }
+
       btn.disabled = true;
       toast.style.color = '#0F2537';
       toast.innerText = 'Menyimpan data site & menghitung ulang konsolidasi INDONESIA...';
@@ -2269,6 +2782,8 @@
         saoActual: document.getElementById('inSaoA').value,
         ripitTarget: document.getElementById('inRipT').value,
         ripitActual: document.getElementById('inRipA').value,
+        hazardActual: document.getElementById('inHazAct').value,
+        hazardUndefined: document.getElementById('inHazUndef').value,
         seHazard: document.getElementById('inSeHaz').value,
         lccvTarget: document.getElementById('inLccvT').value,
         lccvActual: document.getElementById('inLccvA').value,
@@ -2284,6 +2799,11 @@
         freeMisfire: document.getElementById('inFreeMf').value,
         freeBogged: document.getElementById('inFreeBg').value,
         freeTri: document.getElementById('inFreeTri').value,
+        boggedMpu: document.getElementById('inBoggedCount').value,
+        misfireCount: document.getElementById('inMisfireCount').value,
+        lastTriDate: document.getElementById('inLastTriDate').value,
+        lastBoggedDate: document.getElementById('inLastBoggedDate').value,
+        lastMisfireDate: document.getElementById('inLastMisfireDate').value,
         envInspPct: document.getElementById('inEnvPct').value,
         airM3: document.getElementById('inAir').value,
         solarKL: document.getElementById('inSolar').value,
