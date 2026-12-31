@@ -1719,6 +1719,7 @@
       'dnap': 'DNAP',
       'all sites - indonesia': 'Multi -Site',
       'all sites indonesia': 'Multi -Site',
+      'indonesia': 'Multi -Site',
       'multi -site': 'Multi -Site',
       'multi-site': 'Multi -Site',
       'multisite': 'Multi -Site',
@@ -4819,7 +4820,7 @@
           const iDept = findColIdx(headers, ['department'], ['department']);
           const iTitle = findColIdx(headers, ['title of change request', 'title'], ['title']);
           const iChgType = findColIdx(headers, ['change type'], ['change type']);
-          const iSites = findColIdx(headers, ['sites'], ['site']);
+          const iSites = findColIdx(headers, ['sites', 'site', 'location site', 'location'], ['sites', 'location site', 'site']);
           const iArea = findColIdx(headers, ['area'], ['area']);
           const iChgStatus = findColIdx(headers, ['change status'], ['change status']);
           const iEntered = findColIdx(headers, ['entered date'], ['entered']);
@@ -4827,6 +4828,8 @@
           const iLowComp = findColIdx(headers, ['low complexity change', 'low complexity'], ['complexity']);
 
           let rawMatchedRows = 0;
+          let skippedByDept = 0;
+          let skippedNoSite = 0;
           for (let r = dataStartRow; r < rows.length; r++) {
             const row = rows[r];
             const chgNo = iChgNo >= 0 ? String(row[iChgNo] || '').trim() : '';
@@ -4834,7 +4837,10 @@
 
             if (iDept >= 0) {
               const deptVal = String(row[iDept] || '').trim().toLowerCase();
-              if (!deptVal.includes('indonesia')) continue;
+              if (!deptVal.includes('indonesia')) {
+                skippedByDept++;
+                continue;
+              }
             }
 
             rawMatchedRows++;
@@ -4851,7 +4857,10 @@
               }
             });
 
-            if (resolvedList.length === 0) continue;
+            if (resolvedList.length === 0) {
+              skippedNoSite++;
+              continue;
+            }
 
             let targetSite = '';
             let displayArea = rawSitesStr || rawAreaStr || '';
@@ -4948,7 +4957,7 @@
             }
           });
 
-          loadedFiles.push(`${file.name} (MOC Indonesia: ${uniqueMocList.length - skippedNoEnteredDate} unik dari ${rawMatchedRows} baris${skippedNoEnteredDate > 0 ? `, ${skippedNoEnteredDate} tanpa Entered Date dilewati` : ''}, header baris ${headerInfo.headerRowIdx + 1})`);
+          loadedFiles.push(`${file.name} (MOC Indonesia: ${uniqueMocList.length - skippedNoEnteredDate} unik dari ${rawMatchedRows} baris cocok | dilewati: Dept=${skippedByDept}, Site Kosong=${skippedNoSite}, Tanpa Entered Date=${skippedNoEnteredDate} | header baris ${headerInfo.headerRowIdx + 1})`);
         }
 
         const records = Object.values(mergedMap).sort((a, b) => a.site.localeCompare(b.site) || (a.tahun * 100 + a.bulan) - (b.tahun * 100 + b.bulan));
