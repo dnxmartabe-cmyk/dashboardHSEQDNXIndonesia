@@ -1444,10 +1444,7 @@
         </div>
       </div>
 
-      <div class="hseq-modal-footer">
-        <div class="modal-note">
-          Data <b>MOC Open</b> akan ditampilkan secara akumulatif lintas tahun, sedangkan <b>MOC Close</b> mengikuti filter periode.
-        </div>
+      <div class="hseq-modal-footer" style="justify-content:flex-end;">
         <div style="display:flex;gap:10px;">
           <button type="button" class="btn-modal-cancel" onclick="closeUploadPreviewModal()">Batal</button>
           <button type="button" class="btn-modal-confirm" id="btnConfirmBatchUpload" onclick="confirmUploadBatch()">Simpan &amp; Sinkronkan ke Database</button>
@@ -2055,10 +2052,10 @@
             { incNo: 'INC-149930', dateDisp: '21 Des 2026', site: 'SMO', type: 'Near Miss', isSe: false, desc: 'Selang hidrolik unit mengalami rembesan oli sebelum operasi charging dimulai', status: 'Closed' }
           ],
           mocDetailsList: [
-            { cmrNo: 'CMR-0016686', title: 'Penambahan dua unit MPU (Delta E)', changeType: 'Permanent', site: 'BSS', area: 'BSS', changeStatus: 'Under Review', status: 'Open', plannedDate: '15/03/2027', lowComplexity: 'No' },
-            { cmrNo: 'CMR-0016509', title: 'Change the firing tools from Commander to Navus for Underground', changeType: 'Permanent', site: 'MSM', area: 'MSM', changeStatus: 'Implementation Underway', status: 'Open', plannedDate: '20/04/2027', lowComplexity: 'Yes' },
-            { cmrNo: 'CMR-0015672', title: 'Standarisasi Valve Transfer Emulsion Lintas Site Kalimantan & Sumatera', changeType: 'Permanent', site: 'Multi -Site', area: 'MTB, GMO, BMO, LMO, SMO, MSM', changeStatus: 'Initial Approval', status: 'Open', plannedDate: '10/06/2027', lowComplexity: 'No' },
-            { cmrNo: 'CMR-0016120', title: 'Update Prosedur Kalibrasi Sensor Flowmeter MPU Nasional', changeType: 'Permanent', site: 'Multi -Site', area: 'All Sites - Indonesia', changeStatus: 'Change is Live', status: 'Open', plannedDate: '01/08/2027', lowComplexity: 'Yes' }
+            { cmrNo: 'CMR-0016686', title: 'Penambahan dua unit MPU (Delta E)', changeType: 'Permanent', site: 'BSS', area: 'BSS', changeStatus: 'Under Review', status: 'Open', enteredDate: '12/11/2026', plannedDate: '15/03/2027', lowComplexity: 'No' },
+            { cmrNo: 'CMR-0016509', title: 'Change the firing tools from Commander to Navus for Underground', changeType: 'Permanent', site: 'MSM', area: 'MSM', changeStatus: 'Implementation Underway', status: 'Open', enteredDate: '04/10/2026', plannedDate: '20/04/2027', lowComplexity: 'Yes' },
+            { cmrNo: 'CMR-0015672', title: 'Standarisasi Valve Transfer Emulsion Lintas Site Kalimantan & Sumatera', changeType: 'Permanent', site: 'Multi -Site', area: 'MTB, GMO, BMO, LMO, SMO, MSM', changeStatus: 'Initial Approval', status: 'Open', enteredDate: '19/08/2026', plannedDate: '10/06/2027', lowComplexity: 'No' },
+            { cmrNo: 'CMR-0016120', title: 'Update Prosedur Kalibrasi Sensor Flowmeter MPU Nasional', changeType: 'Permanent', site: 'Multi -Site', area: 'All Sites - Indonesia', changeStatus: 'Change is Live', status: 'Open', enteredDate: '28/09/2026', plannedDate: '01/08/2027', lowComplexity: 'Yes' }
           ],
           lccvTarget: totLccvT,
           lccvActual: totLccvA,
@@ -2320,23 +2317,13 @@
       }).join('');
     }
 
-    function isFy28PlannedDate(dateDispStr) {
-      const ym = parseExcelPeriodYM(dateDispStr);
-      if (!ym || !ym.y || !ym.m) return false;
-      const fy = (ym.m >= 10) ? (ym.y + 1) : ym.y;
-      return fy >= 2028;
-    }
-
     function openMocDetailModal() {
       if (!cachedPayload || !cachedPayload.kpi) return;
       const allMoc = Array.isArray(cachedPayload.kpi.mocDetailsList) ? cachedPayload.kpi.mocDetailsList : [];
       const allOpenMoc = allMoc.filter(m => String(m.status || '').trim().toLowerCase() === 'open');
-      const fy28Count = allOpenMoc.filter(m => isFy28PlannedDate(m.plannedDate)).length;
 
       document.getElementById('kpiDetailTitle').innerText = `DAFTAR MOC OPEN (${allOpenMoc.length} ITEM AKTIF)`;
-      document.getElementById('kpiDetailSubtitle').innerText = fy28Count > 0
-        ? `Seluruh MOC berstatus Open • Ditemukan ${fy28Count} MOC dengan Planned Date masuk FY28 (≥ Okt 2027)`
-        : 'Seluruh Management of Change (MOC) yang berstatus Open (selain Closed & Rejected)';
+      document.getElementById('kpiDetailSubtitle').innerText = 'Seluruh Management of Change (MOC) yang berstatus Open (selain Closed & Rejected)';
       document.getElementById('kpiDetailFooterNote').innerText = 'Klik pada Change Number untuk membuka detail formulir MOC di SHAERS NetForms.';
 
       const siteOptionsSet = new Set();
@@ -2356,7 +2343,6 @@
             <span style="font-size:0.8rem;font-weight:700;color:var(--navy);">Filter Location Site:</span>
             <select id="mocModalSiteFilter" onchange="renderMocModalTableRows()">
               <option value="ALL">Semua Site (${allOpenMoc.length} MOC Open)</option>
-              ${fy28Count > 0 ? `<option value="__FY28__">Hanya Planned Date FY28 (${fy28Count} MOC)</option>` : ''}
               ${siteOptions.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(SITE_DISPLAY_LABELS[s] || s)}</option>`).join('')}
             </select>
             <input type="text" id="mocModalSearchInput" placeholder="Cari Change Number / Judul..." oninput="renderMocModalTableRows()" style="min-width:220px;">
@@ -2372,6 +2358,7 @@
                   <th>Change Type</th>
                   <th>Location Site</th>
                   <th>Change Status</th>
+                  <th>Entered Date</th>
                   <th>Planned Date</th>
                   <th>Low Complexity</th>
                 </tr>
@@ -2394,13 +2381,11 @@
       const q = (document.getElementById('mocModalSearchInput')?.value || '').trim().toLowerCase();
 
       const filtered = allOpenMoc.filter(item => {
-        if (selectedSiteFilter === '__FY28__') {
-          if (!isFy28PlannedDate(item.plannedDate)) return false;
-        } else if (selectedSiteFilter !== 'ALL' && item.site !== selectedSiteFilter) {
+        if (selectedSiteFilter !== 'ALL' && item.site !== selectedSiteFilter) {
           return false;
         }
         if (q) {
-          const hay = `${item.cmrNo || ''} ${item.title || ''} ${item.area || ''} ${item.changeStatus || ''} ${item.plannedDate || ''}`.toLowerCase();
+          const hay = `${item.cmrNo || ''} ${item.title || ''} ${item.area || ''} ${item.changeStatus || ''} ${item.enteredDate || ''} ${item.plannedDate || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -2423,8 +2408,8 @@
           ? `<div><span class="multisite-pill">Multi -Site</span></div><div style="font-size:0.78rem;font-weight:700;color:#0F2537;">${escapeHtml(areaText)}</div>`
           : `<span class="site-pill">${escapeHtml(areaText || '-')}</span>`;
 
+        const eDate = item.enteredDate || '-';
         const pDate = item.plannedDate || '-';
-        const fy28Tag = isFy28PlannedDate(pDate) ? `<span class="fy28-pill">FY28</span>` : '';
 
         return `
           <tr>
@@ -2434,7 +2419,8 @@
             <td style="white-space:nowrap;">${escapeHtml(item.changeType || '-')}</td>
             <td>${siteDisplayHtml}</td>
             <td><span class="status-open-pill">${escapeHtml(item.changeStatus || '-')}</span></td>
-            <td style="white-space:nowrap;font-weight:600;">${escapeHtml(pDate)}${fy28Tag}</td>
+            <td style="white-space:nowrap;font-weight:600;">${escapeHtml(eDate)}</td>
+            <td style="white-space:nowrap;font-weight:600;">${escapeHtml(pDate)}</td>
             <td style="text-align:center;font-weight:700;">${escapeHtml(item.lowComplexity || '-')}</td>
           </tr>
         `;
@@ -4237,18 +4223,15 @@
             parsedFileLabels.push(`${file.name} [MOC: ${uniqueCmrList.length} CMR]`);
 
             uniqueCmrList.forEach(cmr => {
-              const ym = parseExcelPeriodYM(cmr.enteredDateRaw)
-                || parseExcelPeriodYM(cmr.planDateRaw)
-                || {
-                  y: new Date().getFullYear(),
-                  m: new Date().getMonth() + 1,
-                  dateDisp: '-'
-                };
-
-              const planYm = parseExcelPeriodYM(cmr.planDateRaw);
-              const plannedDateDisp = planYm
-                ? planYm.dateDisp
-                : (String(cmr.planDateRaw || '').trim() || '-');
+              const ymEntered = parseExcelPeriodYM(cmr.enteredDateRaw);
+              const ymPlan = parseExcelPeriodYM(cmr.planDateRaw);
+              const ym = ymEntered || ymPlan || {
+                y: new Date().getFullYear(),
+                m: new Date().getMonth() + 1,
+                dateDisp: '-'
+              };
+              const enteredDisp = ymEntered ? ymEntered.dateDisp : (cmr.enteredDateRaw ? String(cmr.enteredDateRaw).trim() : '-');
+              const plannedDisp = ymPlan ? ymPlan.dateDisp : (cmr.planDateRaw ? String(cmr.planDateRaw).trim() : '-');
 
               const normSites = [];
               cmr.rawSites.forEach(rs => {
@@ -4285,8 +4268,8 @@
                     area: detailSitesText,
                     changeStatus: 'Closed',
                     status: 'Closed',
-                    enteredDate: ym.dateDisp || '-',
-                    plannedDate: plannedDateDisp,
+                    enteredDate: enteredDisp,
+                    plannedDate: plannedDisp,
                     lowComplexity: cmr.lowComplexity || '-'
                   });
                 }
@@ -4301,25 +4284,8 @@
                   area: detailSitesText,
                   changeStatus: stLabel,
                   status: 'Open',
-                  enteredDate: ym.dateDisp || '-',
-                  plannedDate: plannedDateDisp,
-                  lowComplexity: cmr.lowComplexity || '-'
-                });
-              }
-            });
-          }
-              } else {
-                const stLabel = cmr.changeStatus || 'Open';
-                slot.mocOpen += 1;
-                slot.mocDetails.push({
-                  cmrNo: cmr.changeNumber,
-                  title: cmr.title || '-',
-                  changeType: cmr.changeType || '-',
-                  site: chartSiteCode,
-                  area: detailSitesText,
-                  changeStatus: stLabel,
-                  status: 'Open',
-                  plannedDate: ym.dateDisp || '-',
+                  enteredDate: enteredDisp,
+                  plannedDate: plannedDisp,
                   lowComplexity: cmr.lowComplexity || '-'
                 });
               }
@@ -4574,6 +4540,14 @@
 
     function closeUploadPreviewModal() {
       document.getElementById('uploadPreviewModal').classList.remove('open');
+      pendingBatchRecords = [];
+      pendingHasMocUpload = false;
+      document.getElementById('excelParseStatus').innerText = 'Unggahan dibatalkan oleh pengguna.';
+    }
+
+    function fmtCell(val) {
+      if (val === '' || val === null || val === undefined) return '<span class="val-empty">-</span>';
+      return Number(val).toLocaleString('id-ID');
     }
 
     function renderModalPreviewTable() {
@@ -4588,47 +4562,41 @@
 
       document.getElementById('modalRowCountInfo').innerText = `Menampilkan ${filtered.length} dari ${pendingBatchRecords.length} baris`;
 
-      const fmtVal = (v) => (v === '' || v === null || v === undefined)
-        ? `<span class="val-empty">-</span>`
-        : Number(v).toLocaleString('id-ID');
-
       const tbody = document.getElementById('modalPreviewTbody');
       tbody.innerHTML = filtered.map((r, idx) => {
         const incVal = Number(r.totalIncidentShaers) || 0;
-        const incHtml = incVal > 0
-          ? `<span class="inc-alert-pill">${incVal}</span>`
-          : fmtVal(r.totalIncidentShaers);
-
-        const hasMoc = r.mocOpen !== '' || r.mocClose !== '';
-        const mocHtml = hasMoc
-          ? `<b>${Number(r.mocOpen || 0)}</b> / ${Number(r.mocClose || 0)}`
-          : `<span class="val-empty">-</span>`;
+        const incHtml = incVal > 0 ? `<span class="inc-alert-pill">${incVal}</span>` : fmtCell(r.totalIncidentShaers);
+        const mocHtml = (r.mocOpen !== '' || r.mocClose !== '')
+          ? `<b>${Number(r.mocOpen || 0)}</b> / <b>${Number(r.mocClose || 0)}</b>`
+          : '<span class="val-empty">-</span>';
 
         return `
           <tr>
             <td>${idx + 1}</td>
             <td><span class="site-pill">${r.site}</span></td>
             <td><b>${MONTH_LABELS_ID[r.bulan] || r.bulan} ${r.tahun}</b></td>
-            <td class="num">${fmtVal(r.hazardActual)}</td>
-            <td class="num">${fmtVal(r.hazardUndefined)}</td>
-            <td class="num">${fmtVal(r.nearMiss)}</td>
+            <td class="num">${fmtCell(r.hazardActual)}</td>
+            <td class="num">${fmtCell(r.hazardUndefined)}</td>
+            <td class="num">${fmtCell(r.nearMiss)}</td>
             <td class="num">${incHtml}</td>
             <td class="num">${mocHtml}</td>
-            <td class="num">${fmtVal(r.openShaers)}</td>
-            <td class="num">${fmtVal(r.take5Actual)}</td>
-            <td class="num">${fmtVal(r.saoActual)}</td>
-            <td class="num">${fmtVal(r.manHours)}</td>
+            <td class="num">${fmtCell(r.openShaers)}</td>
+            <td class="num">${fmtCell(r.take5Actual)}</td>
+            <td class="num">${fmtCell(r.saoActual)}</td>
+            <td class="num">${fmtCell(r.manHours)}</td>
           </tr>
         `;
       }).join('');
     }
 
-async function confirmUploadBatch() {
+    async function confirmUploadBatch() {
       if (!pendingBatchRecords.length) return;
-      const btn = document.getElementById('btnConfirmBatchUpload');
+      const btnConfirm = document.getElementById('btnConfirmBatchUpload');
       const statusEl = document.getElementById('excelParseStatus');
-      btn.disabled = true;
-      btn.innerText = 'Menyimpan ke Database...';
+      const toast = document.getElementById('toast');
+
+      btnConfirm.disabled = true;
+      btnConfirm.innerText = 'Menyimpan ke Database...';
 
       try {
         const res = await fetch(API_URL, {
@@ -4636,104 +4604,84 @@ async function confirmUploadBatch() {
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'batchMerge',
-            replaceMocSnapshot: pendingHasMocUpload,
+            inputBy: document.getElementById('inBy').value || 'HSEQ Admin',
             replaceAllMoc: pendingHasMocUpload,
             records: pendingBatchRecords
           })
         });
         const json = await res.json();
 
+        document.getElementById('uploadPreviewModal').classList.remove('open');
+
         if (json.status === 'success') {
+          statusEl.innerText = `Selesai! ${json.message}`;
+          toast.style.color = '#15803D';
+          toast.innerText = json.message;
+
           if (json.pendingIncidents) {
             syncPendingQueueDropdown(json.pendingIncidents);
           }
 
-          closeUploadPreviewModal();
-          statusEl.innerText = `Selesai! ${json.updatedCount} record tersinkron ke Database.`;
+          pendingBatchRecords = [];
+          pendingHasMocUpload = false;
+          isFirstLoad = true;
+          await fetchDashboardData();
 
-          const activeQueue = dbPendingState.activeQueue || [];
-          if (activeQueue.length > 0) {
-            const first = activeQueue[0];
+          if (dbPendingState.activeQueue && dbPendingState.activeQueue.length > 0) {
+            const first = dbPendingState.activeQueue[0];
             document.getElementById('inSite').value = first.site;
             document.getElementById('inTahun').value = first.tahun;
             document.getElementById('inBulan').value = first.bulan;
+            await recallSiteData(false);
           } else {
-            const topRec = pendingBatchRecords[0];
-            if (topRec && topRec.site !== 'Multi -Site') {
-              document.getElementById('inSite').value = topRec.site;
-              document.getElementById('inTahun').value = topRec.tahun;
-              document.getElementById('inBulan').value = topRec.bulan;
-            }
+            await recallSiteData(false);
           }
-
-          isFirstLoad = true;
-          await fetchDashboardData();
-          await recallSiteData(false);
         } else {
-          alert('Gagal menyimpan batch ke Database: ' + (json.message || 'Unknown error'));
+          statusEl.innerText = 'Gagal menyimpan batch: ' + (json.message || 'Unknown error');
         }
       } catch (err) {
-        alert('Koneksi ke Database gagal: ' + err.message);
+        statusEl.innerText = 'Error koneksi saat menyimpan batch: ' + err.message;
       } finally {
-        btn.disabled = false;
-        btn.innerText = 'Simpan & Sinkronkan ke Database';
+        btnConfirm.disabled = false;
+        btnConfirm.innerText = 'Simpan & Sinkronkan ke Database';
       }
     }
-    
+
     async function submitForm() {
-      const toast = document.getElementById('toast');
-      const btn = document.getElementById('btnSubmit');
-
       const { counts, allocated, totalPdLossRupiah } = getCurrentSplitSummary();
-
-      if (activeTargetIncidentTotal > 0 && allocated !== activeTargetIncidentTotal) {
-        toast.style.color = '#DC2626';
-        toast.innerText = `Validasi Gagal: Anda baru menentukan kategori untuk ${allocated} dari ${activeTargetIncidentTotal} kasus Incident. Silakan pilih kategori untuk semua nomor INC!`;
-        return;
-      }
-
-      if (counts.PD > 0) {
-        const missingPdCost = currentActiveIncidentList.some(it => it.category === 'PD' && Number(it.pdCost || 0) <= 0);
-        if (missingPdCost && totalPdLossRupiah <= 0) {
-          toast.style.color = '#DC2626';
-          toast.innerText = 'Validasi Gagal: Untuk kategori Property Damage (PD), wajib mengisi Total Biaya Akibat Kerusakan (Rp)!';
-          return;
-        }
-      }
-
       const bogged = Number(document.getElementById('inBoggedCount').value || 0);
       const misfire = Number(document.getElementById('inMisfireCount').value || 0);
 
+      if (activeTargetIncidentTotal > 0 && allocated !== activeTargetIncidentTotal) {
+        alert(`Total Action kategori (${allocated}) belum sama dengan Total Incident SHAERS (${activeTargetIncidentTotal}).\nSilakan pilih kategori pada setiap baris INC terlebih dahulu.`);
+        return;
+      }
+
       const hasTri = (counts.Fatality + counts.LWC + counts.RWC + counts.MTC) > 0;
-      const triDate = document.getElementById('inLastTriDate').value;
-      const boggedDate = document.getElementById('inLastBoggedDate').value;
-      const misfireDate = document.getElementById('inLastMisfireDate').value;
-
-      if (hasTri && !triDate) {
-        toast.style.color = '#DC2626';
-        toast.innerText = 'Validasi Gagal: Karena terdapat kasus TRI (RWC/MTC/LWC/Fatality), wajib mengisi Tanggal Kejadian TRI!';
+      if (hasTri && !document.getElementById('inLastTriDate').value) {
+        alert('Mohon isi Tanggal Kejadian TRI (RWC/MTC/LWC/Fatality) untuk perhitungan Free TRI Days otomatis.');
         return;
       }
-      if (bogged > 0 && !boggedDate) {
-        toast.style.color = '#DC2626';
-        toast.innerText = 'Validasi Gagal: Karena Bogged MPU > 0, wajib mengisi Tanggal Kejadian Bogged MPU!';
+      if (bogged > 0 && !document.getElementById('inLastBoggedDate').value) {
+        alert('Mohon isi Tanggal Kejadian Bogged MPU.');
         return;
       }
-      if (misfire > 0 && !misfireDate) {
-        toast.style.color = '#DC2626';
-        toast.innerText = 'Validasi Gagal: Karena Misfire > 0, wajib mengisi Tanggal Kejadian Misfire!';
+      if (misfire > 0 && !document.getElementById('inLastMisfireDate').value) {
+        alert('Mohon isi Tanggal Kejadian Misfire.');
         return;
       }
 
+      const btn = document.getElementById('btnSubmit');
+      const toast = document.getElementById('toast');
       btn.disabled = true;
       toast.style.color = '#155377';
-      toast.innerText = 'Menyimpan data & menyinkronkan ke Database...';
+      toast.innerText = 'Menyimpan data site ke Database & menyinkronkan Nasional...';
 
       const payload = {
         site: document.getElementById('inSite').value,
         bulan: Number(document.getElementById('inBulan').value),
         tahun: Number(document.getElementById('inTahun').value),
-        inputBy: document.getElementById('inBy').value || 'HSEQ User',
+        inputBy: document.getElementById('inBy').value || 'HSEQ Admin',
         take5Target: document.getElementById('inT5T').value,
         saoTarget: document.getElementById('inSaoT').value,
         ripitTarget: document.getElementById('inRipT').value,
@@ -4763,10 +4711,9 @@ async function confirmUploadBatch() {
         incidentDetails: currentActiveIncidentList,
         boggedMpu: bogged,
         misfireCount: misfire,
-        lastTriDate: hasTri ? triDate : '',
-        lastBoggedDate: bogged > 0 ? boggedDate : '',
-        lastMisfireDate: misfire > 0 ? misfireDate : '',
-        incidentVerified: activeTargetIncidentTotal > 0 ? 'VERIFIED' : '',
+        lastTriDate: document.getElementById('inLastTriDate').value,
+        lastBoggedDate: document.getElementById('inLastBoggedDate').value,
+        lastMisfireDate: document.getElementById('inLastMisfireDate').value,
         lostDays: document.getElementById('inLd').value,
         overdueInv: document.getElementById('inOverdue').value,
         crudeMorb: document.getElementById('inCrude').value,
@@ -4784,34 +4731,28 @@ async function confirmUploadBatch() {
           body: JSON.stringify(payload)
         });
         const json = await res.json();
+        toast.style.color = json.status === 'success' ? '#15803D' : '#DC2626';
+        toast.innerText = json.message;
+
         if (json.status === 'success') {
           if (json.pendingIncidents) {
             syncPendingQueueDropdown(json.pendingIncidents);
           }
-
-          toast.style.color = '#15803D';
-          toast.innerText = 'Data berhasil disimpan & tersinkron ke Database!';
-          setInputHighlight(false);
-          isFirstLoad = true;
           await fetchDashboardData();
 
-          const activeQueue = dbPendingState.activeQueue || [];
-          if (activeQueue.length > 0) {
-            const next = activeQueue[0];
-            document.getElementById('inSite').value = next.site;
-            document.getElementById('inTahun').value = next.tahun;
-            document.getElementById('inBulan').value = next.bulan;
+          if (dbPendingState.activeQueue && dbPendingState.activeQueue.length > 0) {
+            const nextP = dbPendingState.activeQueue[0];
+            document.getElementById('inSite').value = nextP.site;
+            document.getElementById('inTahun').value = nextP.tahun;
+            document.getElementById('inBulan').value = nextP.bulan;
             await recallSiteData(false);
           } else {
             await recallSiteData(false);
           }
-        } else {
-          toast.style.color = '#DC2626';
-          toast.innerText = 'Gagal menyimpan: ' + json.message;
         }
       } catch (err) {
         toast.style.color = '#DC2626';
-        toast.innerText = 'Koneksi ke Database gagal: ' + err.message;
+        toast.innerText = 'Error koneksi ke Database: ' + err.message;
       } finally {
         btn.disabled = false;
       }
