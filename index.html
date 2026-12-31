@@ -369,10 +369,125 @@
     }
     .excel-box {
       margin-top: 16px;
-      padding: 14px;
+      padding: 16px;
       background: #FFF7ED;
       border: 1.5px dashed var(--orange);
       border-radius: 8px;
+    }
+    .upload-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 1100px) {
+      .upload-slots-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .upload-slots-grid { grid-template-columns: 1fr; }
+    }
+    .upload-slot-card {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-top: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 1px 3px rgba(15, 37, 55, 0.06);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .upload-slot-card.moc-slot {
+      border-top-color: var(--orange);
+    }
+    .upload-slot-card.synced {
+      border-color: #16A34A;
+      border-top-color: #16A34A;
+      background: #F0FDF4;
+    }
+    .upload-slot-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .upload-slot-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #E2E8F0;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+    .upload-slot-desc {
+      font-size: 0.76rem;
+      color: #475569;
+      line-height: 1.38;
+    }
+    .btn-slot-upload {
+      background: var(--navy);
+      color: #FFFFFF;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s ease;
+      width: 100%;
+    }
+    .btn-slot-upload:hover {
+      background: #1E3A8A;
+    }
+    .upload-slot-card.moc-slot .btn-slot-upload {
+      background: var(--orange);
+    }
+    .upload-slot-card.moc-slot .btn-slot-upload:hover {
+      background: #EA580C;
+    }
+    .upload-slot-status {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #64748B;
+      min-height: 16px;
+    }
+    .upload-slot-card.synced .upload-slot-status {
+      color: #15803D;
+    }
+    .upload-toolbar-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #FDBA74;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn-cleanup-moc {
+      background: #FFFFFF;
+      color: #B45309;
+      border: 1.5px solid #F59E0B;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-cleanup-moc:hover {
+      background: #FEF3C7;
+    }
+    .btn-cleanup-moc:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     /* PANEL PEMBAGIAN MANUAL INCIDENT DARI DATABASE / SHAERS EXPORT */
@@ -1213,7 +1328,7 @@
       </div>
     </div>
 
-    <!-- PANEL INPUT DATA BULANAN (AUTO-RECALL + UPLOAD OTOMATIS 1 INDONESIA) -->
+    <!-- PANEL INPUT DATA BULANAN (AUTO-RECALL + 4 JALUR UPLOAD TERPISAH 1 INDONESIA) -->
     <div id="view-input" class="excel-sheet">
       <div class="form-card">
         <div class="form-sec-title" style="margin-top:0;">1. Identitas Pelaporan Site &amp; Sinkronisasi Otomatis</div>
@@ -1269,17 +1384,94 @@
           <div class="field"><label>Nama Penginput</label><input type="text" id="inBy" placeholder="Contoh: Fadli"></div>
         </div>
 
-        <!-- PANEL UPLOAD OTOMATIS FILE EXPORT SHAERS & MOC (1 INDONESIA) -->
+        <!-- PANEL 4 JALUR UPLOAD OTOMATIS CSV / EXCEL (1 INDONESIA) -->
         <div class="excel-box">
-          <div style="font-weight:700;color:#0F2537;font-size:0.9rem;margin-bottom:4px;">
-            Upload Otomatis Export SHAERS &amp; MOC (.csv / .xlsx / .xls) — 1 INDONESIA
+          <div style="font-weight:800;color:#0F2537;font-size:0.94rem;margin-bottom:4px;">
+            Upload Otomatis 4 Jalur Export CSV / Excel (.csv / .xlsx / .xls) — 1 INDONESIA
           </div>
-          <div style="font-size:0.8rem;color:#475569;margin-bottom:10px;">
-            Anda dapat mengunggah <b>1 per 1 maupun 4 file sekaligus</b> (<code>Hours_Worked</code>, <code>Safety_Statistics__SAO_&amp;_Take5</code>, <code>SHAERS Export</code>, dan <code>All_Changes / MOC Export</code>). Khusus file MOC otomatis difilter <b>Department = Indonesia</b> dan dideduplikasi berdasarkan <code>Change Number</code>.
+          <div style="font-size:0.8rem;color:#475569;">
+            Pilih masing-masing tombol unggah sesuai jenis file agar kolom database diperbarui secara terpisah &amp; presisi tanpa menimpa indikator lain:
           </div>
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-            <input type="file" id="excelAutoFile" accept=".xlsx,.xls,.csv" multiple onchange="handleExcelUpload(event)" style="font-size:0.84rem;">
-            <span id="excelParseStatus" style="font-size:0.82rem;font-weight:700;color:#155377;"></span>
+
+          <div class="upload-slots-grid">
+            <!-- JALUR 1: MAN-HOURS -->
+            <div class="upload-slot-card" id="slotCard_man_hours">
+              <div>
+                <div class="upload-slot-title">
+                  <span>1. Man-Hours</span>
+                  <span class="upload-slot-tag">Hours_Worked</span>
+                </div>
+                <div class="upload-slot-desc" style="margin-top:5px;">
+                  Mengimpor <code>Employee Hours</code> &amp; <code>Contractor Hours</code> untuk kalkulasi Rolling 12M Rate.
+                </div>
+              </div>
+              <div>
+                <input type="file" id="fileInput_man_hours" accept=".csv,.xlsx,.xls" style="display:none;" onchange="handleTypedFileUpload(event, 'man_hours')">
+                <button type="button" class="btn-slot-upload" onclick="triggerTypedFilePicker('man_hours')">Pilih CSV Man-Hours</button>
+                <div class="upload-slot-status" id="slotStatus_man_hours">Siap unggah file</div>
+              </div>
+            </div>
+
+            <!-- JALUR 2: SAFETY STATISTICS -->
+            <div class="upload-slot-card" id="slotCard_safety_stats">
+              <div>
+                <div class="upload-slot-title">
+                  <span>2. Safety Statistics</span>
+                  <span class="upload-slot-tag">SAO &amp; Take 5</span>
+                </div>
+                <div class="upload-slot-desc" style="margin-top:5px;">
+                  Mengimpor aktual <code>Office/Field Take 5s</code> &amp; <code>Office/Field SAOs</code> per site.
+                </div>
+              </div>
+              <div>
+                <input type="file" id="fileInput_safety_stats" accept=".csv,.xlsx,.xls" style="display:none;" onchange="handleTypedFileUpload(event, 'safety_stats')">
+                <button type="button" class="btn-slot-upload" onclick="triggerTypedFilePicker('safety_stats')">Pilih CSV Safety Stats</button>
+                <div class="upload-slot-status" id="slotStatus_safety_stats">Siap unggah file</div>
+              </div>
+            </div>
+
+            <!-- JALUR 3: SHAERS REGISTER -->
+            <div class="upload-slot-card" id="slotCard_shaers_register">
+              <div>
+                <div class="upload-slot-title">
+                  <span>3. SHAERS Register</span>
+                  <span class="upload-slot-tag">Hazard/NM/Inc</span>
+                </div>
+                <div class="upload-slot-desc" style="margin-top:5px;">
+                  Mengimpor <code>Hazard</code>, <code>Undefined</code>, <code>Near Miss</code>, <code>SE</code>, <code>Open SHAERS</code> &amp; <code>Incident</code>.
+                </div>
+              </div>
+              <div>
+                <input type="file" id="fileInput_shaers_register" accept=".csv,.xlsx,.xls" style="display:none;" onchange="handleTypedFileUpload(event, 'shaers_register')">
+                <button type="button" class="btn-slot-upload" onclick="triggerTypedFilePicker('shaers_register')">Pilih CSV SHAERS</button>
+                <div class="upload-slot-status" id="slotStatus_shaers_register">Siap unggah file</div>
+              </div>
+            </div>
+
+            <!-- JALUR 4: MOC REGISTER -->
+            <div class="upload-slot-card moc-slot" id="slotCard_moc_register">
+              <div>
+                <div class="upload-slot-title">
+                  <span>4. MOC Register</span>
+                  <span class="upload-slot-tag" style="background:#FFEDD5;color:#C2410C;">All_Changes</span>
+                </div>
+                <div class="upload-slot-desc" style="margin-top:5px;">
+                  Filter otomatis <b>Department = Indonesia</b>, deduplikasi <code>Change Number</code> &amp; reset snapshot MOC lama.
+                </div>
+              </div>
+              <div>
+                <input type="file" id="fileInput_moc_register" accept=".csv,.xlsx,.xls" style="display:none;" onchange="handleTypedFileUpload(event, 'moc_register')">
+                <button type="button" class="btn-slot-upload" onclick="triggerTypedFilePicker('moc_register')">Pilih CSV MOC</button>
+                <div class="upload-slot-status" id="slotStatus_moc_register">Siap unggah file</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="upload-toolbar-footer">
+            <span id="excelParseStatus" style="font-size:0.82rem;font-weight:700;color:#155377;">Pilih salah satu tombol di atas untuk memvalidasi &amp; mengunggah data CSV.</span>
+            <button type="button" class="btn-cleanup-moc" id="btnCleanupOldMoc" onclick="triggerCleanupPlannedMoc()" title="Hapus sisa data MOC lama berdasarkan Planned Implementation Date / FY 28 di Database">
+              Bersihkan Data MOC Lama (Planned Date / FY 28)
+            </button>
           </div>
         </div>
 
@@ -1384,7 +1576,7 @@
     <div class="hseq-modal-card">
       <div class="hseq-modal-header">
         <div>
-          <h3>VALIDASI PRA-UPLOAD DATA HSEQ &amp; MOC (1 INDONESIA)</h3>
+          <h3 id="modalPreviewTitle">VALIDASI PRA-UPLOAD DATA HSEQ &amp; MOC (1 INDONESIA)</h3>
           <small id="modalFileSubtitle">File: -</small>
         </div>
         <button type="button" class="hseq-modal-close" onclick="closeUploadPreviewModal()" title="Tutup">×</button>
@@ -1444,7 +1636,8 @@
         </div>
       </div>
 
-      <div class="hseq-modal-footer" style="justify-content:flex-end;">
+      <div class="hseq-modal-footer">
+        <div class="modal-note" id="modalUploadScopeNote">Hanya kolom sesuai jalur unggah yang akan diperbarui di Database.</div>
         <div style="display:flex;gap:10px;">
           <button type="button" class="btn-modal-cancel" onclick="closeUploadPreviewModal()">Batal</button>
           <button type="button" class="btn-modal-confirm" id="btnConfirmBatchUpload" onclick="confirmUploadBatch()">Simpan &amp; Sinkronkan ke Database</button>
@@ -1553,6 +1746,29 @@
       dec: 12, december: 12, desember: 12, des: 12
     };
 
+    const UPLOAD_TYPE_META = {
+      man_hours: {
+        label: '1. Man-Hours (Hours_Worked)',
+        short: 'Man-Hours',
+        scopeNote: 'Mode Sinkronisasi: Hanya kolom Man_Hours yang diperbarui; data Safety Stats, SHAERS, dan MOC tidak berubah.'
+      },
+      safety_stats: {
+        label: '2. Safety Statistics (SAO & Take 5)',
+        short: 'Safety Statistics',
+        scopeNote: 'Mode Sinkronisasi: Hanya kolom Take5_Actual & SAO_Actual yang diperbarui; data Man-Hours, SHAERS, dan MOC tidak berubah.'
+      },
+      shaers_register: {
+        label: '3. SHAERS Register (Hazard, Near Miss & Incident)',
+        short: 'SHAERS Register',
+        scopeNote: 'Mode Sinkronisasi: Memperbarui Hazard, Undefined, Near Miss, SE, Open SHAERS & antrean Incident; data Man-Hours, Take 5/SAO, dan MOC tidak berubah.'
+      },
+      moc_register: {
+        label: '4. MOC Register (All_Changes — Snapshot Reset)',
+        short: 'MOC Register',
+        scopeNote: 'Mode Sinkronisasi: Snapshot MOC lama & periode FY 28 otomatis dibersihkan lalu diganti dengan data MOC terbaru.'
+      }
+    };
+
     const STACK_PALETTE = [
       '#3B82F6', '#EF4444', '#F59E0B', '#10B981', '#F97316',
       '#06B6D4', '#8B5CF6', '#EC4899', '#84CC16', '#14B8A6',
@@ -1580,6 +1796,7 @@
     let isFirstLoad = true;
     let detectedYears = [];
     let pendingBatchRecords = [];
+    let pendingUploadType = '';
     let pendingHasMocUpload = false;
     let uploadedIncidentRefMap = {};
     let dbPendingState = { activeQueue: [], legacyGroup: { label: 'Insiden Lama (2011 – 2021)', periodCount: 0, totalCases: 0, items: [] } };
@@ -3589,7 +3806,7 @@
     }
 
     // =========================================================================
-    // AUTO-RECALL, PEMBAGIAN MANUAL PER-INC & UPLOAD SHAERS / MOC EXPORT
+    // AUTO-RECALL, PEMBAGIAN MANUAL PER-INC & 4 JALUR UPLOAD SHAERS / MOC EXPORT
     // =========================================================================
     const MANUAL_INPUT_FIELD_IDS = [
       'inT5T','inSaoT','inRipT','inRipA','inLccvT','inGembaT','inGembaA',
@@ -3611,6 +3828,52 @@
 
     function recalcFreeDaysFromDates() {
       // Tanggal kejadian disimpan ke backend untuk kalkulasi Free Days otomatis
+    }
+
+    function triggerTypedFilePicker(uploadType) {
+      const inp = document.getElementById(`fileInput_${uploadType}`);
+      if (inp) inp.click();
+    }
+
+    async function triggerCleanupPlannedMoc() {
+      const confirmed = confirm(
+        'Bersihkan data MOC lama berdasarkan Planned Implementation Date / periode FY 28 di Database?\n\n' +
+        '• Kolom MOC Open, MOC Close, dan MOC Detail JSON lama akan dikosongkan.\n' +
+        '• Baris periode FY 28 (>= 202710) atau Multi -Site yang hanya berisi MOC akan dihapus.\n' +
+        '• Indikator lain (Man-Hours, Take 5, SAO, SHAERS, Incident) tetap aman.'
+      );
+      if (!confirmed) return;
+
+      const btn = document.getElementById('btnCleanupOldMoc');
+      const statusEl = document.getElementById('excelParseStatus');
+      const toast = document.getElementById('toast');
+
+      btn.disabled = true;
+      btn.innerText = 'Membersihkan MOC Lama...';
+      statusEl.innerText = 'Menjalankan pembersihan data MOC lama di Database...';
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'cleanupPlannedMoc' })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          statusEl.innerText = json.message;
+          toast.style.color = '#15803D';
+          toast.innerText = json.message;
+          isFirstLoad = true;
+          await fetchDashboardData();
+        } else {
+          statusEl.innerText = 'Gagal membersihkan MOC lama: ' + (json.message || 'Unknown error');
+        }
+      } catch (err) {
+        statusEl.innerText = 'Error koneksi saat membersihkan MOC lama: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Bersihkan Data MOC Lama (Planned Date / FY 28)';
+      }
     }
 
     function syncPendingQueueDropdown(pendingObj) {
@@ -4084,455 +4347,419 @@
       return -1;
     }
 
-    async function handleExcelUpload(evt) {
-      const files = Array.from(evt.target.files || []);
-      if (!files.length) return;
+    async function handleTypedFileUpload(evt, expectedUploadType) {
+      const file = (evt.target.files && evt.target.files[0]) ? evt.target.files[0] : null;
+      if (!file) return;
 
+      const meta = UPLOAD_TYPE_META[expectedUploadType];
       const statusEl = document.getElementById('excelParseStatus');
-      statusEl.innerText = `Membaca & memproses ${files.length} file export...`;
+      const slotStatusEl = document.getElementById(`slotStatus_${expectedUploadType}`);
+      const slotCardEl = document.getElementById(`slotCard_${expectedUploadType}`);
+
+      statusEl.innerText = `Membaca & memvalidasi file [${meta.short}]: ${file.name}...`;
+      if (slotStatusEl) slotStatusEl.innerText = 'Memvalidasi struktur kolom...';
+
+      const mergedMap = {};
+      const incidentRefMap = {};
+      const mocUniqueMap = {};
+      const loadedFiles = [];
+
+      const ensureSlot = (siteCode, y, m) => {
+        const key = `${siteCode}_${y}_${m}`;
+        if (!mergedMap[key]) {
+          mergedMap[key] = {
+            site: siteCode,
+            tahun: y,
+            bulan: m,
+            manHours: undefined,
+            take5Actual: undefined,
+            saoActual: undefined,
+            hazardActual: undefined,
+            hazardUndefined: undefined,
+            nearMiss: undefined,
+            seHazard: undefined,
+            seNearMiss: undefined,
+            seIncident: undefined,
+            openShaers: undefined,
+            totalIncidentShaers: undefined,
+            mocOpen: undefined,
+            mocClose: undefined,
+            incidentDetails: [],
+            openShaersDetails: [],
+            leadingDetails: [],
+            mocDetails: []
+          };
+        }
+        return mergedMap[key];
+      };
 
       try {
-        const mergedMap = {};
-        uploadedIncidentRefMap = {};
-        pendingHasMocUpload = false;
-        const parsedFileLabels = [];
-        const skippedFileNotes = [];
-
-        const getOrCreateSlot = (siteCode, y, m) => {
-          const key = `${siteCode}_${y}_${m}`;
-          if (!mergedMap[key]) {
-            mergedMap[key] = {
-              site: siteCode,
-              tahun: y,
-              bulan: m,
-              manHours: '',
-              take5Actual: '',
-              saoActual: '',
-              hazardActual: '',
-              hazardUndefined: '',
-              nearMiss: '',
-              seHazard: '',
-              seNearMiss: '',
-              seIncident: '',
-              openShaers: '',
-              totalIncidentShaers: '',
-              mocOpen: '',
-              mocClose: '',
-              mocDetails: [],
-              incidentDetails: [],
-              openShaersDetails: [],
-              leadingDetails: []
-            };
-          }
-          return mergedMap[key];
-        };
-
-        for (const file of files) {
-          const rows = await readTabularFileRows(file);
-          if (rows.length < 2) {
-            skippedFileNotes.push(`${file.name} (file kosong)`);
-            continue;
-          }
-
-          let headerIdx = -1;
-          let headers = [];
-          for (let i = 0; i < Math.min(rows.length, 50); i++) {
-            const norm = rows[i].map(c => String(c || '').replace(/^\uFEFF/, '').trim().toLowerCase().replace(/\s+/g, ' '));
-            const hasHoursCol = norm.some(h => h.includes('employee hours')) && norm.some(h => h.includes('contractor hours'));
-            const hasStatsCol = norm.some(h => h.includes('office take 5')) && norm.some(h => h.includes('field take 5'));
-            const hasRegisterCol = norm.some(h => h === 'inc no' || h.includes('inc no')) && norm.some(h => h.includes('actual consequence'));
-            const hasMocCol = norm.some(h => h === 'change number' || h.includes('change number')) && norm.some(h => h === 'change status' || h.includes('change status'));
-
-            if (hasHoursCol || hasStatsCol || hasRegisterCol || hasMocCol) {
-              headerIdx = i;
-              headers = norm;
-              break;
-            }
-          }
-
-          if (headerIdx === -1) {
-            skippedFileNotes.push(`${file.name} (header kolom tidak dikenali)`);
-            continue;
-          }
-
-          const isHoursFile = headers.some(h => h.includes('employee hours'));
-          const isStatsFile = headers.some(h => h.includes('office take 5'));
-          const isRegisterFile = headers.some(h => h === 'inc no' || h.includes('inc no')) && headers.some(h => h.includes('actual consequence'));
-          const isMocFile = headers.some(h => h === 'change number' || h.includes('change number')) && headers.some(h => h === 'change status' || h.includes('change status'));
-
-          if (isMocFile) {
-            pendingHasMocUpload = true;
-            const colCmrNo = findColIdx(headers, ['change number'], ['change number']);
-            const colTitle = findColIdx(headers, ['title of change request'], ['title of change']);
-            const colType = findColIdx(headers, ['change type'], ['change type']);
-            const colLocSite = findColIdx(headers, ['location site'], ['location site']);
-            const colChangeStatus = findColIdx(headers, ['change status'], ['change status']);
-            const colEnteredDate = findColIdx(headers, ['entered date'], ['entered date']);
-            const colPlanDate = findColIdx(headers, ['planned implementation date'], ['planned implementation']);
-            const colLowComp = findColIdx(headers, ['low complexity'], ['low complexity']);
-            const colDept = findColIdx(headers, ['department'], ['department']);
-
-            const cmrDedupMap = {};
-            for (let r = headerIdx + 1; r < rows.length; r++) {
-              const row = rows[r];
-              if (!row || !row.length) continue;
-
-              const cmrNo = String(row[colCmrNo] || '').trim();
-              if (!cmrNo || cmrNo.toLowerCase().startsWith('total')) continue;
-
-              const deptVal = colDept >= 0 ? String(row[colDept] || '').trim().toLowerCase() : '';
-              if (deptVal !== 'indonesia') continue;
-
-              const rawLoc = colLocSite >= 0 ? String(row[colLocSite] || '').trim() : '';
-              const titleStr = colTitle >= 0 ? String(row[colTitle] || '').trim() : '';
-              const typeStr = colType >= 0 ? String(row[colType] || '').trim() : '';
-              const changeStatusStr = colChangeStatus >= 0 ? String(row[colChangeStatus] || '').trim() : '';
-              const enteredDateRaw = colEnteredDate >= 0 ? row[colEnteredDate] : '';
-              const planDateRaw = colPlanDate >= 0 ? row[colPlanDate] : '';
-              const lowCompStr = colLowComp >= 0 ? String(row[colLowComp] || '').trim() : '';
-
-              if (!cmrDedupMap[cmrNo]) {
-                cmrDedupMap[cmrNo] = {
-                  changeNumber: cmrNo,
-                  title: titleStr,
-                  changeType: typeStr,
-                  rawSites: [],
-                  changeStatus: changeStatusStr,
-                  enteredDateRaw: enteredDateRaw,
-                  planDateRaw: planDateRaw,
-                  lowComplexity: lowCompStr
-                };
-              }
-              const rec = cmrDedupMap[cmrNo];
-              if (!rec.title && titleStr) rec.title = titleStr;
-              if (!rec.changeType && typeStr) rec.changeType = typeStr;
-              if (!rec.changeStatus && changeStatusStr) rec.changeStatus = changeStatusStr;
-              if (!rec.enteredDateRaw && enteredDateRaw) rec.enteredDateRaw = enteredDateRaw;
-              if (!rec.planDateRaw && planDateRaw) rec.planDateRaw = planDateRaw;
-              if (!rec.lowComplexity && lowCompStr) rec.lowComplexity = lowCompStr;
-              if (rawLoc && !rec.rawSites.includes(rawLoc)) {
-                rec.rawSites.push(rawLoc);
-              }
-            }
-
-            const uniqueCmrList = Object.values(cmrDedupMap);
-            if (uniqueCmrList.length === 0) {
-              skippedFileNotes.push(`${file.name} (0 baris Department = Indonesia)`);
-              continue;
-            }
-            parsedFileLabels.push(`${file.name} [MOC: ${uniqueCmrList.length} CMR]`);
-
-            uniqueCmrList.forEach(cmr => {
-              const ymEntered = parseExcelPeriodYM(cmr.enteredDateRaw);
-              const ymPlan = parseExcelPeriodYM(cmr.planDateRaw);
-              const ym = ymEntered || ymPlan || {
-                y: new Date().getFullYear(),
-                m: new Date().getMonth() + 1,
-                dateDisp: '-'
-              };
-              const enteredDisp = ymEntered ? ymEntered.dateDisp : (cmr.enteredDateRaw ? String(cmr.enteredDateRaw).trim() : '-');
-              const plannedDisp = ymPlan ? ymPlan.dateDisp : (cmr.planDateRaw ? String(cmr.planDateRaw).trim() : '-');
-
-              const normSites = [];
-              cmr.rawSites.forEach(rs => {
-                rs.split(/[,|;]+/).forEach(part => {
-                  const trimmed = part.trim();
-                  if (!trimmed) return;
-                  const low = trimmed.toLowerCase();
-                  if (low === 'all sites - indonesia' || low === 'all sites') {
-                    if (!normSites.includes('All Sites - Indonesia')) normSites.push('All Sites - Indonesia');
-                  } else {
-                    const code = normalizeExcelSiteCode(trimmed);
-                    if (code && !normSites.includes(code)) normSites.push(code);
-                  }
-                });
-              });
-
-              const isMulti = normSites.length > 1 || normSites.includes('All Sites - Indonesia') || normSites.length === 0;
-              const chartSiteCode = isMulti ? 'Multi -Site' : normSites[0];
-              const detailSitesText = normSites.length > 0 ? normSites.join(', ') : 'All Sites - Indonesia';
-
-              const slot = getOrCreateSlot(chartSiteCode, ym.y, ym.m);
-              if (slot.mocOpen === '') slot.mocOpen = 0;
-              if (slot.mocClose === '') slot.mocClose = 0;
-
-              const stLow = String(cmr.changeStatus || '').trim().toLowerCase();
-              if (stLow === 'closed' || stLow === 'rejected') {
-                slot.mocClose += 1;
-                if (stLow === 'closed') {
-                  slot.mocDetails.push({
-                    cmrNo: cmr.changeNumber,
-                    title: cmr.title || '-',
-                    changeType: cmr.changeType || '-',
-                    site: chartSiteCode,
-                    area: detailSitesText,
-                    changeStatus: 'Closed',
-                    status: 'Closed',
-                    enteredDate: enteredDisp,
-                    plannedDate: plannedDisp,
-                    lowComplexity: cmr.lowComplexity || '-'
-                  });
-                }
-              } else {
-                const stLabel = cmr.changeStatus || 'Open';
-                slot.mocOpen += 1;
-                slot.mocDetails.push({
-                  cmrNo: cmr.changeNumber,
-                  title: cmr.title || '-',
-                  changeType: cmr.changeType || '-',
-                  site: chartSiteCode,
-                  area: detailSitesText,
-                  changeStatus: stLabel,
-                  status: 'Open',
-                  enteredDate: enteredDisp,
-                  plannedDate: plannedDisp,
-                  lowComplexity: cmr.lowComplexity || '-'
-                });
-              }
-            });
-          } else if (isRegisterFile) {
-            const colIncNo = findColIdx(headers, ['inc no'], ['inc no']);
-            const colDate = findColIdx(headers, ['incident date'], ['incident date']);
-            const colStatus = findColIdx(headers, ['status'], ['status']);
-            const colSite = findColIdx(headers, ['site'], ['site']);
-            const colDiv = findColIdx(headers, ['division'], ['division']);
-            const colType = findColIdx(headers, ['type'], ['type']);
-            const colBrief = findColIdx(headers, ['brief description'], ['brief description']);
-            const colSe = findColIdx(headers, ['significant event'], ['significant event']);
-            const colConseq = findColIdx(headers, ['actual consequence'], ['actual consequence']);
-
-            const regInitMap = {};
-            let parsedCount = 0;
-            const ensureReg = (siteCode, y, m) => {
-              const k = `${siteCode}_${y}_${m}`;
-              if (!regInitMap[k]) {
-                regInitMap[k] = true;
-                const sl = getOrCreateSlot(siteCode, y, m);
-                sl.hazardActual = 0;
-                sl.hazardUndefined = 0;
-                sl.nearMiss = 0;
-                sl.seHazard = 0;
-                sl.seNearMiss = 0;
-                sl.seIncident = 0;
-                sl.openShaers = 0;
-                sl.totalIncidentShaers = 0;
-                sl.incidentDetails = [];
-                sl.openShaersDetails = [];
-                sl.leadingDetails = [];
-              }
-              return getOrCreateSlot(siteCode, y, m);
-            };
-
-            for (let r = headerIdx + 1; r < rows.length; r++) {
-              const row = rows[r];
-              if (!row || !row.length) continue;
-
-              const incNo = String(row[colIncNo] || '').trim();
-              if (!incNo || incNo.toLowerCase().startsWith('total')) continue;
-
-              const divVal = colDiv >= 0 ? String(row[colDiv] || '').trim().toLowerCase() : '';
-              if (divVal.includes('external {non-ipl}')) continue;
-
-              const rawSite = colSite >= 0 ? String(row[colSite] || '').trim() : '';
-              if (!rawSite || rawSite.toLowerCase().includes('inactive')) continue;
-
-              const siteCode = normalizeExcelSiteCode(rawSite);
-              if (!siteCode) continue;
-
-              const ym = parseExcelPeriodYM(row[colDate]);
-              if (!ym || !ym.y || !ym.m) continue;
-
-              parsedCount += 1;
-              const slot = ensureReg(siteCode, ym.y, ym.m);
-              const statusStr = colStatus >= 0 ? String(row[colStatus] || '').trim() : '';
-              const typeStr = colType >= 0 ? String(row[colType] || '').trim() : '';
-              const typeLow = typeStr.toLowerCase();
-              const briefStr = colBrief >= 0 ? String(row[colBrief] || '').trim() : '';
-              const seLow = colSe >= 0 ? String(row[colSe] || '').trim().toLowerCase() : '';
-              const isSe = (seLow === 'yes' || seLow === 'y' || seLow === '1' || seLow === 'true');
-              const conseqRaw = colConseq >= 0 ? String(row[colConseq] || '').trim() : '';
-              const conseqNum = parseConsequenceNum(conseqRaw);
-
-              if (statusStr.toLowerCase() === 'open') {
-                slot.openShaers += 1;
-                slot.openShaersDetails.push({
-                  incNo: incNo,
-                  dateDisp: ym.dateDisp,
-                  ymd: ym.ymd,
-                  site: siteCode,
-                  type: typeStr || '-',
-                  desc: briefStr || '(Tanpa deskripsi)',
-                  status: statusStr
-                });
-              }
-
-              if (typeLow === 'hazard') {
-                slot.hazardActual += 1;
-                if (isSe) slot.seHazard += 1;
-                slot.leadingDetails.push({
-                  incNo: incNo,
-                  dateDisp: ym.dateDisp,
-                  ymd: ym.ymd,
-                  site: siteCode,
-                  type: 'Hazard',
-                  isSe: isSe,
-                  desc: briefStr || '(Tanpa deskripsi)',
-                  status: statusStr || 'Closed'
-                });
-              } else if (typeLow === 'undefined') {
-                slot.hazardUndefined += 1;
-                if (isSe) slot.seHazard += 1;
-                slot.leadingDetails.push({
-                  incNo: incNo,
-                  dateDisp: ym.dateDisp,
-                  ymd: ym.ymd,
-                  site: siteCode,
-                  type: 'Undefined',
-                  isSe: isSe,
-                  desc: briefStr || '(Tanpa deskripsi)',
-                  status: statusStr || 'Closed'
-                });
-              } else if (typeLow === 'near miss' || typeLow === 'nearmiss') {
-                slot.nearMiss += 1;
-                if (isSe) slot.seNearMiss += 1;
-                slot.leadingDetails.push({
-                  incNo: incNo,
-                  dateDisp: ym.dateDisp,
-                  ymd: ym.ymd,
-                  site: siteCode,
-                  type: 'Near Miss',
-                  isSe: isSe,
-                  desc: briefStr || '(Tanpa deskripsi)',
-                  status: statusStr || 'Closed'
-                });
-              } else if (typeLow === 'incident') {
-                if (conseqNum >= 1) {
-                  slot.totalIncidentShaers += 1;
-                  if (isSe) slot.seIncident += 1;
-                  const refKey = `${siteCode}_${ym.y}_${ym.m}`;
-                  if (!uploadedIncidentRefMap[refKey]) uploadedIncidentRefMap[refKey] = [];
-                  const incObj = {
-                    incNo: incNo,
-                    dateDisp: ym.dateDisp,
-                    ymd: ym.ymd,
-                    conseq: conseqRaw,
-                    isSe: isSe,
-                    desc: briefStr || '(Tanpa deskripsi)',
-                    status: statusStr,
-                    category: '',
-                    pdCost: 0
-                  };
-                  uploadedIncidentRefMap[refKey].push(incObj);
-                  slot.incidentDetails.push(incObj);
-                }
-              }
-            }
-            if (parsedCount === 0) {
-              skippedFileNotes.push(`${file.name} (0 baris SHAERS aktif ditemukan)`);
-              continue;
-            }
-            parsedFileLabels.push(`${file.name} [SHAERS: ${parsedCount} baris]`);
-          } else {
-            const colSite = findColIdx(headers, ['site'], ['site']);
-            const colPeriod = findColIdx(headers, ['period', 'date', 'incident date', 'month'], ['period', 'date', 'month']);
-            if (colSite === -1 || colPeriod === -1) {
-              skippedFileNotes.push(`${file.name} (kolom Site / Period tidak ditemukan)`);
-              continue;
-            }
-
-            const colEmpH = findColIdx(headers, ['employee hours'], ['employee hours']);
-            const colConH = findColIdx(headers, ['contractor hours'], ['contractor hours']);
-            const colOffT5 = findColIdx(headers, ['office take 5s'], ['office take 5']);
-            const colFldT5 = findColIdx(headers, ['field take 5s'], ['field take 5']);
-            const colOffSao = findColIdx(headers, ['office saos'], ['office sao']);
-            const colFldSao = findColIdx(headers, ['field saos'], ['field sao']);
-
-            let parsedCount = 0;
-            for (let r = headerIdx + 1; r < rows.length; r++) {
-              const row = rows[r];
-              if (!row || !row.length) continue;
-
-              const rawSite = String(row[colSite] || '').trim();
-              if (!rawSite || rawSite.toLowerCase().startsWith('total') || rawSite.toLowerCase().includes('inactive')) continue;
-
-              const siteCode = normalizeExcelSiteCode(rawSite);
-              if (!siteCode) continue;
-
-              const ym = parseExcelPeriodYM(row[colPeriod]);
-              if (!ym || !ym.y || !ym.m) continue;
-
-              parsedCount += 1;
-              const slot = getOrCreateSlot(siteCode, ym.y, ym.m);
-
-              if (isHoursFile) {
-                const mh = parseNumberCell(row[colEmpH]) + parseNumberCell(row[colConH]);
-                slot.manHours = (Number(slot.manHours) || 0) + mh;
-              }
-              if (isStatsFile) {
-                const t5 = parseNumberCell(row[colOffT5]) + parseNumberCell(row[colFldT5]);
-                const sao = parseNumberCell(row[colOffSao]) + parseNumberCell(row[colFldSao]);
-                slot.take5Actual = (Number(slot.take5Actual) || 0) + t5;
-                slot.saoActual = (Number(slot.saoActual) || 0) + sao;
-              }
-            }
-            if (parsedCount === 0) {
-              skippedFileNotes.push(`${file.name} (0 baris site aktif terbaca)`);
-              continue;
-            }
-            parsedFileLabels.push(`${file.name} [${isHoursFile ? 'Hours' : 'Stats'}: ${parsedCount} baris]`);
-          }
-        }
-
-        const records = Object.values(mergedMap).sort((a, b) => {
-          if (a.tahun !== b.tahun) return b.tahun - a.tahun;
-          if (a.bulan !== b.bulan) return b.bulan - a.bulan;
-          return a.site.localeCompare(b.site);
-        });
-
-        if (!records.length) {
-          statusEl.innerText = skippedFileNotes.length
-            ? `Gagal membaca file: ${skippedFileNotes.join(' | ')}`
-            : 'Format file tidak dikenali atau tidak ada baris data aktif.';
+        const rows = await readTabularFileRows(file);
+        if (!rows || rows.length < 2) {
           evt.target.value = '';
+          statusEl.innerText = `File ${file.name} kosong atau tidak memiliki baris data.`;
+          if (slotStatusEl) slotStatusEl.innerText = 'File kosong / gagal';
           return;
         }
 
+        const headers = rows[0].map(h => String(h || '').replace(/^\uFEFF/, '').trim().toLowerCase());
+
+        const isHoursFile = headers.includes('employee hours') && headers.includes('contractor hours');
+        const isSafetyStatsFile = headers.includes('office take 5s') || headers.includes('field take 5s') || headers.includes('office saos') || headers.includes('field saos');
+        const isShaersFile = headers.includes('inc no') && headers.includes('actual consequence');
+        const isMocFile = headers.includes('change number') && headers.includes('change status');
+
+        const detectedType = isHoursFile
+          ? 'man_hours'
+          : isSafetyStatsFile
+            ? 'safety_stats'
+            : isShaersFile
+              ? 'shaers_register'
+              : isMocFile
+                ? 'moc_register'
+                : 'unknown';
+
+        if (detectedType !== expectedUploadType) {
+          evt.target.value = '';
+          const detectedLabel = UPLOAD_TYPE_META[detectedType] ? UPLOAD_TYPE_META[detectedType].label : 'Format Kolom Tidak Dikenal';
+          const warnMsg = `File "${file.name}" tidak sesuai untuk jalur [${meta.label}]. Terdeteksi sebagai: ${detectedLabel}.`;
+          statusEl.innerText = warnMsg;
+          if (slotStatusEl) slotStatusEl.innerText = 'Salah jenis file!';
+          if (slotCardEl) slotCardEl.classList.remove('synced');
+          alert(warnMsg);
+          return;
+        }
+
+        if (expectedUploadType === 'man_hours') {
+          const iSite = findColIdx(headers, ['site'], ['site', 'location']);
+          const iYm = findColIdx(headers, ['year/month', 'year month', 'period', 'date'], ['month', 'period', 'date']);
+          const iEmp = findColIdx(headers, ['employee hours'], ['employee']);
+          const iCon = findColIdx(headers, ['contractor hours'], ['contractor']);
+
+          let parsedCount = 0;
+          for (let r = 1; r < rows.length; r++) {
+            const row = rows[r];
+            const siteCode = normalizeExcelSiteCode(row[iSite]);
+            const ym = parseExcelPeriodYM(row[iYm]);
+            if (!siteCode || !ym) continue;
+
+            const slot = ensureSlot(siteCode, ym.y, ym.m);
+            slot.manHours = (slot.manHours || 0) + parseNumberCell(row[iEmp]) + parseNumberCell(row[iCon]);
+            parsedCount++;
+          }
+          loadedFiles.push(`${file.name} (Man-Hours: ${parsedCount} baris)`);
+        } else if (expectedUploadType === 'safety_stats') {
+          const iSite = findColIdx(headers, ['site'], ['site', 'location']);
+          const iYm = findColIdx(headers, ['year/month', 'year month', 'period', 'date'], ['month', 'period', 'date']);
+          const iOt5 = findColIdx(headers, ['office take 5s'], ['office take']);
+          const iFt5 = findColIdx(headers, ['field take 5s'], ['field take']);
+          const iOsao = findColIdx(headers, ['office saos'], ['office sao']);
+          const iFsao = findColIdx(headers, ['field saos'], ['field sao']);
+
+          let parsedCount = 0;
+          for (let r = 1; r < rows.length; r++) {
+            const row = rows[r];
+            const siteCode = normalizeExcelSiteCode(row[iSite]);
+            const ym = parseExcelPeriodYM(row[iYm]);
+            if (!siteCode || !ym) continue;
+
+            const slot = ensureSlot(siteCode, ym.y, ym.m);
+            slot.take5Actual = (slot.take5Actual || 0) + (iOt5 >= 0 ? parseNumberCell(row[iOt5]) : 0) + (iFt5 >= 0 ? parseNumberCell(row[iFt5]) : 0);
+            slot.saoActual = (slot.saoActual || 0) + (iOsao >= 0 ? parseNumberCell(row[iOsao]) : 0) + (iFsao >= 0 ? parseNumberCell(row[iFsao]) : 0);
+            parsedCount++;
+          }
+          loadedFiles.push(`${file.name} (Safety Statistics: ${parsedCount} baris)`);
+        } else if (expectedUploadType === 'shaers_register') {
+          const iIncNo = headers.indexOf('inc no');
+          const iDate = headers.indexOf('date');
+          const iSite = headers.indexOf('site');
+          const iType = headers.indexOf('type');
+          const iConseq = headers.indexOf('actual consequence');
+          const iSe = headers.indexOf('significant event');
+          const iStatus = headers.indexOf('status');
+          const iBrief = findColIdx(headers, ['brief incident', 'brief description', 'description', 'title'], ['brief', 'desc']);
+
+          let parsedCount = 0;
+          for (let r = 1; r < rows.length; r++) {
+            const row = rows[r];
+            const siteCode = normalizeExcelSiteCode(row[iSite]);
+            const ym = parseExcelPeriodYM(row[iDate]);
+            if (!siteCode || !ym) continue;
+
+            const slot = ensureSlot(siteCode, ym.y, ym.m);
+            if (slot.hazardActual === undefined) {
+              slot.hazardActual = 0;
+              slot.hazardUndefined = 0;
+              slot.nearMiss = 0;
+              slot.seHazard = 0;
+              slot.seNearMiss = 0;
+              slot.seIncident = 0;
+              slot.openShaers = 0;
+              slot.totalIncidentShaers = 0;
+            }
+
+            const incNo = iIncNo >= 0 ? String(row[iIncNo] || '').trim() : '-';
+            const typeStr = String(row[iType] || '').trim();
+            const typeLow = typeStr.toLowerCase();
+            const conseqRaw = String(row[iConseq] || '').trim();
+            const conseqNum = parseConsequenceNum(conseqRaw);
+            const isSe = String(row[iSe] || '').trim().toLowerCase() === 'yes';
+            const statusStr = String(row[iStatus] || '').trim();
+            const statusLow = statusStr.toLowerCase();
+            const briefDesc = iBrief >= 0 ? String(row[iBrief] || '').trim() : '';
+
+            if (statusLow === 'open') {
+              slot.openShaers += 1;
+              slot.openShaersDetails.push({
+                incNo: incNo || '-',
+                dateDisp: ym.dateDisp,
+                ymd: ym.ymd,
+                site: siteCode,
+                type: typeStr || '-',
+                desc: briefDesc || '(Tanpa deskripsi)',
+                status: statusStr || 'Open'
+              });
+            }
+
+            if (typeLow === 'hazard') {
+              slot.hazardActual += 1;
+              if (isSe) slot.seHazard += 1;
+              slot.leadingDetails.push({
+                incNo: incNo || '-',
+                dateDisp: ym.dateDisp,
+                ymd: ym.ymd,
+                site: siteCode,
+                type: 'Hazard',
+                isSe: isSe,
+                desc: briefDesc || '(Tanpa deskripsi)',
+                status: statusStr || 'Open'
+              });
+            } else if (typeLow === 'undefined') {
+              slot.hazardUndefined += 1;
+              if (isSe) slot.seHazard += 1;
+              slot.leadingDetails.push({
+                incNo: incNo || '-',
+                dateDisp: ym.dateDisp,
+                ymd: ym.ymd,
+                site: siteCode,
+                type: 'Undefined',
+                isSe: isSe,
+                desc: briefDesc || '(Tanpa deskripsi)',
+                status: statusStr || 'Open'
+              });
+            } else if (typeLow === 'near miss' || typeLow === 'nearmiss') {
+              slot.nearMiss += 1;
+              if (isSe) slot.seNearMiss += 1;
+              slot.leadingDetails.push({
+                incNo: incNo || '-',
+                dateDisp: ym.dateDisp,
+                ymd: ym.ymd,
+                site: siteCode,
+                type: 'Near Miss',
+                isSe: isSe,
+                desc: briefDesc || '(Tanpa deskripsi)',
+                status: statusStr || 'Open'
+              });
+            } else if (typeLow === 'incident') {
+              if (conseqNum >= 1) {
+                slot.totalIncidentShaers += 1;
+                if (isSe) slot.seIncident += 1;
+                const refKey = `${siteCode}_${ym.y}_${ym.m}`;
+                if (!incidentRefMap[refKey]) incidentRefMap[refKey] = [];
+                const detailItem = {
+                  incNo: incNo || '-',
+                  dateDisp: ym.dateDisp,
+                  ymd: ym.ymd,
+                  site: siteCode,
+                  conseq: conseqRaw,
+                  isSe: isSe,
+                  desc: briefDesc || '(Tanpa deskripsi)',
+                  status: statusStr || 'Open',
+                  category: '',
+                  pdCost: 0
+                };
+                incidentRefMap[refKey].push(detailItem);
+                slot.incidentDetails.push(detailItem);
+              }
+            }
+            parsedCount++;
+          }
+          loadedFiles.push(`${file.name} (SHAERS Register: ${parsedCount} baris)`);
+        } else if (expectedUploadType === 'moc_register') {
+          const iChgNo = findColIdx(headers, ['change number'], ['change number']);
+          const iDept = findColIdx(headers, ['department'], ['department']);
+          const iTitle = findColIdx(headers, ['title of change request', 'title'], ['title']);
+          const iChgType = findColIdx(headers, ['change type'], ['change type']);
+          const iSites = findColIdx(headers, ['sites'], ['site']);
+          const iArea = findColIdx(headers, ['area'], ['area']);
+          const iChgStatus = findColIdx(headers, ['change status'], ['change status']);
+          const iEntered = findColIdx(headers, ['entered date'], ['entered']);
+          const iPlanDate = findColIdx(headers, ['planned implementation date', 'planned date'], ['planned']);
+          const iLowComp = findColIdx(headers, ['low complexity change', 'low complexity'], ['complexity']);
+
+          let rawMatchedRows = 0;
+          for (let r = 1; r < rows.length; r++) {
+            const row = rows[r];
+            const chgNo = iChgNo >= 0 ? String(row[iChgNo] || '').trim() : '';
+            if (!chgNo) continue;
+
+            if (iDept >= 0) {
+              const deptVal = String(row[iDept] || '').trim().toLowerCase();
+              if (!deptVal.includes('indonesia')) continue;
+            }
+
+            rawMatchedRows++;
+            const rawSitesStr = iSites >= 0 ? String(row[iSites] || '').trim() : '';
+            const rawAreaStr = iArea >= 0 ? String(row[iArea] || '').trim() : '';
+            const sourceSiteField = rawSitesStr || rawAreaStr;
+
+            const parts = sourceSiteField.split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+            const resolvedList = [];
+            parts.forEach(p => {
+              const code = normalizeExcelSiteCode(p);
+              if (code && !resolvedList.includes(code)) {
+                resolvedList.push(code);
+              }
+            });
+
+            if (resolvedList.length === 0) continue;
+
+            let targetSite = '';
+            let displayArea = rawSitesStr || rawAreaStr || '';
+
+            if (resolvedList.includes('Multi -Site') || resolvedList.length > 1) {
+              targetSite = 'Multi -Site';
+              if (!displayArea) {
+                displayArea = resolvedList.filter(c => c !== 'Multi -Site').join(', ') || 'All Sites - Indonesia';
+              }
+            } else {
+              targetSite = resolvedList[0];
+              if (!displayArea) displayArea = targetSite;
+            }
+
+            const existingCmr = mocUniqueMap[chgNo];
+            if (!existingCmr) {
+              mocUniqueMap[chgNo] = {
+                cmrNo: chgNo,
+                title: iTitle >= 0 ? String(row[iTitle] || '').trim() : '',
+                changeType: iChgType >= 0 ? String(row[iChgType] || '').trim() : '-',
+                targetSite: targetSite,
+                sites: resolvedList,
+                area: displayArea,
+                changeStatus: iChgStatus >= 0 ? String(row[iChgStatus] || '').trim() : '',
+                enteredDateRaw: iEntered >= 0 ? row[iEntered] : '',
+                planDateRaw: iPlanDate >= 0 ? row[iPlanDate] : '',
+                lowComplexity: iLowComp >= 0 ? String(row[iLowComp] || '').trim() : '-'
+              };
+            } else {
+              resolvedList.forEach(code => {
+                if (!existingCmr.sites.includes(code)) existingCmr.sites.push(code);
+              });
+              if (existingCmr.sites.includes('Multi -Site') || existingCmr.sites.length > 1) {
+                existingCmr.targetSite = 'Multi -Site';
+                if (displayArea && !existingCmr.area.includes(displayArea)) {
+                  existingCmr.area = existingCmr.area ? `${existingCmr.area}, ${displayArea}` : displayArea;
+                }
+              }
+            }
+          }
+
+          const uniqueMocList = Object.values(mocUniqueMap);
+          uniqueMocList.forEach(cmr => {
+            const stRaw = String(cmr.changeStatus || '').trim();
+            const stLow = stRaw.toLowerCase();
+            if (!stLow) return;
+
+            const ymEntered = parseExcelPeriodYM(cmr.enteredDateRaw);
+            const ymPlan = parseExcelPeriodYM(cmr.planDateRaw);
+            const ym = ymEntered || ymPlan || {
+              y: new Date().getFullYear(),
+              m: new Date().getMonth() + 1,
+              dateDisp: '-'
+            };
+            const enteredDisp = ymEntered ? ymEntered.dateDisp : (String(cmr.enteredDateRaw || '').trim() || '-');
+            const planDisp = ymPlan ? ymPlan.dateDisp : (String(cmr.planDateRaw || '').trim() || '-');
+
+            const slot = ensureSlot(cmr.targetSite, ym.y, ym.m);
+            if (slot.mocOpen === undefined) slot.mocOpen = 0;
+            if (slot.mocClose === undefined) slot.mocClose = 0;
+
+            if (stLow === 'closed' || stLow === 'rejected') {
+              slot.mocClose += 1;
+              slot.mocDetails.push({
+                cmrNo: cmr.cmrNo,
+                title: cmr.title || '(Tanpa judul)',
+                changeType: cmr.changeType || '-',
+                site: cmr.targetSite,
+                sites: cmr.sites,
+                area: cmr.area || cmr.targetSite,
+                changeStatus: stLow === 'rejected' ? 'Rejected' : 'Closed',
+                status: 'Closed',
+                enteredDate: enteredDisp,
+                plannedDate: planDisp,
+                lowComplexity: cmr.lowComplexity || '-'
+              });
+            } else {
+              slot.mocOpen += 1;
+              slot.mocDetails.push({
+                cmrNo: cmr.cmrNo,
+                title: cmr.title || '(Tanpa judul)',
+                changeType: cmr.changeType || '-',
+                site: cmr.targetSite,
+                sites: cmr.sites,
+                area: cmr.area || cmr.targetSite,
+                changeStatus: stRaw,
+                status: 'Open',
+                enteredDate: enteredDisp,
+                plannedDate: planDisp,
+                lowComplexity: cmr.lowComplexity || '-'
+              });
+            }
+          });
+
+          loadedFiles.push(`${file.name} (MOC Indonesia: ${uniqueMocList.length} unik dari ${rawMatchedRows} baris)`);
+        }
+
+        const records = Object.values(mergedMap).sort((a, b) => a.site.localeCompare(b.site) || (a.tahun * 100 + a.bulan) - (b.tahun * 100 + b.bulan));
+        evt.target.value = '';
+
+        if (records.length === 0) {
+          statusEl.innerText = 'Tidak ditemukan baris dengan Site & Periode yang valid di file tersebut.';
+          if (slotStatusEl) slotStatusEl.innerText = '0 baris valid';
+          return;
+        }
+
+        uploadedIncidentRefMap = incidentRefMap;
         pendingBatchRecords = records;
-        statusEl.innerText = `Terbaca ${records.length} record (${parsedFileLabels.join(', ')})${skippedFileNotes.length ? ' • Dilewati: ' + skippedFileNotes.join(', ') : ''}. Menunggu konfirmasi...`;
-        openUploadPreviewModal(parsedFileLabels.length ? parsedFileLabels.join(' + ') : files.map(f => f.name).join(' + '), records);
-        evt.target.value = '';
+        pendingUploadType = expectedUploadType;
+        pendingHasMocUpload = (expectedUploadType === 'moc_register');
+
+        statusEl.innerText = `Validasi [${meta.short}]: ${records.length} kombinasi Site × Periode siap dikonfirmasi.`;
+        if (slotStatusEl) slotStatusEl.innerText = `Siap konfirmasi (${records.length} periode)`;
+        openUploadPreviewModal(records, loadedFiles, expectedUploadType);
       } catch (err) {
-        statusEl.innerText = 'Gagal membaca file: ' + err.message;
         evt.target.value = '';
+        statusEl.innerText = 'Gagal membaca file: ' + err.message;
+        if (slotStatusEl) slotStatusEl.innerText = 'Error membaca file';
       }
     }
 
-    function openUploadPreviewModal(fileNamesLabel, records) {
-      document.getElementById('modalFileSubtitle').innerText = `File terdeteksi: ${fileNamesLabel}`;
+    function openUploadPreviewModal(records, loadedFiles, uploadType) {
+      const meta = UPLOAD_TYPE_META[uploadType] || { label: 'Data HSEQ & MOC', scopeNote: '' };
+      document.getElementById('modalPreviewTitle').innerText = `VALIDASI PRA-UPLOAD — ${meta.label.toUpperCase()}`;
+      document.getElementById('modalFileSubtitle').innerText = `File Sumber: ${loadedFiles.join(' | ')}`;
+      document.getElementById('modalUploadScopeNote').innerText = meta.scopeNote;
 
-      const totRec = records.length;
-      const totHaz = records.reduce((s, r) => s + (Number(r.hazardActual) || 0) + (Number(r.hazardUndefined) || 0), 0);
-      const totNm = records.reduce((s, r) => s + (Number(r.nearMiss) || 0), 0);
-      const totOpen = records.reduce((s, r) => s + (Number(r.openShaers) || 0), 0);
-      const totInc = records.reduce((s, r) => s + (Number(r.totalIncidentShaers) || 0), 0);
-      const totMocOpen = records.reduce((s, r) => s + (Number(r.mocOpen) || 0), 0);
-      const totMocClose = records.reduce((s, r) => s + (Number(r.mocClose) || 0), 0);
+      const sites = Array.from(new Set(records.map(r => r.site))).sort();
+      const years = Array.from(new Set(records.map(r => r.tahun))).sort((a, b) => a - b);
 
-      document.getElementById('mKpiRecords').innerText = totRec.toLocaleString('id-ID');
-      document.getElementById('mKpiHazard').innerText = totHaz.toLocaleString('id-ID');
-      document.getElementById('mKpiNmOpen').innerText = `${totNm.toLocaleString('id-ID')} / ${totOpen.toLocaleString('id-ID')}`;
-      document.getElementById('mKpiIncident').innerText = `${totInc.toLocaleString('id-ID')} / MOC (${totMocOpen} | ${totMocClose})`;
+      const fSite = document.getElementById('modalFilterSite');
+      fSite.innerHTML = `<option value="ALL">Semua Site (${sites.length} Site)</option>` +
+        sites.map(s => `<option value="${s}">${SITE_DISPLAY_LABELS[s] || s}</option>`).join('');
 
-      const uniqueSites = Array.from(new Set(records.map(r => r.site))).sort();
-      const uniqueYears = Array.from(new Set(records.map(r => r.tahun))).sort((a, b) => b - a);
-
-      const sSel = document.getElementById('modalFilterSite');
-      sSel.innerHTML = `<option value="ALL">Semua Site (${uniqueSites.length} Entitas)</option>` +
-        uniqueSites.map(s => `<option value="${s}">${SITE_DISPLAY_LABELS[s] || s}</option>`).join('');
-
-      const ySel = document.getElementById('modalFilterYear');
-      ySel.innerHTML = `<option value="ALL">Semua Tahun (${uniqueYears.length} Tahun)</option>` +
-        uniqueYears.map(y => `<option value="${y}">${y}</option>`).join('');
+      const fYear = document.getElementById('modalFilterYear');
+      fYear.innerHTML = `<option value="ALL">Semua Tahun</option>` +
+        years.map(y => `<option value="${y}">${y}</option>`).join('');
 
       renderModalPreviewTable();
       document.getElementById('uploadPreviewModal').classList.add('open');
@@ -4540,50 +4767,62 @@
 
     function closeUploadPreviewModal() {
       document.getElementById('uploadPreviewModal').classList.remove('open');
-      pendingBatchRecords = [];
-      pendingHasMocUpload = false;
-      document.getElementById('excelParseStatus').innerText = 'Unggahan dibatalkan oleh pengguna.';
     }
 
-    function fmtCell(val) {
-      if (val === '' || val === null || val === undefined) return '<span class="val-empty">-</span>';
-      return Number(val).toLocaleString('id-ID');
+    function fmtNumOrDash(v) {
+      if (v === undefined || v === null) return '<span class="val-empty">-</span>';
+      return Number(v).toLocaleString('id-ID');
     }
 
     function renderModalPreviewTable() {
-      const fSite = document.getElementById('modalFilterSite').value;
-      const fYear = document.getElementById('modalFilterYear').value;
+      const selSite = document.getElementById('modalFilterSite').value;
+      const selYear = document.getElementById('modalFilterYear').value;
 
       const filtered = pendingBatchRecords.filter(r => {
-        if (fSite !== 'ALL' && r.site !== fSite) return false;
-        if (fYear !== 'ALL' && String(r.tahun) !== fYear) return false;
+        if (selSite !== 'ALL' && r.site !== selSite) return false;
+        if (selYear !== 'ALL' && String(r.tahun) !== selYear) return false;
         return true;
       });
 
+      const totHaz = filtered.reduce((s, r) => s + (r.hazardActual || 0) + (r.hazardUndefined || 0), 0);
+      const totNm = filtered.reduce((s, r) => s + (r.nearMiss || 0), 0);
+      const totOpen = filtered.reduce((s, r) => s + (r.openShaers || 0), 0);
+      const totInc = filtered.reduce((s, r) => s + (r.totalIncidentShaers || 0), 0);
+      const totMocO = filtered.reduce((s, r) => s + (r.mocOpen || 0), 0);
+      const totMocC = filtered.reduce((s, r) => s + (r.mocClose || 0), 0);
+
+      document.getElementById('mKpiRecords').innerText = filtered.length.toLocaleString('id-ID');
+      document.getElementById('mKpiHazard').innerText = totHaz.toLocaleString('id-ID');
+      document.getElementById('mKpiNmOpen').innerText = `${totNm.toLocaleString('id-ID')} / ${totOpen.toLocaleString('id-ID')}`;
+      document.getElementById('mKpiIncident').innerText = `${totInc.toLocaleString('id-ID')} / ${totMocO}O | ${totMocC}C`;
       document.getElementById('modalRowCountInfo').innerText = `Menampilkan ${filtered.length} dari ${pendingBatchRecords.length} baris`;
 
       const tbody = document.getElementById('modalPreviewTbody');
       tbody.innerHTML = filtered.map((r, idx) => {
-        const incVal = Number(r.totalIncidentShaers) || 0;
-        const incHtml = incVal > 0 ? `<span class="inc-alert-pill">${incVal}</span>` : fmtCell(r.totalIncidentShaers);
-        const mocHtml = (r.mocOpen !== '' || r.mocClose !== '')
-          ? `<b>${Number(r.mocOpen || 0)}</b> / <b>${Number(r.mocClose || 0)}</b>`
+        const incCell = (r.totalIncidentShaers !== undefined && r.totalIncidentShaers > 0)
+          ? `<span class="inc-alert-pill">${r.totalIncidentShaers}</span>`
+          : fmtNumOrDash(r.totalIncidentShaers);
+
+        const mocCell = (r.mocOpen !== undefined || r.mocClose !== undefined)
+          ? `<span style="color:#C2410C;font-weight:800;">${r.mocOpen || 0}</span> / <span style="color:#155377;font-weight:800;">${r.mocClose || 0}</span>`
           : '<span class="val-empty">-</span>';
+
+        const fy28Tag = (r.tahun * 100 + r.bulan) >= 202710 ? '<span class="fy28-pill">FY 28</span>' : '';
 
         return `
           <tr>
             <td>${idx + 1}</td>
-            <td><span class="site-pill">${r.site}</span></td>
-            <td><b>${MONTH_LABELS_ID[r.bulan] || r.bulan} ${r.tahun}</b></td>
-            <td class="num">${fmtCell(r.hazardActual)}</td>
-            <td class="num">${fmtCell(r.hazardUndefined)}</td>
-            <td class="num">${fmtCell(r.nearMiss)}</td>
-            <td class="num">${incHtml}</td>
-            <td class="num">${mocHtml}</td>
-            <td class="num">${fmtCell(r.openShaers)}</td>
-            <td class="num">${fmtCell(r.take5Actual)}</td>
-            <td class="num">${fmtCell(r.saoActual)}</td>
-            <td class="num">${fmtCell(r.manHours)}</td>
+            <td><span class="site-pill">${escapeHtml(r.site)}</span></td>
+            <td><b>${MONTH_LABELS_ID[r.bulan] || r.bulan} ${r.tahun}</b>${fy28Tag}</td>
+            <td class="num">${fmtNumOrDash(r.hazardActual)}</td>
+            <td class="num">${fmtNumOrDash(r.hazardUndefined)}</td>
+            <td class="num">${fmtNumOrDash(r.nearMiss)}</td>
+            <td class="num">${incCell}</td>
+            <td class="num">${mocCell}</td>
+            <td class="num">${fmtNumOrDash(r.openShaers)}</td>
+            <td class="num">${fmtNumOrDash(r.take5Actual)}</td>
+            <td class="num">${fmtNumOrDash(r.saoActual)}</td>
+            <td class="num">${fmtNumOrDash(r.manHours)}</td>
           </tr>
         `;
       }).join('');
@@ -4591,12 +4830,14 @@
 
     async function confirmUploadBatch() {
       if (!pendingBatchRecords.length) return;
-      const btnConfirm = document.getElementById('btnConfirmBatchUpload');
+      const btn = document.getElementById('btnConfirmBatchUpload');
       const statusEl = document.getElementById('excelParseStatus');
       const toast = document.getElementById('toast');
+      const activeType = pendingUploadType;
+      const meta = UPLOAD_TYPE_META[activeType] || { short: 'Upload' };
 
-      btnConfirm.disabled = true;
-      btnConfirm.innerText = 'Menyimpan ke Database...';
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan ke Database...';
 
       try {
         const res = await fetch(API_URL, {
@@ -4604,103 +4845,124 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'batchMerge',
-            inputBy: document.getElementById('inBy').value || 'HSEQ Admin',
-            replaceAllMoc: pendingHasMocUpload,
+            uploadType: activeType,
+            replaceMocSnapshot: activeType === 'moc_register' || pendingHasMocUpload,
+            inputBy: document.getElementById('inBy').value || 'Upload_Export_1Indonesia',
             records: pendingBatchRecords
           })
         });
         const json = await res.json();
 
-        document.getElementById('uploadPreviewModal').classList.remove('open');
-
+        closeUploadPreviewModal();
         if (json.status === 'success') {
-          statusEl.innerText = `Selesai! ${json.message}`;
+          statusEl.innerText = `[${meta.short}] ${json.message}`;
           toast.style.color = '#15803D';
-          toast.innerText = json.message;
+          toast.innerText = `[${meta.short}] ${json.message}`;
+
+          const slotCardEl = document.getElementById(`slotCard_${activeType}`);
+          const slotStatusEl = document.getElementById(`slotStatus_${activeType}`);
+          if (slotCardEl) slotCardEl.classList.add('synced');
+          if (slotStatusEl) slotStatusEl.innerText = `✓ Tersinkron (${pendingBatchRecords.length} periode)`;
 
           if (json.pendingIncidents) {
             syncPendingQueueDropdown(json.pendingIncidents);
           }
 
-          pendingBatchRecords = [];
-          pendingHasMocUpload = false;
+          if (activeType === 'shaers_register') {
+            const firstWithInc = pendingBatchRecords.find(r => (r.totalIncidentShaers || 0) > 0);
+            if (firstWithInc) {
+              document.getElementById('inSite').value = firstWithInc.site;
+              document.getElementById('inTahun').value = firstWithInc.tahun;
+              document.getElementById('inBulan').value = firstWithInc.bulan;
+              await recallSiteData(false);
+            } else {
+              await recallSiteData(true);
+            }
+          }
+
           isFirstLoad = true;
           await fetchDashboardData();
-
-          if (dbPendingState.activeQueue && dbPendingState.activeQueue.length > 0) {
-            const first = dbPendingState.activeQueue[0];
-            document.getElementById('inSite').value = first.site;
-            document.getElementById('inTahun').value = first.tahun;
-            document.getElementById('inBulan').value = first.bulan;
-            await recallSiteData(false);
-          } else {
-            await recallSiteData(false);
-          }
         } else {
-          statusEl.innerText = 'Gagal menyimpan batch: ' + (json.message || 'Unknown error');
+          statusEl.innerText = 'Gagal menyimpan batch: ' + json.message;
         }
       } catch (err) {
+        closeUploadPreviewModal();
         statusEl.innerText = 'Error koneksi saat menyimpan batch: ' + err.message;
       } finally {
-        btnConfirm.disabled = false;
-        btnConfirm.innerText = 'Simpan & Sinkronkan ke Database';
+        btn.disabled = false;
+        btn.innerText = 'Simpan & Sinkronkan ke Database';
       }
     }
 
     async function submitForm() {
-      const { counts, allocated, totalPdLossRupiah } = getCurrentSplitSummary();
-      const bogged = Number(document.getElementById('inBoggedCount').value || 0);
-      const misfire = Number(document.getElementById('inMisfireCount').value || 0);
-
-      if (activeTargetIncidentTotal > 0 && allocated !== activeTargetIncidentTotal) {
-        alert(`Total Action kategori (${allocated}) belum sama dengan Total Incident SHAERS (${activeTargetIncidentTotal}).\nSilakan pilih kategori pada setiap baris INC terlebih dahulu.`);
-        return;
-      }
-
-      const hasTri = (counts.Fatality + counts.LWC + counts.RWC + counts.MTC) > 0;
-      if (hasTri && !document.getElementById('inLastTriDate').value) {
-        alert('Mohon isi Tanggal Kejadian TRI (RWC/MTC/LWC/Fatality) untuk perhitungan Free TRI Days otomatis.');
-        return;
-      }
-      if (bogged > 0 && !document.getElementById('inLastBoggedDate').value) {
-        alert('Mohon isi Tanggal Kejadian Bogged MPU.');
-        return;
-      }
-      if (misfire > 0 && !document.getElementById('inLastMisfireDate').value) {
-        alert('Mohon isi Tanggal Kejadian Misfire.');
-        return;
-      }
-
       const btn = document.getElementById('btnSubmit');
       const toast = document.getElementById('toast');
+
+      const site = document.getElementById('inSite').value;
+      const tahun = Number(document.getElementById('inTahun').value);
+      const bulan = Number(document.getElementById('inBulan').value);
+
+      const { counts, allocated, totalPdLossRupiah } = getCurrentSplitSummary();
+
+      if (activeTargetIncidentTotal > 0 && allocated !== activeTargetIncidentTotal) {
+        toast.style.color = '#DC2626';
+        toast.innerText = `Validasi Gagal: Anda baru menentukan kategori untuk ${allocated} dari ${activeTargetIncidentTotal} Incident SHAERS. Pastikan setiap INC sudah dipilih kategorinya.`;
+        return;
+      }
+
+      const boggedCount = Number(document.getElementById('inBoggedCount').value || 0);
+      const misfireCount = Number(document.getElementById('inMisfireCount').value || 0);
+      const hasTri = (counts.Fatality + counts.LWC + counts.RWC + counts.MTC) > 0;
+
+      const lastTriDate = document.getElementById('inLastTriDate').value;
+      const lastBoggedDate = document.getElementById('inLastBoggedDate').value;
+      const lastMisfireDate = document.getElementById('inLastMisfireDate').value;
+
+      if (hasTri && !lastTriDate) {
+        toast.style.color = '#DC2626';
+        toast.innerText = 'Validasi Gagal: Tanggal kejadian TRI (RWC/MTC/LWC/Fatality) wajib diisi untuk menghitung ulang Free TRI Days.';
+        return;
+      }
+      if (boggedCount > 0 && !lastBoggedDate) {
+        toast.style.color = '#DC2626';
+        toast.innerText = 'Validasi Gagal: Tanggal kejadian Bogged MPU wajib diisi untuk menghitung ulang Free Bogged MPU.';
+        return;
+      }
+      if (misfireCount > 0 && !lastMisfireDate) {
+        toast.style.color = '#DC2626';
+        toast.innerText = 'Validasi Gagal: Tanggal kejadian Misfire wajib diisi untuk menghitung ulang Free Misfire Day.';
+        return;
+      }
+
       btn.disabled = true;
       toast.style.color = '#155377';
-      toast.innerText = 'Menyimpan data site ke Database & menyinkronkan Nasional...';
+      toast.innerText = 'Menyimpan data & menyinkronkan ke Database...';
 
+      const val = (id) => document.getElementById(id).value;
       const payload = {
-        site: document.getElementById('inSite').value,
-        bulan: Number(document.getElementById('inBulan').value),
-        tahun: Number(document.getElementById('inTahun').value),
-        inputBy: document.getElementById('inBy').value || 'HSEQ Admin',
-        take5Target: document.getElementById('inT5T').value,
-        saoTarget: document.getElementById('inSaoT').value,
-        ripitTarget: document.getElementById('inRipT').value,
-        ripitActual: document.getElementById('inRipA').value,
-        lccvTarget: document.getElementById('inLccvT').value,
-        gembaTarget: document.getElementById('inGembaT').value,
-        gembaActual: document.getElementById('inGembaA').value,
-        ccvPct: document.getElementById('inCcv').value,
-        mrmPct: document.getElementById('inMrm').value,
-        auditPct: document.getElementById('inAudit').value,
-        hazReceived: document.getElementById('inHazR').value,
-        hazComm: document.getElementById('inHazC').value,
-        envInspPct: document.getElementById('inEnvPct').value,
-        airM3: document.getElementById('inAir').value,
-        solarKL: document.getElementById('inSolar').value,
-        listrikMWh: document.getElementById('inListrik').value,
-        co2Ton: document.getElementById('inCo2').value,
-        limbahB3: document.getElementById('inB3').value,
-        spillIncident: document.getElementById('inSpill').value,
+        site,
+        tahun,
+        bulan,
+        inputBy: val('inBy') || 'Open_Access',
+        take5Target: val('inT5T'),
+        saoTarget: val('inSaoT'),
+        ripitTarget: val('inRipT'),
+        ripitActual: val('inRipA'),
+        lccvTarget: val('inLccvT'),
+        gembaTarget: val('inGembaT'),
+        gembaActual: val('inGembaA'),
+        ccvPct: val('inCcv'),
+        mrmPct: val('inMrm'),
+        auditPct: val('inAudit'),
+        hazReceived: val('inHazR'),
+        hazComm: val('inHazC'),
+        envInspPct: val('inEnvPct'),
+        airM3: val('inAir'),
+        solarKL: val('inSolar'),
+        listrikMWh: val('inListrik'),
+        co2Ton: val('inCo2'),
+        limbahB3: val('inB3'),
+        spillIncident: val('inSpill'),
         fatality: counts.Fatality,
         lwc: counts.LWC,
         rwi: counts.RWC,
@@ -4709,19 +4971,19 @@
         propertyDamage: counts.PD,
         propertyDamageLoss: totalPdLossRupiah,
         incidentDetails: currentActiveIncidentList,
-        boggedMpu: bogged,
-        misfireCount: misfire,
-        lastTriDate: document.getElementById('inLastTriDate').value,
-        lastBoggedDate: document.getElementById('inLastBoggedDate').value,
-        lastMisfireDate: document.getElementById('inLastMisfireDate').value,
-        lostDays: document.getElementById('inLd').value,
-        overdueInv: document.getElementById('inOverdue').value,
-        crudeMorb: document.getElementById('inCrude').value,
-        morbFreq: document.getElementById('inMorbF').value,
-        absSeverity: document.getElementById('inAbsS').value,
-        spellSeverity: document.getElementById('inSpellS').value,
-        pakRate: document.getElementById('inPak').value,
-        workability: document.getElementById('inWork').value
+        boggedMpu: val('inBoggedCount'),
+        misfireCount: val('inMisfireCount'),
+        lastTriDate: lastTriDate,
+        lastBoggedDate: lastBoggedDate,
+        lastMisfireDate: lastMisfireDate,
+        lostDays: val('inLd'),
+        overdueInv: val('inOverdue'),
+        crudeMorb: val('inCrude'),
+        morbFreq: val('inMorbF'),
+        absSeverity: val('inAbsS'),
+        spellSeverity: val('inSpellS'),
+        pakRate: val('inPak'),
+        workability: val('inWork')
       };
 
       try {
@@ -4731,24 +4993,19 @@
           body: JSON.stringify(payload)
         });
         const json = await res.json();
-        toast.style.color = json.status === 'success' ? '#15803D' : '#DC2626';
-        toast.innerText = json.message;
-
         if (json.status === 'success') {
+          toast.style.color = '#15803D';
+          toast.innerText = json.message;
+          setInputHighlight(false);
           if (json.pendingIncidents) {
             syncPendingQueueDropdown(json.pendingIncidents);
           }
-          await fetchDashboardData();
-
-          if (dbPendingState.activeQueue && dbPendingState.activeQueue.length > 0) {
-            const nextP = dbPendingState.activeQueue[0];
-            document.getElementById('inSite').value = nextP.site;
-            document.getElementById('inTahun').value = nextP.tahun;
-            document.getElementById('inBulan').value = nextP.bulan;
-            await recallSiteData(false);
-          } else {
-            await recallSiteData(false);
-          }
+          await recallSiteData(true);
+          isFirstLoad = true;
+          fetchDashboardData();
+        } else {
+          toast.style.color = '#DC2626';
+          toast.innerText = 'Gagal: ' + json.message;
         }
       } catch (err) {
         toast.style.color = '#DC2626';
