@@ -208,6 +208,15 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      position: relative;
+    }
+    .chart-title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 4px;
+      min-height: 22px;
     }
     .chart-title {
       text-align: center;
@@ -215,6 +224,32 @@
       font-weight: 700;
       color: #1E293B;
       margin-bottom: 4px;
+    }
+    .chart-title-bar .chart-title {
+      margin-bottom: 0;
+      padding: 0 32px;
+    }
+    .chart-more-btn {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #F1F5F9;
+      border: 1px solid #94A3B8;
+      color: var(--navy);
+      font-weight: 900;
+      font-size: 0.85rem;
+      line-height: 1;
+      padding: 3px 8px 5px;
+      border-radius: 5px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: all 0.15s ease;
+    }
+    .chart-more-btn:hover {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #FFFFFF;
     }
     .chart-wrap { position: relative; height: 185px; width: 100%; }
     .chart-wrap.tall { height: 230px; }
@@ -458,7 +493,7 @@
       margin-top: 10px;
     }
 
-    /* CUSTOM MODAL VALIDASI & POP-UP DETAIL KPI (TEMA NAVY BLUE & ORANGE) */
+    /* CUSTOM MODAL VALIDASI & POP-UP DETAIL KPI / MOC (TEMA NAVY BLUE & ORANGE) */
     .hseq-modal-backdrop {
       display: none;
       position: fixed;
@@ -474,7 +509,7 @@
     .hseq-modal-card {
       background: #FFFFFF;
       width: 100%;
-      max-width: 1120px;
+      max-width: 1180px;
       max-height: 90vh;
       border-radius: 10px;
       overflow: hidden;
@@ -484,7 +519,7 @@
       border: 1px solid #CBD5E1;
     }
     .hseq-modal-card.compact {
-      max-width: 880px;
+      max-width: 1040px;
     }
     .hseq-modal-header {
       background: var(--navy);
@@ -573,7 +608,7 @@
       border: 1px solid #CBD5E1;
       border-radius: 8px;
       overflow: auto;
-      max-height: 360px;
+      max-height: 390px;
     }
     .modal-table {
       width: 100%;
@@ -620,6 +655,17 @@
       border-radius: 12px;
       white-space: nowrap;
     }
+    .multisite-pill {
+      display: inline-block;
+      background: #FFF7ED;
+      color: #C2410C;
+      border: 1px solid #FDBA74;
+      font-weight: 800;
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 10px;
+      margin-bottom: 3px;
+    }
     .status-open-pill {
       display: inline-block;
       background: #FEF3C7;
@@ -630,6 +676,15 @@
       padding: 2px 8px;
       border-radius: 12px;
       white-space: nowrap;
+    }
+    .moc-link {
+      color: #155377;
+      font-weight: 800;
+      text-decoration: underline;
+      white-space: nowrap;
+    }
+    .moc-link:hover {
+      color: #F37021;
     }
     .inc-alert-pill {
       display: inline-block;
@@ -856,7 +911,13 @@
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">Open Action On Shaers</div><div class="chart-wrap"><canvas id="c_lead_open_act"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Overdue Investigation</div><div class="chart-wrap"><canvas id="c_lead_overdue"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">MOC Status</div><div class="chart-wrap"><canvas id="c_lead_moc"></canvas></div></div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title">MOC Status</div>
+            <button type="button" class="chart-more-btn" onclick="openMocDetailModal()" title="Lihat daftar MOC Open & Filter per Site">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lead_moc"></canvas></div>
+        </div>
         <div class="chart-card"><div class="chart-title">Hazard Alert</div><div class="chart-wrap"><canvas id="c_saf_hazalert"></canvas></div></div>
       </div>
 
@@ -1025,13 +1086,13 @@
           <div class="field"><label>Nama Penginput</label><input type="text" id="inBy" placeholder="Contoh: Fadli"></div>
         </div>
 
-        <!-- PANEL UPLOAD OTOMATIS FILE EXPORT SHAERS (1 INDONESIA) -->
+        <!-- PANEL UPLOAD OTOMATIS FILE EXPORT SHAERS & MOC (1 INDONESIA) -->
         <div class="excel-box">
           <div style="font-weight:700;color:#0F2537;font-size:0.9rem;margin-bottom:4px;">
-            Upload Otomatis Export SHAERS (.csv / .xlsx / .xls) — 1 INDONESIA (Man-Hours, Take5, SAO, Hazard, NM &amp; Incident)
+            Upload Otomatis Export SHAERS &amp; MOC (.csv / .xlsx / .xls) — 1 INDONESIA
           </div>
           <div style="font-size:0.8rem;color:#475569;margin-bottom:10px;">
-            Anda dapat memilih <b>1 hingga 3 file sekaligus</b> (<code>Hours_Worked</code>, <code>Safety_Statistics__SAO_&amp;_Take5</code>, dan <code>SHAERS Export</code>). Sistem otomatis memfilter data aktif, menghitung Hazard, Undefined, Near Miss, SE, Open SHAERS, serta Total Incident per site &amp; bulan.
+            Anda dapat memilih <b>1 hingga 4 file sekaligus</b> (<code>Hours_Worked</code>, <code>Safety_Statistics__SAO_&amp;_Take5</code>, <code>SHAERS Export</code>, dan <code>All_Changes / MOC Export</code>). Sistem otomatis memfilter <b>Department = Indonesia</b>, menghapus duplikat <code>Change Number</code>, menghitung <b>MOC Close</b> (<code>Rejected</code> + <code>Closed</code>), serta merinci <b>MOC Open</b> per status &amp; site.
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
             <input type="file" id="excelAutoFile" accept=".xlsx,.xls,.csv" multiple onchange="handleExcelUpload(event)" style="font-size:0.84rem;">
@@ -1117,12 +1178,10 @@
           <div class="field"><label>Spill Incident</label><input type="number" id="inSpill"></div>
         </div>
 
-        <div class="form-sec-title">4. Investigasi, MOC &amp; Health Performance</div>
+        <div class="form-sec-title">4. Investigasi &amp; Health Performance</div>
         <div class="form-grid">
           <div class="field"><label>Lost Days</label><input type="number" id="inLd"></div>
           <div class="field"><label>Overdue Investigation</label><input type="number" id="inOverdue"></div>
-          <div class="field"><label>MOC Open</label><input type="number" id="inMocO"></div>
-          <div class="field"><label>MOC Close</label><input type="number" id="inMocC"></div>
           <div class="field"><label>Crude Morbidity (%)</label><input type="number" id="inCrude"></div>
           <div class="field"><label>Morbidity Freq. Rate</label><input type="number" id="inMorbF"></div>
           <div class="field"><label>Absence Severity Rate</label><input type="number" id="inAbsS"></div>
@@ -1142,7 +1201,7 @@
     <div class="hseq-modal-card">
       <div class="hseq-modal-header">
         <div>
-          <h3>VALIDASI PRA-UPLOAD DATA HSEQ (1 INDONESIA)</h3>
+          <h3>VALIDASI PRA-UPLOAD DATA HSEQ &amp; MOC (1 INDONESIA)</h3>
           <small id="modalFileSubtitle">File: -</small>
         </div>
         <button type="button" class="hseq-modal-close" onclick="closeUploadPreviewModal()" title="Tutup">×</button>
@@ -1163,7 +1222,7 @@
             <div class="modal-kpi-val" id="mKpiNmOpen">0</div>
           </div>
           <div class="modal-kpi-box accent">
-            <div class="modal-kpi-label">Total Incident (Conseq ≥ 1)</div>
+            <div class="modal-kpi-label">Incident / MOC (Open | Close)</div>
             <div class="modal-kpi-val" id="mKpiIncident">0</div>
           </div>
         </div>
@@ -1190,8 +1249,8 @@
                 <th class="num">Undef.</th>
                 <th class="num">Near Miss</th>
                 <th class="num">Incident</th>
-                <th class="num">SE (H/NM/I)</th>
-                <th class="num">Open</th>
+                <th class="num">MOC (O / C)</th>
+                <th class="num">Open SHAERS</th>
                 <th class="num">Take 5</th>
                 <th class="num">SAO</th>
                 <th class="num">Man-Hours</th>
@@ -1204,7 +1263,7 @@
 
       <div class="hseq-modal-footer">
         <div class="modal-note">
-          Jika terdapat <b>Incident ≥ 1</b>, setelah simpan panel pembagian kategori per-INC akan terbuka otomatis.
+          Data <b>MOC Open</b> akan ditampilkan secara akumulatif lintas tahun, sedangkan <b>MOC Close</b> mengikuti filter periode.
         </div>
         <div style="display:flex;gap:10px;">
           <button type="button" class="btn-modal-cancel" onclick="closeUploadPreviewModal()">Batal</button>
@@ -1214,7 +1273,7 @@
     </div>
   </div>
 
-  <!-- MODAL DETAIL KPI (FREE TRI DAYS, OPEN SHAERS, OPEN LCCV & INSIDEN LAMA) -->
+  <!-- MODAL DETAIL KPI & LIST MOC OPEN -->
   <div id="kpiDetailModal" class="hseq-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeKpiDetailModal()">
     <div class="hseq-modal-card compact">
       <div class="hseq-modal-header">
@@ -1257,7 +1316,10 @@
       'PSG': 'PSG - PSG',
       'NHM': 'NHM - NHM',
       'Rinjani': 'Rinjani',
-      'Bakan': 'Bakan'
+      'Bakan': 'Bakan',
+      'BSI Tujuh Bukit': 'BSI Tujuh Bukit',
+      'DNAP': 'DNAP',
+      'Multi -Site': 'Multi -Site (Lintas Lokasi)'
     };
 
     const SITE_ALIAS_MAP_FE = {
@@ -1279,15 +1341,49 @@
       'psg id': 'PSG', 'psg': 'PSG',
       'nhm id': 'NHM', 'nhm': 'NHM',
       'rinjani id': 'Rinjani', 'rinjani': 'Rinjani',
-      'bakan': 'Bakan'
+      'bakan': 'Bakan',
+      'bsi tujuh bukit': 'BSI Tujuh Bukit',
+      'dnap': 'DNAP',
+      'multi -site': 'Multi -Site',
+      'multi-site': 'Multi -Site',
+      'multi site': 'Multi -Site'
     };
 
     const EXCLUDED_SITE_KEYS_FE = new Set(['east kalimantan', 'south kalimantan']);
     const MONTH_LABELS_ID = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const MONTH_NAMES_EN_MAP = {
+      jan: 1, january: 1, januari: 1,
+      feb: 2, february: 2, februari: 2,
+      mar: 3, march: 3, maret: 3,
+      apr: 4, april: 4,
+      may: 5, mei: 5,
+      jun: 6, june: 6, juni: 6,
+      jul: 7, july: 7, juli: 7,
+      aug: 8, august: 8, agustus: 8, agu: 8,
+      sep: 9, sept: 9, september: 9,
+      oct: 10, october: 10, oktober: 10, okt: 10,
+      nov: 11, november: 11,
+      dec: 12, december: 12, desember: 12, des: 12
+    };
+
     const STACK_PALETTE = [
       '#3B82F6', '#EF4444', '#F59E0B', '#10B981', '#F97316',
       '#06B6D4', '#8B5CF6', '#EC4899', '#84CC16', '#14B8A6',
       '#6366F1', '#EAB308', '#64748B', '#0EA5E9', '#D946EF'
+    ];
+
+    // Palet warna lembut (soft & nyaman di mata) bertema Navy, Orange, Soft Green & Grey untuk MOC Open
+    const MOC_SOFT_PALETTE = [
+      '#F6AD7B', // Soft Warm Orange
+      '#7BC496', // Soft Sage Green
+      '#94A3B8', // Soft Cool Grey
+      '#7FA8C9', // Soft Steel Navy
+      '#FBCBA4', // Soft Peach Apricot
+      '#A8DFB9', // Soft Mint Green
+      '#CBD5E1', // Soft Silver Grey
+      '#A7C7E7', // Soft Powder Blue
+      '#E6B89C', // Soft Terracotta Sand
+      '#B5EAD7'  // Soft Seafoam
     ];
 
     const charts = {};
@@ -1297,6 +1393,7 @@
     let isFirstLoad = true;
     let detectedYears = [];
     let pendingBatchRecords = [];
+    let pendingHasMocUpload = false;
     let uploadedIncidentRefMap = {};
     let dbPendingState = { activeQueue: [], legacyGroup: { label: 'Insiden Lama (2011 – 2021)', periodCount: 0, totalCases: 0, items: [] } };
     let activeTargetIncidentTotal = 0;
@@ -1528,13 +1625,13 @@
     function buildDummyDashboardPayload(sitesParam, range, fyYearParam, quarter, month) {
       const dummyYears = [2022, 2023, 2024, 2025, 2026];
       const fyYear = (fyYearParam && dummyYears.includes(Number(fyYearParam))) ? Number(fyYearParam) : 2026;
-      const allSites = ['SMO', 'BMO', 'MTB', 'BSS', 'Baleh Dam', 'GMO', 'MSM', 'LMO', 'KJA'];
+      const allSites = ['SMO', 'BMO', 'MTB', 'BSS', 'Baleh Dam', 'GMO', 'MSM', 'LMO', 'KJA', 'Multi -Site'];
       const isAllIndo = (sitesParam === 'INDONESIA' || !sitesParam);
       const activeSites = isAllIndo ? allSites : sitesParam.split(',').map(s => s.trim()).filter(Boolean);
 
       const siteWeights = {
         'MTB': 1.55, 'BMO': 1.30, 'SMO': 1.18, 'MSM': 1.05,
-        'GMO': 0.92, 'BSS': 0.85, 'Baleh Dam': 0.78, 'LMO': 0.42, 'KJA': 0.35
+        'GMO': 0.92, 'BSS': 0.85, 'Baleh Dam': 0.78, 'LMO': 0.42, 'KJA': 0.35, 'Multi -Site': 0.50
       };
       const sumWeight = activeSites.reduce((s, c) => s + (siteWeights[c] || 0.6), 0);
 
@@ -1546,7 +1643,6 @@
         { y: fyYear, m: 7 }, { y: fyYear, m: 8 }, { y: fyYear, m: 9 }
       ];
 
-      // Pola fluktuasi naik-turun menyerupai pola operasional lapangan
       const waveFactors = [0.92, 1.08, 1.15, 0.88, 0.96, 1.12, 1.04, 0.85, 1.18, 0.95, 1.06, 1.14];
       const pdIncPattern = [1, 0, 2, 0, 1, 1, 0, 2, 1, 0, 1, 2];
       const pdLossMilPattern = [18.5, 0, 64.0, 0, 12.0, 27.5, 0, 85.0, 15.0, 0, 22.0, 54.5];
@@ -1638,56 +1734,71 @@
 
       const rateTrendSeries = fyMonths.map((obj, i) => makeBucket(`${MONTH_SHORT[obj.m]} ${String(obj.y).slice(-2)}`, i, baseScale));
 
+      const dummyMocBreakdown = {
+        'SMO': { 'Initial Approval': 2, 'Under Review': 2, 'Implementation Underway': 1 },
+        'BMO': { 'Initial Approval': 1, 'New': 1, 'Final Authorisation': 1 },
+        'MTB': { 'Implementation Underway': 3, 'Under Review': 2, 'Initial Approval': 1 },
+        'BSS': { 'Under Review': 1, 'New': 1 },
+        'Baleh Dam': { 'Initial Scope': 1 },
+        'GMO': { 'Initial Approval': 1, 'Implementation Planning': 1 },
+        'MSM': { 'Implementation Underway': 2, 'Under Review': 2, 'Initial Approval': 2 },
+        'Multi -Site': { 'Initial Approval': 2, 'Under Review': 1, 'Change is Live': 1 }
+      };
+
       const periodFactor = range === 'Yearly' ? 24 : (range === 'Quarterly' ? 3 : (month === 'ALL' ? 12 : 1));
       const bySite = activeSites.map((code, sIdx) => {
         const w = (siteWeights[code] || 0.6) * periodFactor * 0.35;
         const b = makeBucket(code, sIdx + 1, w);
+        const isMulti = code === 'Multi -Site';
+        const mocMap = dummyMocBreakdown[code] || {};
+        const mocOpenTot = Object.values(mocMap).reduce((s, v) => s + v, 0);
         return {
           code,
           isCore: CORE_SITE_CODES.includes(code),
           active: true,
-          ccvPct: Math.min(100, 88 + (sIdx % 4) * 3),
-          mrmPct: Math.min(100, 91 + (sIdx % 3) * 3),
-          auditPct: Math.min(100, 86 + (sIdx % 5) * 3),
-          hazRec: Math.max(2, Math.round(6 * periodFactor * 0.4)),
-          hazComm: Math.max(2, Math.round(6 * periodFactor * 0.4)),
-          lccvActual: b.lccvActual,
-          gembaActual: b.gembaActual,
-          take5Target: b.take5Target,
-          take5Actual: b.take5Actual,
-          take5Pct: b.take5Pct,
-          saoTarget: b.saoTarget,
-          saoActual: b.saoActual,
-          saoPct: b.saoPct,
-          ripitActual: b.ripitActual,
-          ripitPct: b.ripitPct,
-          hazardActual: b.hazardActual,
-          hazardUndefined: b.hazardUndefined,
-          seHazard: b.seHazard,
-          envInspPct: b.envInspPct,
-          air: b.air,
-          solar: b.solar,
-          listrik: b.listrik,
-          co2Fy: Math.round(165 * w),
-          co2Prev: Math.round(178 * w),
-          limbahB3: Number((4.8 * w).toFixed(1)),
-          fatality: b.fatality,
-          lwc: b.lwc,
-          rwc: b.rwc,
-          mtc: b.mtc,
-          fai: b.fai,
-          seIncident: b.seIncident,
-          incident: b.incident,
-          propertyDamage: b.propertyDamage,
-          propertyDamageLoss: b.propertyDamageLoss,
-          propertyDamageLossMillion: b.propertyDamageLossMillion,
-          nearMiss: b.nearMiss,
-          seNearMiss: b.seNearMiss,
-          spill: b.spill,
-          openShaers: Math.max(0, (sIdx % 3) + (periodFactor > 3 ? 2 : 0)),
-          overdueInv: sIdx % 4 === 1 ? 1 : 0,
-          mocOpen: Math.max(1, (sIdx % 3) + 1),
-          mocClose: Math.max(2, Math.round(4 * periodFactor * 0.35))
+          ccvPct: isMulti ? 0 : Math.min(100, 88 + (sIdx % 4) * 3),
+          mrmPct: isMulti ? 0 : Math.min(100, 91 + (sIdx % 3) * 3),
+          auditPct: isMulti ? 0 : Math.min(100, 86 + (sIdx % 5) * 3),
+          hazRec: isMulti ? 0 : Math.max(2, Math.round(6 * periodFactor * 0.4)),
+          hazComm: isMulti ? 0 : Math.max(2, Math.round(6 * periodFactor * 0.4)),
+          lccvActual: isMulti ? 0 : b.lccvActual,
+          gembaActual: isMulti ? 0 : b.gembaActual,
+          take5Target: isMulti ? 0 : b.take5Target,
+          take5Actual: isMulti ? 0 : b.take5Actual,
+          take5Pct: isMulti ? 0 : b.take5Pct,
+          saoTarget: isMulti ? 0 : b.saoTarget,
+          saoActual: isMulti ? 0 : b.saoActual,
+          saoPct: isMulti ? 0 : b.saoPct,
+          ripitActual: isMulti ? 0 : b.ripitActual,
+          ripitPct: isMulti ? 0 : b.ripitPct,
+          hazardActual: isMulti ? 0 : b.hazardActual,
+          hazardUndefined: isMulti ? 0 : b.hazardUndefined,
+          seHazard: isMulti ? 0 : b.seHazard,
+          envInspPct: isMulti ? 0 : b.envInspPct,
+          air: isMulti ? 0 : b.air,
+          solar: isMulti ? 0 : b.solar,
+          listrik: isMulti ? 0 : b.listrik,
+          co2Fy: isMulti ? 0 : Math.round(165 * w),
+          co2Prev: isMulti ? 0 : Math.round(178 * w),
+          limbahB3: isMulti ? 0 : Number((4.8 * w).toFixed(1)),
+          fatality: isMulti ? 0 : b.fatality,
+          lwc: isMulti ? 0 : b.lwc,
+          rwc: isMulti ? 0 : b.rwc,
+          mtc: isMulti ? 0 : b.mtc,
+          fai: isMulti ? 0 : b.fai,
+          seIncident: isMulti ? 0 : b.seIncident,
+          incident: isMulti ? 0 : b.incident,
+          propertyDamage: isMulti ? 0 : b.propertyDamage,
+          propertyDamageLoss: isMulti ? 0 : b.propertyDamageLoss,
+          propertyDamageLossMillion: isMulti ? 0 : b.propertyDamageLossMillion,
+          nearMiss: isMulti ? 0 : b.nearMiss,
+          seNearMiss: isMulti ? 0 : b.seNearMiss,
+          spill: isMulti ? 0 : b.spill,
+          openShaers: isMulti ? 0 : Math.max(0, (sIdx % 3) + (periodFactor > 3 ? 2 : 0)),
+          overdueInv: isMulti ? 0 : (sIdx % 4 === 1 ? 1 : 0),
+          mocOpen: mocOpenTot,
+          mocOpenByStatus: mocMap,
+          mocClose: Math.max(1, Math.round(3.5 * periodFactor * 0.35))
         };
       });
 
@@ -1740,6 +1851,12 @@
           openLccvFindingsList: [
             { dateDisp: '18 Des 2026', site: 'MTB', inspector: 'Faddillah Candra', theme: 'Safe Vehicle Op.', findingCount: 1, desc: 'Status: No — Wheel chock cadangan pada unit LV-14 belum terpasang di bracket' },
             { dateDisp: '22 Des 2026', site: 'BMO', inspector: 'Adrian Hakim', theme: 'Storage & Handling', findingCount: 1, desc: 'Status: No — Label sekunder pada jerigen oli di area workshop perlu diperbarui' }
+          ],
+          openMocList: [
+            { changeNumber: 'CMR-0016686', title: 'Penambahan dua unit MPU (Delta E)', changeType: 'Permanent', siteCode: 'BSS', detailSites: 'BSS', isMultiSite: false, changeStatus: 'Under Review', lowComplexity: 'No' },
+            { changeNumber: 'CMR-0016509', title: 'Change the firing tools from Commander to Navus for Underground', changeType: 'Permanent', siteCode: 'MSM', detailSites: 'MSM', isMultiSite: false, changeStatus: 'Implementation Underway', lowComplexity: 'Yes' },
+            { changeNumber: 'CMR-0015672', title: 'Standarisasi Valve Transfer Emulsion Lintas Site Kalimantan & Sumatera', changeType: 'Permanent', siteCode: 'Multi -Site', detailSites: 'MTB, GMO, BMO, LMO, SMO, MSM', isMultiSite: true, changeStatus: 'Initial Approval', lowComplexity: 'No' },
+            { changeNumber: 'CMR-0016120', title: 'Update Prosedur Kalibrasi Sensor Flowmeter MPU Nasional', changeType: 'Permanent', siteCode: 'Multi -Site', detailSites: 'All Sites - Indonesia', isMultiSite: true, changeStatus: 'Change is Live', lowComplexity: 'Yes' }
           ],
           lccvTarget: totLccvT,
           lccvActual: totLccvA,
@@ -1855,10 +1972,103 @@
     }
 
     // =========================================================================
-    // POP-UP DETAIL KPI (FREE TRI DAYS, OPEN SHAERS, OPEN LCCV & INSIDEN LAMA)
+    // POP-UP DETAIL KPI & LIST MOC OPEN
     // =========================================================================
     function closeKpiDetailModal() {
       document.getElementById('kpiDetailModal').classList.remove('open');
+    }
+
+    function openMocDetailModal() {
+      if (!cachedPayload || !cachedPayload.kpi) return;
+      const allOpenMoc = Array.isArray(cachedPayload.kpi.openMocList) ? cachedPayload.kpi.openMocList : [];
+
+      document.getElementById('kpiDetailTitle').innerText = `DAFTAR MOC OPEN (${allOpenMoc.length} ITEM AKTIF)`;
+      document.getElementById('kpiDetailSubtitle').innerText = 'Seluruh Management of Change (MOC) yang berstatus Open (selain Closed & Rejected)';
+      document.getElementById('kpiDetailFooterNote').innerText = 'Klik pada Change Number untuk membuka detail formulir MOC di SHAERS NetForms.';
+
+      const siteOptionsSet = new Set();
+      allOpenMoc.forEach(m => {
+        if (m.siteCode) siteOptionsSet.add(m.siteCode);
+      });
+      const siteOptions = Array.from(siteOptionsSet).sort();
+
+      const body = document.getElementById('kpiDetailBody');
+      if (allOpenMoc.length === 0) {
+        body.innerHTML = `<div style="padding:18px;background:#fff;border:1px solid #CBD5E1;border-radius:8px;text-align:center;color:#475569;">
+          Tidak ada MOC berstatus Open yang tersimpan di Database saat ini. Silakan unggah file CSV MOC terbaru pada menu <b>+ Input Data Bulanan</b>.
+        </div>`;
+      } else {
+        body.innerHTML = `
+          <div class="modal-filter-strip" style="margin-bottom:10px;">
+            <span style="font-size:0.8rem;font-weight:700;color:var(--navy);">Filter Location Site:</span>
+            <select id="mocModalSiteFilter" onchange="renderMocModalTableRows()">
+              <option value="ALL">Semua Site (${allOpenMoc.length} MOC Open)</option>
+              ${siteOptions.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(SITE_DISPLAY_LABELS[s] || s)}</option>`).join('')}
+            </select>
+            <span id="mocModalCountLabel" style="margin-left:auto;font-size:0.8rem;font-weight:700;color:#155377;"></span>
+          </div>
+          <div class="modal-table-wrap">
+            <table class="modal-table">
+              <thead>
+                <tr>
+                  <th style="width:40px;">No</th>
+                  <th>Change Number</th>
+                  <th>Title of Change Request</th>
+                  <th>Change Type</th>
+                  <th>Location Site</th>
+                  <th>Change Status</th>
+                  <th>Low Complexity</th>
+                </tr>
+              </thead>
+              <tbody id="mocModalTableBody"></tbody>
+            </table>
+          </div>
+        `;
+        renderMocModalTableRows();
+      }
+      document.getElementById('kpiDetailModal').classList.add('open');
+    }
+
+    function renderMocModalTableRows() {
+      const allOpenMoc = (cachedPayload && cachedPayload.kpi && Array.isArray(cachedPayload.kpi.openMocList))
+        ? cachedPayload.kpi.openMocList
+        : [];
+      const filterEl = document.getElementById('mocModalSiteFilter');
+      const selectedSiteFilter = filterEl ? filterEl.value : 'ALL';
+
+      const filtered = allOpenMoc.filter(item => {
+        if (selectedSiteFilter === 'ALL') return true;
+        return item.siteCode === selectedSiteFilter;
+      });
+
+      const countLbl = document.getElementById('mocModalCountLabel');
+      if (countLbl) {
+        countLbl.innerText = `Menampilkan ${filtered.length} dari ${allOpenMoc.length} MOC Open`;
+      }
+
+      const tbody = document.getElementById('mocModalTableBody');
+      if (!tbody) return;
+
+      tbody.innerHTML = filtered.map((item, idx) => {
+        const cmrNo = String(item.changeNumber || '').trim();
+        const cmrUrl = `https://shaers.iplgroup.net/NetForms/#/view/Change-Request/${encodeURIComponent(cmrNo)}`;
+        const isMulti = item.isMultiSite || item.siteCode === 'Multi -Site';
+        const siteDisplayHtml = isMulti
+          ? `<div><span class="multisite-pill">Multi -Site</span></div><div style="font-size:0.78rem;font-weight:700;color:#0F2537;">${escapeHtml(item.detailSites || item.siteCode)}</div>`
+          : `<span class="site-pill">${escapeHtml(item.detailSites || item.siteCode || '-')}</span>`;
+
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><a href="${cmrUrl}" target="_blank" rel="noopener noreferrer" class="moc-link" title="Buka ${escapeHtml(cmrNo)} di SHAERS">${escapeHtml(cmrNo)} ↗</a></td>
+            <td class="wrap-cell">${escapeHtml(item.title || '-')}</td>
+            <td style="white-space:nowrap;">${escapeHtml(item.changeType || '-')}</td>
+            <td>${siteDisplayHtml}</td>
+            <td><span class="status-open-pill">${escapeHtml(item.changeStatus || '-')}</span></td>
+            <td style="text-align:center;font-weight:700;">${escapeHtml(item.lowComplexity || '-')}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function openFreeTriDetailModal() {
@@ -2132,7 +2342,7 @@
       });
     }
 
-    // CLUSTERED BAR CHART DOUBLE AXIS (KIRI: JUMLAH INCIDENT NAVY, KANAN: BIAYA JUTA RP ORANGE)
+    // CLUSTERED BAR CHART DOUBLE AXIS UNTUK PROPERTY DAMAGE
     function drawClusteredDoubleAxisChart(canvasId, labels, countData, costMillionData) {
       if (charts[canvasId]) charts[canvasId].destroy();
       const ctx = document.getElementById(canvasId);
@@ -2217,6 +2427,201 @@
               title: { display: true, text: 'Juta Rp', font: { size: 8.5, weight: '700' }, color: '#F37021', padding: 0 },
               grid: { drawOnChartArea: false },
               ticks: { font: { size: 8.5 }, color: '#F37021' }
+            }
+          }
+        }
+      });
+    }
+
+    // CLUSTERED + STACKED DUAL-AXIS CHART KHUSUS MOC STATUS
+    // Sumbu Kiri (y): MOC Close (Navy Blue #155377)
+    // Sumbu Kanan (y1): MOC Open (Stacked per Change Status dengan Palet Lembut + Total di Ujung Atas)
+    function drawMocClusteredStackedDualAxisChart(canvasId, siteRows) {
+      if (charts[canvasId]) charts[canvasId].destroy();
+      const ctx = document.getElementById(canvasId);
+      if (!ctx) return;
+
+      const labels = (siteRows || []).map(r => r.code);
+      const closeData = (siteRows || []).map(r => Number(r.mocClose || 0));
+
+      // Kumpulkan seluruh kategori Change Status yang ada pada MOC Open
+      const statusTotals = {};
+      (siteRows || []).forEach(r => {
+        const map = r.mocOpenByStatus || {};
+        Object.entries(map).forEach(([st, cnt]) => {
+          const n = Number(cnt || 0);
+          if (n > 0) statusTotals[st] = (statusTotals[st] || 0) + n;
+        });
+      });
+
+      const openStatusKeys = Object.keys(statusTotals).sort((a, b) => statusTotals[b] - statusTotals[a]);
+
+      const datasets = [
+        {
+          label: 'MOC Close',
+          data: closeData,
+          backgroundColor: '#155377',
+          borderColor: '#0F2537',
+          borderWidth: 1,
+          stack: 'mocClose',
+          yAxisID: 'y',
+          barPercentage: 0.78,
+          categoryPercentage: 0.74,
+          isCloseBar: true
+        }
+      ];
+
+      if (openStatusKeys.length > 0) {
+        openStatusKeys.forEach((stKey, idx) => {
+          datasets.push({
+            label: stKey,
+            data: (siteRows || []).map(r => Number((r.mocOpenByStatus && r.mocOpenByStatus[stKey]) || 0)),
+            backgroundColor: MOC_SOFT_PALETTE[idx % MOC_SOFT_PALETTE.length],
+            borderColor: '#FFFFFF',
+            borderWidth: 1,
+            stack: 'mocOpen',
+            yAxisID: 'y1',
+            barPercentage: 0.78,
+            categoryPercentage: 0.74,
+            isOpenSegment: true
+          });
+        });
+      } else {
+        // Fallback jika hanya ada angka total mocOpen tanpa rincian status
+        datasets.push({
+          label: 'MOC Open',
+          data: (siteRows || []).map(r => Number(r.mocOpen || 0)),
+          backgroundColor: MOC_SOFT_PALETTE[0],
+          borderColor: '#FFFFFF',
+          borderWidth: 1,
+          stack: 'mocOpen',
+          yAxisID: 'y1',
+          barPercentage: 0.78,
+          categoryPercentage: 0.74,
+          isOpenSegment: true
+        });
+      }
+
+      // Dataset penanda total MOC Open di ujung atas tumpukan
+      const openTotalsPerSite = (siteRows || []).map(r => {
+        const map = r.mocOpenByStatus || {};
+        const sumFromMap = Object.values(map).reduce((s, v) => s + Number(v || 0), 0);
+        return sumFromMap > 0 ? sumFromMap : Number(r.mocOpen || 0);
+      });
+
+      datasets.push({
+        label: '_MOC_OPEN_TOTAL_',
+        data: openTotalsPerSite.map(() => 0),
+        backgroundColor: 'transparent',
+        borderWidth: 0,
+        stack: 'mocOpen',
+        yAxisID: 'y1',
+        barPercentage: 0.78,
+        categoryPercentage: 0.74,
+        isTotalMarker: true,
+        totals: openTotalsPerSite
+      });
+
+      const maxClose = Math.max(1, ...closeData);
+      const maxOpen = Math.max(1, ...openTotalsPerSite);
+
+      charts[canvasId] = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 22, right: 6, left: 4, bottom: 2 } },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'bottom',
+              labels: {
+                boxWidth: 9,
+                padding: 6,
+                font: { size: 8.5 },
+                filter: (item) => item.text !== '_MOC_OPEN_TOTAL_'
+              }
+            },
+            tooltip: {
+              filter: (item) => item.dataset.label !== '_MOC_OPEN_TOTAL_',
+              callbacks: {
+                afterBody: (items) => {
+                  if (!items || !items.length) return '';
+                  const idx = items[0].dataIndex;
+                  const totOpen = openTotalsPerSite[idx] || 0;
+                  return `Total MOC Open (${labels[idx]}): ${totOpen}`;
+                }
+              }
+            },
+            datalabels: {
+              display: (context) => {
+                if (context.dataset.isTotalMarker) {
+                  return (context.dataset.totals[context.dataIndex] || 0) > 0;
+                }
+                if (context.dataset.isCloseBar) {
+                  return true;
+                }
+                const v = Number(context.dataset.data[context.dataIndex] || 0);
+                return v > 0;
+              },
+              anchor: (context) => context.dataset.isOpenSegment ? 'center' : 'end',
+              align: (context) => context.dataset.isOpenSegment ? 'center' : 'end',
+              offset: (context) => context.dataset.isOpenSegment ? 0 : 1,
+              color: (context) => {
+                if (context.dataset.isCloseBar) return '#0F2537';
+                if (context.dataset.isTotalMarker) return '#9A3412';
+                return '#1E293B';
+              },
+              font: (context) => ({
+                size: context.dataset.isOpenSegment ? 8 : 8.5,
+                weight: '800'
+              }),
+              formatter: (val, context) => {
+                if (context.dataset.isTotalMarker) {
+                  return context.dataset.totals[context.dataIndex];
+                }
+                return Math.round(Number(val || 0));
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { font: { size: 9 }, color: '#1E293B', autoSkip: false }
+            },
+            y: {
+              type: 'linear',
+              position: 'left',
+              stacked: true,
+              beginAtZero: true,
+              suggestedMax: Math.ceil(maxClose * 1.2),
+              title: {
+                display: true,
+                text: 'MOC Close',
+                font: { size: 8.5, weight: '700' },
+                color: '#155377',
+                padding: 0
+              },
+              grid: { color: '#E2E8F0' },
+              ticks: { font: { size: 8.5 }, color: '#155377', precision: 0 }
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              stacked: true,
+              beginAtZero: true,
+              suggestedMax: Math.ceil(maxOpen * 1.25),
+              title: {
+                display: true,
+                text: 'MOC Open',
+                font: { size: 8.5, weight: '700' },
+                color: '#C2410C',
+                padding: 0
+              },
+              grid: { drawOnChartArea: false },
+              ticks: { font: { size: 8.5 }, color: '#C2410C', precision: 0 }
             }
           }
         }
@@ -2588,6 +2993,8 @@
       const rLabels = rSeries.map(x => x.label);
 
       const sArr = d.bySite || [];
+      // Site reguler (tanpa 'Multi -Site' agar grafik non-MOC tidak menampilkan batang 'Multi -Site' kosong)
+      const regularSiteArr = sArr.filter(x => x.code !== 'Multi -Site');
 
       if (currentView === 'lagging') {
         document.getElementById('t_lag_se').innerText = `SE Incident (${suffix})`;
@@ -2604,36 +3011,35 @@
         drawChart('c_lag_faifr', 'line', rLabels, [{ data: rSeries.map(x => x.faifr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
         drawChart('c_lag_mtcfr', 'line', rLabels, [{ data: rSeries.map(x => x.mtcfr), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 2 }], { decimals: 2 });
 
-        const fSe = getFilteredSiteSeries(sArr, x => x.seIncident);
+        const fSe = getFilteredSiteSeries(regularSiteArr, x => x.seIncident);
         drawChart('c_lag_se_m', 'bar', tLabels, [{ data: tSeries.map(x => x.seIncident), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_se_s', 'bar', fSe.labels, [{ data: fSe.rows.map(x => x.seIncident), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        const fInc = getFilteredSiteSeries(sArr, x => x.incident);
+        const fInc = getFilteredSiteSeries(regularSiteArr, x => x.incident);
         drawChart('c_lag_inc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_inc_s', 'bar', fInc.labels, [{ data: fInc.rows.map(x => x.incident), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        const fFat = getFilteredSiteSeries(sArr, x => x.fatality);
+        const fFat = getFilteredSiteSeries(regularSiteArr, x => x.fatality);
         drawChart('c_lag_fat_m', 'bar', tLabels, [{ data: tSeries.map(x => x.fatality), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_fat_s', 'bar', fFat.labels, [{ data: fFat.rows.map(x => x.fatality), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        const fLwc = getFilteredSiteSeries(sArr, x => x.lwc);
+        const fLwc = getFilteredSiteSeries(regularSiteArr, x => x.lwc);
         drawChart('c_lag_lwc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.lwc), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_lwc_s', 'bar', fLwc.labels, [{ data: fLwc.rows.map(x => x.lwc), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        const fMtc = getFilteredSiteSeries(sArr, x => x.mtc);
+        const fMtc = getFilteredSiteSeries(regularSiteArr, x => x.mtc);
         drawChart('c_lag_mtc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.mtc), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_mtc_s', 'bar', fMtc.labels, [{ data: fMtc.rows.map(x => x.mtc), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        const fRwc = getFilteredSiteSeries(sArr, x => x.rwc);
+        const fRwc = getFilteredSiteSeries(regularSiteArr, x => x.rwc);
         drawChart('c_lag_rwc_m', 'bar', tLabels, [{ data: tSeries.map(x => x.rwc), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_rwc_s', 'bar', fRwc.labels, [{ data: fRwc.rows.map(x => x.rwc), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        const fFai = getFilteredSiteSeries(sArr, x => x.fai);
+        const fFai = getFilteredSiteSeries(regularSiteArr, x => x.fai);
         drawChart('c_lag_fai_m', 'bar', tLabels, [{ data: tSeries.map(x => x.fai), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_lag_fai_s', 'bar', fFai.labels, [{ data: fFai.rows.map(x => x.fai), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        // CLUSTERED BAR CHART DOUBLE AXIS UNTUK PROPERTY DAMAGE (INCIDENT & JUTA RUPIAH)
-        const fPd = getFilteredSiteSeries(sArr, [x => x.propertyDamage, x => x.propertyDamageLossMillion]);
+        const fPd = getFilteredSiteSeries(regularSiteArr, [x => x.propertyDamage, x => x.propertyDamageLossMillion]);
         drawClusteredDoubleAxisChart(
           'c_lag_pd_m',
           tLabels,
@@ -2688,7 +3094,7 @@
         document.getElementById('kpi_gemba_tva').innerText = `${k.gembaTarget}/${k.gembaActual} (${k.gembaPct}%)`;
         document.getElementById('kpi_lccv_close').innerText = k.lccvClose;
 
-        const fHaz = getFilteredSiteSeries(sArr, [x => x.hazardActual, x => x.hazardUndefined]);
+        const fHaz = getFilteredSiteSeries(regularSiteArr, [x => x.hazardActual, x => x.hazardUndefined]);
         drawChart('c_lead_haz_m', 'bar', tLabels, [
           { label: 'Hazard', data: tSeries.map(x => x.hazardActual), backgroundColor: barBlue },
           { label: 'Undefined', data: tSeries.map(x => x.hazardUndefined), backgroundColor: barOrange }
@@ -2698,43 +3104,41 @@
           { label: 'Undefined', data: fHaz.rows.map(x => x.hazardUndefined), backgroundColor: barOrange }
         ]);
 
-        const fSeHaz = getFilteredSiteSeries(sArr, x => x.seHazard);
+        const fSeHaz = getFilteredSiteSeries(regularSiteArr, x => x.seHazard);
         drawChart('c_lead_sehaz_m', 'bar', tLabels, [{ data: tSeries.map(x => x.seHazard), backgroundColor: barBlue, barPercentage: 0.55 }]);
         drawChart('c_lead_sehaz_s', 'bar', fSeHaz.labels, [{ data: fSeHaz.rows.map(x => x.seHazard), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        const fNm = getFilteredSiteSeries(sArr, x => x.nearMiss);
+        const fNm = getFilteredSiteSeries(regularSiteArr, x => x.nearMiss);
         drawChart('c_lead_nm_m', 'bar', tLabels, [{ data: tSeries.map(x => x.nearMiss), backgroundColor: barBlue, barPercentage: 0.55 }]);
         drawChart('c_lead_nm_s', 'bar', fNm.labels, [{ data: fNm.rows.map(x => x.nearMiss), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        const fSeNm = getFilteredSiteSeries(sArr, x => x.seNearMiss);
+        const fSeNm = getFilteredSiteSeries(regularSiteArr, x => x.seNearMiss);
         drawChart('c_lead_senm_m', 'bar', tLabels, [{ data: tSeries.map(x => x.seNearMiss), backgroundColor: barBlue, barPercentage: 0.55 }]);
         drawChart('c_lead_senm_s', 'bar', fSeNm.labels, [{ data: fSeNm.rows.map(x => x.seNearMiss), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        const fOpenAct = getFilteredSiteSeries(sArr, x => x.openShaers);
+        const fOpenAct = getFilteredSiteSeries(regularSiteArr, x => x.openShaers);
         drawChart('c_lead_open_act', 'bar', fOpenAct.labels, [{ data: fOpenAct.rows.map(x => x.openShaers), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        const fOverdue = getFilteredSiteSeries(sArr, x => x.overdueInv);
+        const fOverdue = getFilteredSiteSeries(regularSiteArr, x => x.overdueInv);
         drawChart('c_lead_overdue', 'bar', fOverdue.labels, [{ data: fOverdue.rows.map(x => x.overdueInv), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
+        // GRAFIK MOC STATUS: CLUSTERED + STACKED DUAL-AXIS (MOC Close vs Stacked MOC Open per Change Status)
         const fMoc = getFilteredSiteSeries(sArr, [x => x.mocOpen, x => x.mocClose]);
-        drawChart('c_lead_moc', 'bar', fMoc.labels, [
-          { label: 'MOC Open', data: fMoc.rows.map(x => x.mocOpen), backgroundColor: barBlue },
-          { label: 'MOC Close', data: fMoc.rows.map(x => x.mocClose), backgroundColor: barOrange }
-        ]);
+        drawMocClusteredStackedDualAxisChart('c_lead_moc', fMoc.rows);
 
-        const fHazAlert = getFilteredSiteSeries(sArr, [x => x.hazRec, x => x.hazComm]);
+        const fHazAlert = getFilteredSiteSeries(regularSiteArr, [x => x.hazRec, x => x.hazComm]);
         drawChart('c_saf_hazalert', 'bar', fHazAlert.labels, [
           { label: 'Received', data: fHazAlert.rows.map(x => x.hazRec), backgroundColor: barBlue },
           { label: 'Communicated', data: fHazAlert.rows.map(x => x.hazComm), backgroundColor: barOrange }
         ]);
 
-        const fCcv = getFilteredSiteSeries(sArr, x => x.ccvPct);
+        const fCcv = getFilteredSiteSeries(regularSiteArr, x => x.ccvPct);
         drawChart('c_saf_ccv', 'bar', fCcv.labels, [{ data: fCcv.rows.map(x => x.ccvPct), backgroundColor: barBlue, barPercentage: 0.5 }], { isPercent: true, maxY: 120 });
 
-        const fMrm = getFilteredSiteSeries(sArr, x => x.mrmPct);
+        const fMrm = getFilteredSiteSeries(regularSiteArr, x => x.mrmPct);
         drawChart('c_saf_mrm', 'bar', fMrm.labels, [{ data: fMrm.rows.map(x => x.mrmPct), backgroundColor: barBlue, barPercentage: 0.5 }], { isPercent: true, maxY: 120 });
 
-        const fAud = getFilteredSiteSeries(sArr, x => x.auditPct);
+        const fAud = getFilteredSiteSeries(regularSiteArr, x => x.auditPct);
         drawChart('c_saf_audit', 'bar', fAud.labels, [{ data: fAud.rows.map(x => x.auditPct), backgroundColor: barBlue, barPercentage: 0.5 }], { isPercent: true, maxY: 120 });
 
         drawChart('c_saf_gemba', 'bar', tLabels, [{ data: tSeries.map(x => x.gembaActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
@@ -2747,10 +3151,10 @@
         ];
         drawChart('c_saf_lccv_insp', 'bar', ccLabels, [{ data: d.lccvByCC || [], backgroundColor: barBlue, barPercentage: 0.55 }]);
 
-        const fLccvSite = getFilteredSiteSeries(sArr, x => x.lccvActual);
+        const fLccvSite = getFilteredSiteSeries(regularSiteArr, x => x.lccvActual);
         drawChart('c_saf_lccv_site', 'bar', fLccvSite.labels, [{ data: fLccvSite.rows.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.55 }], { horizontal: true });
 
-        const fGembaSite = getFilteredSiteSeries(sArr, x => x.gembaActual);
+        const fGembaSite = getFilteredSiteSeries(regularSiteArr, x => x.gembaActual);
         drawChart('c_saf_gemba_site', 'bar', fGembaSite.labels, [{ data: fGembaSite.rows.map(x => x.gembaActual), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
         drawStackedChart('c_lccv_person_theme', d.lccvPersonVsTheme, true);
@@ -2765,7 +3169,7 @@
         document.getElementById('t_hlt_m4').innerText = `LCCV (${suffix})`;
 
         document.getElementById('hlt_kpi_misfire').innerText = d.kpi.freeMisfire;
-        document.getElementById('hlt_kpi_se').innerText = sArr.reduce((sum, x) => sum + x.seIncident, 0);
+        document.getElementById('hlt_kpi_se').innerText = regularSiteArr.reduce((sum, x) => sum + x.seIncident, 0);
         document.getElementById('hlt_kpi_site').innerText = selectedSites.includes('INDONESIA') ? 'INDONESIA' : selectedSites.join(', ');
 
         drawComboActualTarget('c_hlt_take5', tLabels, tSeries.map(x => x.take5Actual), tSeries.map(x => x.take5Target));
@@ -2773,16 +3177,16 @@
         drawChart('c_hlt_ripit', 'bar', tLabels, [{ data: tSeries.map(x => x.ripitPct), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
         drawChart('c_hlt_lccv', 'bar', tLabels, [{ data: tSeries.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
 
-        const fHltT5 = getFilteredSiteSeries(sArr, [x => x.take5Actual, x => x.take5Target]);
+        const fHltT5 = getFilteredSiteSeries(regularSiteArr, [x => x.take5Actual, x => x.take5Target]);
         drawComboActualTarget('c_hlt_mtd_take5', fHltT5.labels, fHltT5.rows.map(x => x.take5Actual), fHltT5.rows.map(x => x.take5Target));
 
-        const fHltSao = getFilteredSiteSeries(sArr, [x => x.saoActual, x => x.saoTarget]);
+        const fHltSao = getFilteredSiteSeries(regularSiteArr, [x => x.saoActual, x => x.saoTarget]);
         drawComboActualTarget('c_hlt_mtd_sao', fHltSao.labels, fHltSao.rows.map(x => x.saoActual), fHltSao.rows.map(x => x.saoTarget));
 
-        const fHltRip = getFilteredSiteSeries(sArr, [x => x.ripitPct, x => x.ripitActual]);
+        const fHltRip = getFilteredSiteSeries(regularSiteArr, [x => x.ripitPct, x => x.ripitActual]);
         drawChart('c_hlt_mtd_ripit', 'bar', fHltRip.labels, [{ data: fHltRip.rows.map(x => x.ripitPct), backgroundColor: barBlue, barPercentage: 0.45 }], { isPercent: true, maxY: 120 });
 
-        const fHltLccv = getFilteredSiteSeries(sArr, x => x.lccvActual);
+        const fHltLccv = getFilteredSiteSeries(regularSiteArr, x => x.lccvActual);
         drawChart('c_hlt_mtd_lccv', 'bar', fHltLccv.labels, [{ data: fHltLccv.rows.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
         drawChart('c_hlt_crude', 'bar', tLabels, [{ data: tSeries.map(x => x.crudeMorb), backgroundColor: barBlue, barPercentage: 0.55 }], { isPercent: true, maxY: 120 });
@@ -2807,47 +3211,47 @@
         drawChart('c_env_solar', 'bar', tLabels, [{ data: tSeries.map(x => x.solar), backgroundColor: barBlue, barPercentage: 0.55 }]);
         drawChart('c_env_listrik', 'bar', tLabels, [{ data: tSeries.map(x => x.listrik), backgroundColor: barBlue, barPercentage: 0.55 }]);
 
-        const fEnvInsp = getFilteredSiteSeries(sArr, x => x.envInspPct);
+        const fEnvInsp = getFilteredSiteSeries(regularSiteArr, x => x.envInspPct);
         drawChart('c_env_site_insp', 'bar', fEnvInsp.labels, [{ data: fEnvInsp.rows.map(x => x.envInspPct), backgroundColor: barBlue, barPercentage: 0.45 }], { isPercent: true, maxY: 120 });
 
-        const fEnvAir = getFilteredSiteSeries(sArr, x => x.air);
+        const fEnvAir = getFilteredSiteSeries(regularSiteArr, x => x.air);
         drawChart('c_env_site_air', 'bar', fEnvAir.labels, [{ data: fEnvAir.rows.map(x => x.air), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        const fEnvSolar = getFilteredSiteSeries(sArr, x => x.solar);
+        const fEnvSolar = getFilteredSiteSeries(regularSiteArr, x => x.solar);
         drawChart('c_env_site_solar', 'bar', fEnvSolar.labels, [{ data: fEnvSolar.rows.map(x => x.solar), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        const fEnvListrik = getFilteredSiteSeries(sArr, x => x.listrik);
+        const fEnvListrik = getFilteredSiteSeries(regularSiteArr, x => x.listrik);
         drawChart('c_env_site_listrik', 'bar', fEnvListrik.labels, [{ data: fEnvListrik.rows.map(x => x.listrik), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
-        const fCo2Fy = getFilteredSiteSeries(sArr, x => x.co2Fy);
+        const fCo2Fy = getFilteredSiteSeries(regularSiteArr, x => x.co2Fy);
         drawChart('c_env_co2_fy', 'line', fCo2Fy.labels, [{ data: fCo2Fy.rows.map(x => x.co2Fy), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
 
-        const fCo2Prev = getFilteredSiteSeries(sArr, x => x.co2Prev);
+        const fCo2Prev = getFilteredSiteSeries(regularSiteArr, x => x.co2Prev);
         drawChart('c_env_co2_yr', 'line', fCo2Prev.labels, [{ data: fCo2Prev.rows.map(x => x.co2Prev), borderColor: barBlue, backgroundColor: barBlue, tension: 0, pointRadius: 3 }]);
 
-        const fCo2Ytd = getFilteredSiteSeries(sArr, [x => x.co2Fy, x => x.co2Prev]);
+        const fCo2Ytd = getFilteredSiteSeries(regularSiteArr, [x => x.co2Fy, x => x.co2Prev]);
         drawChart('c_env_co2_ytd', 'bar', fCo2Ytd.labels, [
           { label: 'Periode Ini', data: fCo2Ytd.rows.map(x => x.co2Fy), backgroundColor: barBlue },
           { label: 'Tahun Lalu', data: fCo2Ytd.rows.map(x => x.co2Prev), backgroundColor: barOrange }
         ]);
 
-        const fB3 = getFilteredSiteSeries(sArr, x => x.limbahB3);
+        const fB3 = getFilteredSiteSeries(regularSiteArr, x => x.limbahB3);
         drawChart('c_env_b3', 'bar', fB3.labels, [{ data: fB3.rows.map(x => x.limbahB3), backgroundColor: barBlue, barPercentage: 0.45 }], { decimals: 1 });
 
-        const fSpill = getFilteredSiteSeries(sArr, x => x.spill);
+        const fSpill = getFilteredSiteSeries(regularSiteArr, x => x.spill);
         drawChart('c_env_spill_m', 'bar', tLabels, [{ data: tSeries.map(x => x.spill), backgroundColor: barBlue, barPercentage: 0.5 }]);
         drawChart('c_env_spill_s', 'bar', fSpill.labels, [{ data: fSpill.rows.map(x => x.spill), backgroundColor: barBlue, barPercentage: 0.45 }]);
       }
     }
 
     // =========================================================================
-    // AUTO-RECALL, PEMBAGIAN MANUAL PER-INC & UPLOAD SHAERS EXPORT
+    // AUTO-RECALL, PEMBAGIAN MANUAL PER-INC & UPLOAD SHAERS / MOC EXPORT
     // =========================================================================
     const MANUAL_INPUT_FIELD_IDS = [
       'inT5T','inSaoT','inRipT','inRipA','inLccvT','inGembaT','inGembaA',
       'inCcv','inMrm','inAudit','inHazR','inHazC',
       'inEnvPct','inAir','inSolar','inListrik','inCo2','inB3','inSpill',
-      'inLd','inOverdue','inMocO','inMocC',
+      'inLd','inOverdue',
       'inCrude','inMorbF','inAbsS','inSpellS','inPak','inWork',
       'inBoggedCount','inMisfireCount','inLastTriDate','inLastBoggedDate','inLastMisfireDate'
     ];
@@ -2915,7 +3319,6 @@
         }
       }
 
-      // Jika ada item diklasifikasikan sebagai TRI, otomatis set tanggal kejadian TRI terbaru dari INC tersebut
       const triItems = currentActiveIncidentList
         .filter(it => ['Fatality', 'LWC', 'RWC', 'MTC'].includes(it.category) && it.ymd)
         .sort((a, b) => b.ymd.localeCompare(a.ymd));
@@ -3152,7 +3555,6 @@
             inEnvPct: r.envInspPct, inAir: r.airM3, inSolar: r.solarKL,
             inListrik: r.listrikMWh, inCo2: r.co2Ton, inB3: r.limbahB3, inSpill: r.spillIncident,
             inLd: r.lostDays, inOverdue: r.overdueInv,
-            inMocO: r.mocOpen, inMocC: r.mocClose,
             inCrude: r.crudeMorb, inMorbF: r.morbFreq,
             inAbsS: r.absSeverity, inSpellS: r.spellSeverity,
             inPak: r.pakRate, inWork: r.workability,
@@ -3222,6 +3624,17 @@
         const d = p1 > 12 ? p1 : (p2 > 12 ? p2 : p1);
         return { y, m, d, ymd: `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`, dateDisp: `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}` };
       }
+      // Mendukung format tanggal dengan nama bulan teks seperti "30/April/2026" atau "15/November/2026"
+      const dMyText = str.match(/^(\d{1,2})[-\/\s]([a-zA-Z]+)[-\/\s](\d{4})/);
+      if (dMyText) {
+        const d = Number(dMyText[1]);
+        const mName = dMyText[2].toLowerCase();
+        const y = Number(dMyText[3]);
+        const m = MONTH_NAMES_EN_MAP[mName] || 0;
+        if (m >= 1 && m <= 12 && y > 1990) {
+          return { y, m, d, ymd: `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`, dateDisp: `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}` };
+        }
+      }
       return null;
     }
 
@@ -3279,11 +3692,12 @@
       if (!files.length) return;
 
       const statusEl = document.getElementById('excelParseStatus');
-      statusEl.innerText = `Membaca & memproses ${files.length} file SHAERS Export...`;
+      statusEl.innerText = `Membaca & memproses ${files.length} file export...`;
 
       try {
         const mergedMap = {};
         uploadedIncidentRefMap = {};
+        pendingHasMocUpload = false;
         const fileNames = [];
 
         const getOrCreateSlot = (siteCode, y, m) => {
@@ -3304,6 +3718,10 @@
               seIncident: '',
               openShaers: '',
               totalIncidentShaers: '',
+              mocOpen: '',
+              mocClose: '',
+              mocOpenByStatus: {},
+              mocOpenDetails: [],
               incidentDetails: [],
               openShaersDetails: []
             };
@@ -3323,7 +3741,8 @@
             const hasHoursCol = norm.includes('employee hours') && norm.includes('contractor hours');
             const hasStatsCol = norm.includes('office take 5s') && norm.includes('field take 5s');
             const hasRegisterCol = norm.includes('inc no') && norm.includes('incident date') && norm.includes('actual consequence');
-            if (hasHoursCol || hasStatsCol || hasRegisterCol) {
+            const hasMocCol = norm.includes('change number') && norm.includes('change status');
+            if (hasHoursCol || hasStatsCol || hasRegisterCol || hasMocCol) {
               headerIdx = i;
               headers = norm;
               break;
@@ -3335,8 +3754,109 @@
           const isHoursFile = headers.includes('employee hours');
           const isStatsFile = headers.includes('office take 5s');
           const isRegisterFile = headers.includes('inc no') && headers.includes('actual consequence');
+          const isMocFile = headers.includes('change number') && headers.includes('change status');
 
-          if (isRegisterFile) {
+          if (isMocFile) {
+            pendingHasMocUpload = true;
+            const colCmrNo = headers.indexOf('change number');
+            const colTitle = headers.indexOf('title of change request');
+            const colType = headers.indexOf('change type');
+            const colLocSite = headers.indexOf('location site');
+            const colChangeStatus = headers.indexOf('change status');
+            const colPlanDate = headers.indexOf('planned implementation date');
+            const colLowComp = headers.indexOf('low complexity');
+            const colDept = headers.indexOf('department');
+
+            // 1. Filter Department = Indonesia & Deduplikasi berdasarkan Change Number
+            const cmrDedupMap = {};
+            for (let r = headerIdx + 1; r < rows.length; r++) {
+              const row = rows[r];
+              if (!row || !row.length) continue;
+
+              const cmrNo = String(row[colCmrNo] || '').trim();
+              if (!cmrNo || cmrNo.toLowerCase().startsWith('total')) continue;
+
+              const deptVal = colDept >= 0 ? String(row[colDept] || '').trim().toLowerCase() : '';
+              if (deptVal !== 'indonesia') continue;
+
+              const rawLoc = colLocSite >= 0 ? String(row[colLocSite] || '').trim() : '';
+              const titleStr = colTitle >= 0 ? String(row[colTitle] || '').trim() : '';
+              const typeStr = colType >= 0 ? String(row[colType] || '').trim() : '';
+              const changeStatusStr = colChangeStatus >= 0 ? String(row[colChangeStatus] || '').trim() : '';
+              const planDateRaw = colPlanDate >= 0 ? row[colPlanDate] : '';
+              const lowCompStr = colLowComp >= 0 ? String(row[colLowComp] || '').trim() : '';
+
+              if (!cmrDedupMap[cmrNo]) {
+                cmrDedupMap[cmrNo] = {
+                  changeNumber: cmrNo,
+                  title: titleStr,
+                  changeType: typeStr,
+                  rawSites: [],
+                  changeStatus: changeStatusStr,
+                  planDateRaw: planDateRaw,
+                  lowComplexity: lowCompStr
+                };
+              }
+              const rec = cmrDedupMap[cmrNo];
+              if (!rec.title && titleStr) rec.title = titleStr;
+              if (!rec.changeType && typeStr) rec.changeType = typeStr;
+              if (!rec.changeStatus && changeStatusStr) rec.changeStatus = changeStatusStr;
+              if (!rec.planDateRaw && planDateRaw) rec.planDateRaw = planDateRaw;
+              if (!rec.lowComplexity && lowCompStr) rec.lowComplexity = lowCompStr;
+              if (rawLoc && !rec.rawSites.includes(rawLoc)) {
+                rec.rawSites.push(rawLoc);
+              }
+            }
+
+            // 2. Proses tiap Change Number unik
+            Object.values(cmrDedupMap).forEach(cmr => {
+              const ym = parseExcelPeriodYM(cmr.planDateRaw) || { y: new Date().getFullYear(), m: new Date().getMonth() + 1 };
+
+              // Normalisasi seluruh lokasi yang tercantum pada Change Number ini
+              const normSites = [];
+              cmr.rawSites.forEach(rs => {
+                // Pisahkan jika dalam 1 sel ada beberapa site dipisah koma/garis
+                rs.split(/[,|;]+/).forEach(part => {
+                  const trimmed = part.trim();
+                  if (!trimmed) return;
+                  const low = trimmed.toLowerCase();
+                  if (low === 'all sites - indonesia' || low === 'all sites') {
+                    if (!normSites.includes('All Sites - Indonesia')) normSites.push('All Sites - Indonesia');
+                  } else {
+                    const code = normalizeExcelSiteCode(trimmed);
+                    if (code && !normSites.includes(code)) normSites.push(code);
+                  }
+                });
+              });
+
+              const isMulti = normSites.length > 1 || normSites.includes('All Sites - Indonesia') || normSites.length === 0;
+              const chartSiteCode = isMulti ? 'Multi -Site' : normSites[0];
+              const detailSitesText = normSites.length > 0 ? normSites.join(', ') : 'All Sites - Indonesia';
+
+              const slot = getOrCreateSlot(chartSiteCode, ym.y, ym.m);
+              if (slot.mocOpen === '') slot.mocOpen = 0;
+              if (slot.mocClose === '') slot.mocClose = 0;
+
+              const stLow = String(cmr.changeStatus || '').trim().toLowerCase();
+              if (stLow === 'closed' || stLow === 'rejected') {
+                slot.mocClose += 1;
+              } else {
+                const stLabel = cmr.changeStatus || 'Open';
+                slot.mocOpen += 1;
+                slot.mocOpenByStatus[stLabel] = (slot.mocOpenByStatus[stLabel] || 0) + 1;
+                slot.mocOpenDetails.push({
+                  changeNumber: cmr.changeNumber,
+                  title: cmr.title || '-',
+                  changeType: cmr.changeType || '-',
+                  siteCode: chartSiteCode,
+                  detailSites: detailSitesText,
+                  isMultiSite: isMulti,
+                  changeStatus: stLabel,
+                  lowComplexity: cmr.lowComplexity || '-'
+                });
+              }
+            });
+          } else if (isRegisterFile) {
             const colIncNo = headers.indexOf('inc no');
             const colDate = headers.indexOf('incident date');
             const colStatus = headers.indexOf('status');
@@ -3485,7 +4005,7 @@
 
         const records = Object.values(mergedMap).sort((a, b) => (a.tahun * 100 + a.bulan) - (b.tahun * 100 + b.bulan) || a.site.localeCompare(b.site));
         if (!records.length) {
-          statusEl.innerText = 'Format file SHAERS Export tidak dikenali atau tidak ada baris data aktif.';
+          statusEl.innerText = 'Format file tidak dikenali atau tidak ada baris data aktif (Department = Indonesia).';
           return;
         }
 
@@ -3500,7 +4020,7 @@
     function openUploadPreviewModal(fileName, records) {
       document.getElementById('modalFileSubtitle').innerText = `File Sumber: ${fileName}`;
 
-      let totHaz = 0, totUndef = 0, totNm = 0, totOpen = 0, totInc = 0;
+      let totHaz = 0, totUndef = 0, totNm = 0, totOpen = 0, totInc = 0, totMocOpen = 0, totMocClose = 0;
       const siteSet = new Set();
       const yearSet = new Set();
 
@@ -3512,12 +4032,14 @@
         totNm += Number(r.nearMiss || 0);
         totOpen += Number(r.openShaers || 0);
         totInc += Number(r.totalIncidentShaers || 0);
+        totMocOpen += Number(r.mocOpen || 0);
+        totMocClose += Number(r.mocClose || 0);
       });
 
       document.getElementById('mKpiRecords').innerText = records.length.toLocaleString('id-ID');
       document.getElementById('mKpiHazard').innerText = `${totHaz.toLocaleString('id-ID')} + ${totUndef.toLocaleString('id-ID')}`;
       document.getElementById('mKpiNmOpen').innerText = `${totNm.toLocaleString('id-ID')} / ${totOpen.toLocaleString('id-ID')}`;
-      document.getElementById('mKpiIncident').innerText = totInc.toLocaleString('id-ID');
+      document.getElementById('mKpiIncident').innerText = `${totInc.toLocaleString('id-ID')} / (${totMocOpen} | ${totMocClose})`;
 
       const siteSel = document.getElementById('modalFilterSite');
       siteSel.innerHTML = `<option value="ALL">Semua Site (${siteSet.size} Site)</option>` +
@@ -3559,8 +4081,9 @@
           ? `<span class="inc-alert-pill">${incVal}</span>`
           : fmtCell(r.totalIncidentShaers);
 
-        const seText = (r.seHazard !== '' || r.seNearMiss !== '' || r.seIncident !== '')
-          ? `${Number(r.seHazard || 0)} / ${Number(r.seNearMiss || 0)} / ${Number(r.seIncident || 0)}`
+        const hasMoc = (r.mocOpen !== '' && r.mocOpen !== undefined) || (r.mocClose !== '' && r.mocClose !== undefined);
+        const mocText = hasMoc
+          ? `${Number(r.mocOpen || 0)} / ${Number(r.mocClose || 0)}`
           : '<span class="val-empty">-</span>';
 
         return `
@@ -3572,7 +4095,7 @@
             <td class="num">${fmtCell(r.hazardUndefined)}</td>
             <td class="num">${fmtCell(r.nearMiss)}</td>
             <td class="num">${incHtml}</td>
-            <td class="num">${seText}</td>
+            <td class="num">${mocText}</td>
             <td class="num">${fmtCell(r.openShaers)}</td>
             <td class="num">${fmtCell(r.take5Actual)}</td>
             <td class="num">${fmtCell(r.saoActual)}</td>
@@ -3594,6 +4117,7 @@
           method: 'POST',
           body: JSON.stringify({
             action: 'batchMerge',
+            replaceMocSnapshot: pendingHasMocUpload,
             inputBy: document.getElementById('inBy').value || 'Upload_Export_SHAERS',
             records: pendingBatchRecords
           })
@@ -3681,8 +4205,6 @@
         propertyDamageLoss: useSplitCounts ? totalPdLossRupiah : '',
         lostDays: document.getElementById('inLd').value,
         overdueInv: document.getElementById('inOverdue').value,
-        mocOpen: document.getElementById('inMocO').value,
-        mocClose: document.getElementById('inMocC').value,
         crudeMorb: document.getElementById('inCrude').value,
         morbFreq: document.getElementById('inMorbF').value,
         absSeverity: document.getElementById('inAbsS').value,
