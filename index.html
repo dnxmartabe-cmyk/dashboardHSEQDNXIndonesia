@@ -4854,13 +4854,16 @@
               }
             }
 
+            rawMatchedRows++;
+
+            // Kunci sumber site ke kolom "Location Site" / "Sites" saja;
+            // JANGAN fallback ke kolom "Department Process / Area" agar baris pasangan kosong tidak memicu Multi -Site palsu!
             const rawSitesStr = iSites >= 0 ? String(row[iSites] || '').trim() : '';
-            const rawAreaStr = iArea >= 0 ? String(row[iArea] || '').trim() : '';
+            const rawAreaStr = (iSites < 0 && iArea >= 0) ? String(row[iArea] || '').trim() : '';
             const sourceSiteField = rawSitesStr || rawAreaStr;
 
-            const parts = sourceSiteField.split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+            const parts = sourceSiteField ? sourceSiteField.split(/[,;]+/).map(s => s.trim()).filter(Boolean) : [];
             const resolvedList = [];
-
             parts.forEach(p => {
               const code = normalizeExcelSiteCode(p);
               if (code && !resolvedList.includes(code)) {
@@ -4868,49 +4871,37 @@
               }
             });
 
-            if (resolvedList.length === 0) {
-              skippedNoSite++;
-              continue;
-            }
-
-            rawMatchedRows++;
-
-            let targetSite = '';
-            let displayArea = rawSitesStr || rawAreaStr || '';
-
-            if (resolvedList.includes('Multi -Site') || resolvedList.length > 1) {
-              targetSite = 'Multi -Site';
-              if (!displayArea) {
-                displayArea = resolvedList.filter(c => c !== 'Multi -Site').join(', ') || 'All Sites - Indonesia';
-              }
-            } else {
-              targetSite = resolvedList[0];
-              if (!displayArea) displayArea = targetSite;
-            }
-
-            const existingCmr = mocUniqueMap[chgNo];
+            let existingCmr = mocUniqueMap[chgNo];
             if (!existingCmr) {
-              mocUniqueMap[chgNo] = {
+              existingCmr = {
                 cmrNo: chgNo,
                 title: iTitle >= 0 ? String(row[iTitle] || '').trim() : '',
                 changeType: iChgType >= 0 ? String(row[iChgType] || '').trim() : '-',
-                targetSite: targetSite,
-                sites: resolvedList,
-                area: displayArea,
+                targetSite: '',
+                sites: [],
+                areaList: [],
+                area: '',
                 changeStatus: iChgStatus >= 0 ? String(row[iChgStatus] || '').trim() : '',
                 enteredDateRaw: iEntered >= 0 ? row[iEntered] : '',
                 planDateRaw: iPlanDate >= 0 ? row[iPlanDate] : '',
                 lowComplexity: iLowComp >= 0 ? String(row[iLowComp] || '').trim() : '-'
               };
+              mocUniqueMap[chgNo] = existingCmr;
             } else {
+              if (!existingCmr.title && iTitle >= 0) existingCmr.title = String(row[iTitle] || '').trim();
+              if ((!existingCmr.changeType || existingCmr.changeType === '-') && iChgType >= 0) existingCmr.changeType = String(row[iChgType] || '').trim() || '-';
+              if (!existingCmr.changeStatus && iChgStatus >= 0) existingCmr.changeStatus = String(row[iChgStatus] || '').trim();
+              if (!existingCmr.enteredDateRaw && iEntered >= 0) existingCmr.enteredDateRaw = row[iEntered];
+              if (!existingCmr.planDateRaw && iPlanDate >= 0) existingCmr.planDateRaw = row[iPlanDate];
+              if ((!existingCmr.lowComplexity || existingCmr.lowComplexity === '-') && iLowComp >= 0) existingCmr.lowComplexity = String(row[iLowComp] || '').trim() || '-';
+            }
+
+            if (sourceSiteField && resolvedList.length > 0) {
               resolvedList.forEach(code => {
                 if (!existingCmr.sites.includes(code)) existingCmr.sites.push(code);
               });
-              if (existingCmr.sites.includes('Multi -Site') || existingCmr.sites.length > 1) {
-                existingCmr.targetSite = 'Multi -Site';
-                if (displayArea && !existingCmr.area.includes(displayArea)) {
-                  existingCmr.area = existingCmr.area ? `${existingCmr.area}, ${displayArea}` : displayArea;
-                }
+              if (!existingCmr.areaList.includes(sourceSiteField)) {
+                existingCmr.areaList.push(sourceSiteField);
               }
             }
           }
@@ -4918,6 +4909,18 @@
           const uniqueMocList = Object.values(mocUniqueMap);
           let skippedNoEnteredDate = 0;
           uniqueMocList.forEach(cmr => {
+            if (cmr.sites.length === 0) {
+              skippedNoSite++;
+              return;
+            }
+            if (cmr.sites.includes('Multi -Site') || cmr.sites.length > 1) {
+              cmr.targetSite = 'Multi -Site';
+              cmr.area = cmr.areaList.join(', ') || cmr.sites.filter(c => c !== 'Multi -Site').join(', ') || 'All Sites - Indonesia';
+            } else {
+              cmr.targetSite = cmr.sites[0];
+              cmr.area = cmr.areaList[0] || cmr.sites[0];
+            }
+
             const stRaw = String(cmr.changeStatus || '').trim();
             const stLow = stRaw.toLowerCase();
             if (!stLow) return;
@@ -4970,7 +4973,7 @@
             }
           });
 
-          const deptSampleNote = skippedDeptSamples.size > 0 ? ` [${Array.from(skippedDeptSamples).join(', ')}]` : ''; loadedFiles.push(`${file.name} (MOC Indonesia: ${uniqueMocList.length - skippedNoEnteredDate} unik dari ${rawMatchedRows} baris cocok | dilewati: Dept=${skippedByDept}${deptSampleNote}, Site Kosong=${skippedNoSite}, Tanpa Entered Date=${skippedNoEnteredDate})`);
+          const deptSampleNote = skippedDeptSamples.size > 0 ? ` [${Array.from(skippedDeptSamples).join(', ')}]` : ''; loadedFiles.push(`${file.name} (MOC Indonesia: ${uniqueMocList.length - skippedNoSite - skippedNoEnteredDate} unik dari ${rawMatchedRows} baris cocok | dilewati: Dept=${skippedByDept}${deptSampleNote}, Site Kosong=${skippedNoSite}, Tanpa Entered Date=${skippedNoEnteredDate})`);
         }
 
         const records = Object.values(mergedMap).sort((a, b) => a.site.localeCompare(b.site) || (a.tahun * 100 + a.bulan) - (b.tahun * 100 + b.bulan));
