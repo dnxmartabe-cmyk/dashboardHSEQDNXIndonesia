@@ -2356,7 +2356,13 @@
         } else {
           const qs = `sites=${encodeURIComponent(sitesParam)}&range=${range}&year=${encodeURIComponent(yearParam)}&quarter=${quarter}&month=${month}&_t=${Date.now()}`;
           const res = await fetch(`${API_URL}?${qs}`);
-          const json = await res.json();
+          const rawRespText = await res.text();
+        let json;
+        try {
+          json = JSON.parse(rawRespText);
+        } catch (parseErr) {
+          throw new Error('Respons server bukan JSON valid. Pastikan URL Web App Apps Script sudah di-deploy ulang (New Deployment).');
+        }
           cachedPayload = json.data;
         }
 
@@ -2742,6 +2748,10 @@
         `;
       }
       document.getElementById('kpiDetailModal').classList.add('open');
+    }
+
+    function openLccvDetailModal() {
+      return openLccvOpenDetailModal();
     }
 
     function openLccvOpenDetailModal() {
@@ -3425,11 +3435,11 @@
         { label: 'Hazards Report (Ripit)', count: haz, rate: Number(p.hazardsRate || 0), color: '#00B050' }
       ];
 
-      let html = '';
+      let svgHtml = '';
 
-      html += `<text x="${cxAct}" y="30" text-anchor="middle" fill="#0F2537" font-weight="800" font-size="16">PIRAMIDA AKTUAL (KONDISI LAPANGAN)</text>`;
-      html += `<text x="${cxTh}" y="22" text-anchor="middle" fill="#0F2537" font-weight="800" font-size="15">PIRAMIDA ACUAN TEORI</text>`;
-      html += `<text x="${cxTh}" y="42" text-anchor="middle" fill="#334155" font-weight="700" font-size="13">Frank E. Bird Jr. &amp; Germain (1966–1985)</text>`;
+      svgHtml += `<text x="${cxAct}" y="30" text-anchor="middle" fill="#0F2537" font-weight="800" font-size="16">PIRAMIDA AKTUAL (KONDISI LAPANGAN)</text>`;
+      svgHtml += `<text x="${cxTh}" y="22" text-anchor="middle" fill="#0F2537" font-weight="800" font-size="15">PIRAMIDA ACUAN TEORI</text>`;
+      svgHtml += `<text x="${cxTh}" y="42" text-anchor="middle" fill="#334155" font-weight="700" font-size="13">Frank E. Bird Jr. &amp; Germain (1966–1985)</text>`;
 
       let lwcBotW = wBase * (2 / 6);
       let hazBotW = wBase;
@@ -3454,41 +3464,41 @@
         const x2L = cxAct - wb / 2;
 
         if (wb > 0) {
-          html += `<polygon points="${x1L},${y1} ${x1R},${y1} ${x2R},${y2} ${x2L},${y2}" fill="${t.color}" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>`;
+          svgHtml += `<polygon points="${x1L},${y1} ${x1R},${y1} ${x2R},${y2} ${x2L},${y2}" fill="${t.color}" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>`;
         }
 
         if (t.rate === null) {
-          html += `<text x="${cxAct}" y="${y1 + 43}" text-anchor="middle" fill="#000000" font-weight="800" font-size="13.5">${t.label}</text>`;
-          html += `<text x="${cxAct}" y="${y1 + 69}" text-anchor="middle" fill="#000000" font-weight="800" font-size="18.5">${t.count}</text>`;
+          svgHtml += `<text x="${cxAct}" y="${y1 + 43}" text-anchor="middle" fill="#000000" font-weight="800" font-size="13.5">${t.label}</text>`;
+          svgHtml += `<text x="${cxAct}" y="${y1 + 69}" text-anchor="middle" fill="#000000" font-weight="800" font-size="18.5">${t.count}</text>`;
         } else {
-          html += `<text x="${cxAct}" y="${y1 + 24}" text-anchor="middle" fill="#000000" font-weight="800" font-size="13.5">${t.label}</text>`;
-          html += `<text x="${cxAct}" y="${y1 + 51}" text-anchor="middle" fill="#000000" font-weight="800" font-size="18.5">${t.count}</text>`;
-          html += `<text x="${cxAct}" y="${y1 + 73}" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="12.5">(${t.rate.toFixed(2)})</text>`;
+          svgHtml += `<text x="${cxAct}" y="${y1 + 24}" text-anchor="middle" fill="#000000" font-weight="800" font-size="13.5">${t.label}</text>`;
+          svgHtml += `<text x="${cxAct}" y="${y1 + 51}" text-anchor="middle" fill="#000000" font-weight="800" font-size="18.5">${t.count}</text>`;
+          svgHtml += `<text x="${cxAct}" y="${y1 + 73}" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="12.5">(${t.rate.toFixed(2)})</text>`;
         }
       });
 
       const triX = 645;
       const triH = tierH * 2 - 4;
       const triY = yTop + 2;
-      html += `<line x1="${cxAct + 16}" y1="${yTop + 8}" x2="${triX - 10}" y2="${yTop + 8}" stroke="#0F2537" stroke-width="2.5" stroke-dasharray="6,4"/>`;
-      html += `<polygon points="${triX - 10},${yTop + 3} ${triX},${yTop + 8} ${triX - 10},${yTop + 13}" fill="#0F2537"/>`;
-      html += `<line x1="${Math.round(cxAct + Math.max(24, lwcBotW / 2) + 8)}" y1="${triY + triH - 6}" x2="${triX - 10}" y2="${triY + triH - 6}" stroke="#0F2537" stroke-width="2.5" stroke-dasharray="6,4"/>`;
-      html += `<polygon points="${triX - 10},${triY + triH - 11} ${triX},${triY + triH - 6} ${triX - 10},${triY + triH - 1}" fill="#0F2537"/>`;
+      svgHtml += `<line x1="${cxAct + 16}" y1="${yTop + 8}" x2="${triX - 10}" y2="${yTop + 8}" stroke="#0F2537" stroke-width="2.5" stroke-dasharray="6,4"/>`;
+      svgHtml += `<polygon points="${triX - 10},${yTop + 3} ${triX},${yTop + 8} ${triX - 10},${yTop + 13}" fill="#0F2537"/>`;
+      svgHtml += `<line x1="${Math.round(cxAct + Math.max(24, lwcBotW / 2) + 8)}" y1="${triY + triH - 6}" x2="${triX - 10}" y2="${triY + triH - 6}" stroke="#0F2537" stroke-width="2.5" stroke-dasharray="6,4"/>`;
+      svgHtml += `<polygon points="${triX - 10},${triY + triH - 11} ${triX},${triY + triH - 6} ${triX - 10},${triY + triH - 1}" fill="#0F2537"/>`;
 
-      html += `<rect x="${triX}" y="${triY}" width="180" height="${triH}" fill="#DE6B35" stroke="#5C2B14" stroke-width="2"/>`;
-      html += `<text x="${triX + 90}" y="${triY + 38}" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="15">Total</text>`;
-      html += `<text x="${triX + 90}" y="${triY + 59}" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="15">Recordable</text>`;
-      html += `<text x="${triX + 90}" y="${triY + 80}" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="15">Injuries /</text>`;
-      html += `<text x="${triX + 90}" y="${triY + 101}" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="15">Incidents</text>`;
-      html += `<text x="${triX + 90}" y="${triY + 138}" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="17.5">${p.tri} (${Number(p.trifr || 0).toFixed(2)})</text>`;
+      svgHtml += `<rect x="${triX}" y="${triY}" width="180" height="${triH}" fill="#DE6B35" stroke="#5C2B14" stroke-width="2"/>`;
+      svgHtml += `<text x="${triX + 90}" y="${triY + 38}" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="15">Total</text>`;
+      svgHtml += `<text x="${triX + 90}" y="${triY + 59}" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="15">Recordable</text>`;
+      svgHtml += `<text x="${triX + 90}" y="${triY + 80}" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="15">Injuries /</text>`;
+      svgHtml += `<text x="${triX + 90}" y="${triY + 101}" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="15">Incidents</text>`;
+      svgHtml += `<text x="${triX + 90}" y="${triY + 138}" text-anchor="middle" fill="#FFFFFF" font-weight="800" font-size="17.5">${p.tri} (${Number(p.trifr || 0).toFixed(2)})</text>`;
 
       const seX = 645;
       const seY = yTop + tierH * 5 + 22;
-      html += `<line x1="${Math.round(cxAct + Math.max(40, hazBotW * 0.36))}" y1="${seY + 26}" x2="${seX}" y2="${seY + 18}" stroke="#000000" stroke-width="3"/>`;
-      html += `<rect x="${seX}" y="${seY}" width="180" height="36" fill="#FFFFFF" stroke="#000000" stroke-width="2.5"/>`;
-      html += `<text x="${seX + 90}" y="${seY + 23}" text-anchor="middle" fill="#000000" font-weight="800" font-size="13.5">Inc. ${p.seHazards} SE Hazards</text>`;
+      svgHtml += `<line x1="${Math.round(cxAct + Math.max(40, hazBotW * 0.36))}" y1="${seY + 26}" x2="${seX}" y2="${seY + 18}" stroke="#000000" stroke-width="3"/>`;
+      svgHtml += `<rect x="${seX}" y="${seY}" width="180" height="36" fill="#FFFFFF" stroke="#000000" stroke-width="2.5"/>`;
+      svgHtml += `<text x="${seX + 90}" y="${seY + 23}" text-anchor="middle" fill="#000000" font-weight="800" font-size="13.5">Inc. ${p.seHazards} SE Hazards</text>`;
 
-      html += `<line x1="855" y1="20" x2="855" y2="${yTop + tierH * 6 + 10}" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="4,4"/>`;
+      svgHtml += `<line x1="855" y1="20" x2="855" y2="${yTop + tierH * 6 + 10}" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="4,4"/>`;
 
       const thBands = [
         { bStart: 0, bEnd: 1, label: 'Fatality', val: thFat, sub: null, color: '#FF0000' },
@@ -3509,24 +3519,24 @@
         const x2R = cxTh + wb / 2;
         const x2L = cxTh - wb / 2;
 
-        html += `<polygon points="${x1L},${y1} ${x1R},${y1} ${x2R},${y2} ${x2L},${y2}" fill="${b.color}" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>`;
+        svgHtml += `<polygon points="${x1L},${y1} ${x1R},${y1} ${x2R},${y2} ${x2L},${y2}" fill="${b.color}" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>`;
 
         const ym = (y1 + y2) / 2;
         if (b.bStart === 0) {
-          html += `<text x="${cxTh}" y="${ym + 8}" text-anchor="middle" fill="#000000" font-weight="800" font-size="13.5">${b.label}</text>`;
-          html += `<text x="${cxTh}" y="${ym + 31}" text-anchor="middle" fill="#000000" font-weight="800" font-size="18.5">${b.val}</text>`;
+          svgHtml += `<text x="${cxTh}" y="${ym + 8}" text-anchor="middle" fill="#000000" font-weight="800" font-size="13.5">${b.label}</text>`;
+          svgHtml += `<text x="${cxTh}" y="${ym + 31}" text-anchor="middle" fill="#000000" font-weight="800" font-size="18.5">${b.val}</text>`;
         } else if (b.bStart === 4) {
-          html += `<text x="${cxTh}" y="${ym - 28}" text-anchor="middle" fill="#000000" font-weight="800" font-size="15.5">${b.label}</text>`;
-          html += `<text x="${cxTh}" y="${ym + 8}" text-anchor="middle" fill="#000000" font-weight="800" font-size="25">${b.val}</text>`;
-          html += `<text x="${cxTh}" y="${ym + 38}" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="13">${b.sub}</text>`;
+          svgHtml += `<text x="${cxTh}" y="${ym - 28}" text-anchor="middle" fill="#000000" font-weight="800" font-size="15.5">${b.label}</text>`;
+          svgHtml += `<text x="${cxTh}" y="${ym + 8}" text-anchor="middle" fill="#000000" font-weight="800" font-size="25">${b.val}</text>`;
+          svgHtml += `<text x="${cxTh}" y="${ym + 38}" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="13">${b.sub}</text>`;
         } else {
-          html += `<text x="${cxTh}" y="${ym - 18}" text-anchor="middle" fill="#000000" font-weight="800" font-size="13.5">${b.label}</text>`;
-          html += `<text x="${cxTh}" y="${ym + 9}" text-anchor="middle" fill="#000000" font-weight="800" font-size="19">${b.val}</text>`;
-          html += `<text x="${cxTh}" y="${ym + 30}" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="12">${b.sub}</text>`;
+          svgHtml += `<text x="${cxTh}" y="${ym - 18}" text-anchor="middle" fill="#000000" font-weight="800" font-size="13.5">${b.label}</text>`;
+          svgHtml += `<text x="${cxTh}" y="${ym + 9}" text-anchor="middle" fill="#000000" font-weight="800" font-size="19">${b.val}</text>`;
+          svgHtml += `<text x="${cxTh}" y="${ym + 30}" text-anchor="middle" fill="#0F172A" font-weight="700" font-size="12">${b.sub}</text>`;
         }
       });
 
-      svg.innerHTML = html;
+      svg.innerHTML = svgHtml;
     }
 
     function renderChartsFromPayload(d) {
@@ -3858,7 +3868,13 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'cleanupPlannedMoc' })
         });
-        const json = await res.json();
+        const rawRespText = await res.text();
+        let json;
+        try {
+          json = JSON.parse(rawRespText);
+        } catch (parseErr) {
+          throw new Error('Respons server bukan JSON valid. Pastikan URL Web App Apps Script sudah di-deploy ulang (New Deployment).');
+        }
         if (json.status === 'success') {
           statusEl.innerText = json.message;
           toast.style.color = '#15803D';
@@ -4132,7 +4148,13 @@
       try {
         const qs = `action=record&site=${encodeURIComponent(site)}&month=${encodeURIComponent(bulan)}&year=${encodeURIComponent(tahun)}&_t=${Date.now()}`;
         const res = await fetch(`${API_URL}?${qs}`);
-        const json = await res.json();
+        const rawRespText = await res.text();
+        let json;
+        try {
+          json = JSON.parse(rawRespText);
+        } catch (parseErr) {
+          throw new Error('Respons server bukan JSON valid. Pastikan URL Web App Apps Script sudah di-deploy ulang (New Deployment).');
+        }
 
         if (json.pendingIncidents) {
           syncPendingQueueDropdown(json.pendingIncidents);
@@ -4226,11 +4248,20 @@
         const y = Number(ymMatch[1]), m = Number(ymMatch[2]), d = Number(ymMatch[3] || 1);
         return { y, m, d, ymd: `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`, dateDisp: `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}` };
       }
-      const dmyMatch = str.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+      const dmyMatch = str.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:\s+\d{1,2}:\d{2}(?::\d{2})?\s*(AM|PM))?/i);
       if (dmyMatch) {
         const p1 = Number(dmyMatch[1]), p2 = Number(dmyMatch[2]), y = Number(dmyMatch[3]);
-        const m = p1 > 12 ? p2 : (p2 > 12 ? p1 : p2);
-        const d = p1 > 12 ? p1 : (p2 > 12 ? p2 : p1);
+        const hasAmPm = Boolean(dmyMatch[4]);
+        let m, d;
+        if (p1 > 12) {
+          d = p1; m = p2;
+        } else if (p2 > 12) {
+          m = p1; d = p2;
+        } else if (hasAmPm) {
+          m = p1; d = p2;
+        } else {
+          d = p1; m = p2;
+        }
         return { y, m, d, ymd: `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`, dateDisp: `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}` };
       }
       const dMyText = str.match(/^(\d{1,2})[-\/\s]([a-zA-Z]+)[-\/\s](\d{4})/);
@@ -4851,7 +4882,13 @@
             records: pendingBatchRecords
           })
         });
-        const json = await res.json();
+        const rawRespText = await res.text();
+        let json;
+        try {
+          json = JSON.parse(rawRespText);
+        } catch (parseErr) {
+          throw new Error('Respons server bukan JSON valid. Pastikan URL Web App Apps Script sudah di-deploy ulang (New Deployment).');
+        }
 
         closeUploadPreviewModal();
         if (json.status === 'success') {
@@ -4992,7 +5029,13 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
-        const json = await res.json();
+        const rawRespText = await res.text();
+        let json;
+        try {
+          json = JSON.parse(rawRespText);
+        } catch (parseErr) {
+          throw new Error('Respons server bukan JSON valid. Pastikan URL Web App Apps Script sudah di-deploy ulang (New Deployment).');
+        }
         if (json.status === 'success') {
           toast.style.color = '#15803D';
           toast.innerText = json.message;
