@@ -4181,6 +4181,7 @@
             const colType = findColIdx(headers, ['change type'], ['change type']);
             const colLocSite = findColIdx(headers, ['location site'], ['location site']);
             const colChangeStatus = findColIdx(headers, ['change status'], ['change status']);
+            const colEnteredDate = findColIdx(headers, ['entered date'], ['entered date']);
             const colPlanDate = findColIdx(headers, ['planned implementation date'], ['planned implementation']);
             const colLowComp = findColIdx(headers, ['low complexity'], ['low complexity']);
             const colDept = findColIdx(headers, ['department'], ['department']);
@@ -4200,6 +4201,7 @@
               const titleStr = colTitle >= 0 ? String(row[colTitle] || '').trim() : '';
               const typeStr = colType >= 0 ? String(row[colType] || '').trim() : '';
               const changeStatusStr = colChangeStatus >= 0 ? String(row[colChangeStatus] || '').trim() : '';
+              const enteredDateRaw = colEnteredDate >= 0 ? row[colEnteredDate] : '';
               const planDateRaw = colPlanDate >= 0 ? row[colPlanDate] : '';
               const lowCompStr = colLowComp >= 0 ? String(row[colLowComp] || '').trim() : '';
 
@@ -4210,6 +4212,7 @@
                   changeType: typeStr,
                   rawSites: [],
                   changeStatus: changeStatusStr,
+                  enteredDateRaw: enteredDateRaw,
                   planDateRaw: planDateRaw,
                   lowComplexity: lowCompStr
                 };
@@ -4218,6 +4221,7 @@
               if (!rec.title && titleStr) rec.title = titleStr;
               if (!rec.changeType && typeStr) rec.changeType = typeStr;
               if (!rec.changeStatus && changeStatusStr) rec.changeStatus = changeStatusStr;
+              if (!rec.enteredDateRaw && enteredDateRaw) rec.enteredDateRaw = enteredDateRaw;
               if (!rec.planDateRaw && planDateRaw) rec.planDateRaw = planDateRaw;
               if (!rec.lowComplexity && lowCompStr) rec.lowComplexity = lowCompStr;
               if (rawLoc && !rec.rawSites.includes(rawLoc)) {
@@ -4233,11 +4237,18 @@
             parsedFileLabels.push(`${file.name} [MOC: ${uniqueCmrList.length} CMR]`);
 
             uniqueCmrList.forEach(cmr => {
-              const ym = parseExcelPeriodYM(cmr.planDateRaw) || {
-                y: new Date().getFullYear(),
-                m: new Date().getMonth() + 1,
-                dateDisp: '-'
-              };
+              const ym = parseExcelPeriodYM(cmr.enteredDateRaw)
+                || parseExcelPeriodYM(cmr.planDateRaw)
+                || {
+                  y: new Date().getFullYear(),
+                  m: new Date().getMonth() + 1,
+                  dateDisp: '-'
+                };
+
+              const planYm = parseExcelPeriodYM(cmr.planDateRaw);
+              const plannedDateDisp = planYm
+                ? planYm.dateDisp
+                : (String(cmr.planDateRaw || '').trim() || '-');
 
               const normSites = [];
               cmr.rawSites.forEach(rs => {
@@ -4274,10 +4285,29 @@
                     area: detailSitesText,
                     changeStatus: 'Closed',
                     status: 'Closed',
-                    plannedDate: ym.dateDisp || '-',
+                    enteredDate: ym.dateDisp || '-',
+                    plannedDate: plannedDateDisp,
                     lowComplexity: cmr.lowComplexity || '-'
                   });
                 }
+              } else {
+                const stLabel = cmr.changeStatus || 'Open';
+                slot.mocOpen += 1;
+                slot.mocDetails.push({
+                  cmrNo: cmr.changeNumber,
+                  title: cmr.title || '-',
+                  changeType: cmr.changeType || '-',
+                  site: chartSiteCode,
+                  area: detailSitesText,
+                  changeStatus: stLabel,
+                  status: 'Open',
+                  enteredDate: ym.dateDisp || '-',
+                  plannedDate: plannedDateDisp,
+                  lowComplexity: cmr.lowComplexity || '-'
+                });
+              }
+            });
+          }
               } else {
                 const stLabel = cmr.changeStatus || 'Open';
                 slot.mocOpen += 1;
@@ -4593,7 +4623,7 @@
       }).join('');
     }
 
-    async function confirmUploadBatch() {
+async function confirmUploadBatch() {
       if (!pendingBatchRecords.length) return;
       const btn = document.getElementById('btnConfirmBatchUpload');
       const statusEl = document.getElementById('excelParseStatus');
@@ -4606,6 +4636,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'batchMerge',
+            replaceMocSnapshot: pendingHasMocUpload,
             replaceAllMoc: pendingHasMocUpload,
             records: pendingBatchRecords
           })
@@ -4648,7 +4679,7 @@
         btn.innerText = 'Simpan & Sinkronkan ke Database';
       }
     }
-
+    
     async function submitForm() {
       const toast = document.getElementById('toast');
       const btn = document.getElementById('btnSubmit');
