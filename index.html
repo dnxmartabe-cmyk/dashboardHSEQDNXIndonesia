@@ -4293,17 +4293,120 @@
       return isNaN(n) ? 0 : n;
     }
 
-    // PARSER CSV STATE-MACHINE PENUH: ANTI-BOM (\uFEFF), ANTI-MULTILINE QUOTES & AUTO-DELIMITER (; / , / TAB)
+    // NORMALISASI TEKS HEADER (ANTI-BOM, TRIM, LOWERCASE, RAPIKAN SPASI GANDA)
+    function normalizeHeaderCell(val) {
+      return String(val || '').replace(/^\uFEFF/, '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    // DETEKSI JENIS FILE DARI ISI KOLOM HEADER (BUKAN NAMA FILE)
+    function detectUploadTypeFromHeaders(normHeaders) {
+      if (!Array.isArray(normHeaders) || normHeaders.length === 0) return 'unknown';
+      const hasEmpHours = normHeaders.some(h => h.includes('employee') && h.includes('hours'));
+      const hasConHours = normHeaders.some(h => h.includes('contractor') && h.includes('hours'));
+      const hasSiteOrLoc = normHeaders.some(h => h.includes('site') || h.includes('location'));
+      const hasPeriodCol = normHeaders.some(h => h.includes('year/month') || h.includes('year month') || h.includes('period') || h.includes('date') || h.includes('month'));
+
+      // Jalur 1: Man-Hours (Employee Hours + Contractor Hours)
+      if (hasEmpHours && hasConHours && (hasSiteOrLoc || hasPeriodCol)) {
+        return 'man_hours';
+      }
+
+      // Jalur 2: Safety Statistics (Take 5 + SAO)
+      const hasTake5 = normHeaders.some(h => h.includes('take 5') || h.includes('take5'));
+      const hasSao = normHeaders.some(h => h.includes('sao'));
+      if (hasTake5 && hasSao && (hasSiteOrLoc || hasPeriodCol)) {
+        return 'safety_stats';
+      }
+
+      // Jalur 3: SHAERS Register (Inc No / Incident No + Type + Actual Consequence)
+      const hasIncNo = normHeaders.some(h => h.includes('inc no') || h.includes('incident no') || h.includes('inc_no'));
+      const hasType = normHeaders.some(h => h === 'type' || h.includes('incident type') || h.includes('event type'));
+      const hasActualConseq = normHeaders.some(h => h.includes('actual consequence'));
+      if (hasIncNo && hasType && hasActualConseq) {
+        return 'shaers_register';
+      }
+
+      // Jalur 4: MOC Register (Change Number + Change Status)
+      const hasChgNo = normHeaders.some(h => h.includes('change number'));
+      const hasChgStatus = normHeaders.some(h => h.includes('change status'));
+      if (hasChgNo && hasChgStatus) {
+        return 'moc_register';
+      }
+
+      return 'unknown';
+    }
+
+    function splitSingleCsvLine(line, delim) {
+      const cells = [];
+      let field = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (line[i + 1] === '"') { field += '"'; i++; }
+            else { inQuotes = false; }
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === delim) {
+            cells.push(field);
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+      }
+      cells.push(field);
+      return cells;
+    }
+
+    // DETEKSI DELIMITER (; / , / TAB) DARI BARIS HEADER ASLI DI 20 BARIS PERTAMA (ANTI-BANNER)
+    function detectCsvDelimiterFromLines(text) {
+      const sampleLines = String(text || '')
+        .split(/\r?\n/)
+        .filter(l => l.trim() !== '')
+        .slice(0, 20);
+      const candidates = [';', ',', '\t'];
+
+      // Prioritas 1: delimiter yang langsung menghasilkan baris header HSEQ valid
+      for (let i = 0; i < sampleLines.length; i++) {
+        const line = sampleLines[i];
+        for (const d of candidates) {
+          const cells = splitSingleCsvLine(line, d).map(normalizeHeaderCell);
+          if (cells.length >= 2 && detectUploadTypeFromHeaders(cells) !== 'unknown') {
+            return d;
+          }
+        }
+      }
+
+      // Prioritas 2: hitung skor jumlah kolom terbanyak yang konsisten di 20 baris pertama
+      let bestDelim = ',';
+      let bestScore = -1;
+      for (const d of candidates) {
+        let maxCols = 0;
+        let multiColLines = 0;
+        for (const line of sampleLines) {
+          const count = splitSingleCsvLine(line, d).length;
+          if (count > maxCols) maxCols = count;
+          if (count >= 3) multiColLines++;
+        }
+        const score = (multiColLines * 100) + maxCols;
+        if (score > bestScore && maxCols > 1) {
+          bestScore = score;
+          bestDelim = d;
+        }
+      }
+      return bestDelim;
+    }
+
+    // PARSER CSV STATE-MACHINE PENUH: ANTI-BOM (\uFEFF), ANTI-MULTILINE QUOTES & ANTI-BANNER DELIMITER
     function parseCsvFullText(rawText) {
       const text = String(rawText || '').replace(/^\uFEFF/, '');
-      const firstLine = text.split(/\r?\n/)[0] || '';
-      const semiCount = (firstLine.match(/;/g) || []).length;
-      const commaCount = (firstLine.match(/,/g) || []).length;
-      const tabCount = (firstLine.match(/\t/g) || []).length;
-
-      let delim = ',';
-      if (tabCount > semiCount && tabCount > commaCount) delim = '\t';
-      else if (semiCount >= commaCount && semiCount > 0) delim = ';';
+      const delim = detectCsvDelimiterFromLines(text);
 
       const rows = [];
       let row = [];
@@ -4332,12 +4435,12 @@
           } else if (ch === '\r') {
             if (text[i + 1] === '\n') i++;
             row.push(field);
-            if (row.some(c => c.trim() !== '')) rows.push(row);
+            if (row.some(c => String(c).trim() !== '')) rows.push(row);
             row = [];
             field = '';
           } else if (ch === '\n') {
             row.push(field);
-            if (row.some(c => c.trim() !== '')) rows.push(row);
+            if (row.some(c => String(c).trim() !== '')) rows.push(row);
             row = [];
             field = '';
           } else {
@@ -4348,9 +4451,39 @@
 
       if (field.length > 0 || row.length > 0) {
         row.push(field);
-        if (row.some(c => c.trim() !== '')) rows.push(row);
+        if (row.some(c => String(c).trim() !== '')) rows.push(row);
       }
       return rows;
+    }
+
+    // PINDAI 20 BARIS PERTAMA UNTUK MENEMUKAN BARIS HEADER ASLI
+    function findHeaderRowAndType(rows, expectedUploadType) {
+      const scanLimit = Math.min(rows.length, 20);
+      let firstDetected = null;
+      let bestFallbackIdx = 0;
+      let bestFallbackHeaders = [];
+      let maxNonEmpty = -1;
+
+      for (let r = 0; r < scanLimit; r++) {
+        const normHeaders = (rows[r] || []).map(normalizeHeaderCell);
+        const nonEmptyCount = normHeaders.filter(Boolean).length;
+        if (nonEmptyCount > maxNonEmpty) {
+          maxNonEmpty = nonEmptyCount;
+          bestFallbackIdx = r;
+          bestFallbackHeaders = normHeaders;
+        }
+
+        const detectedType = detectUploadTypeFromHeaders(normHeaders);
+        if (detectedType === expectedUploadType) {
+          return { headerRowIdx: r, headers: normHeaders, detectedType };
+        }
+        if (detectedType !== 'unknown' && !firstDetected) {
+          firstDetected = { headerRowIdx: r, headers: normHeaders, detectedType };
+        }
+      }
+
+      if (firstDetected) return firstDetected;
+      return { headerRowIdx: bestFallbackIdx, headers: bestFallbackHeaders, detectedType: 'unknown' };
     }
 
     async function readTabularFileRows(file) {
@@ -4362,7 +4495,8 @@
         const buf = await file.arrayBuffer();
         const wb = XLSX.read(buf, { type: 'array', cellDates: true });
         const ws = wb.Sheets[wb.SheetNames[0]];
-        return XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+        const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+        return rawRows.filter(r => Array.isArray(r) && r.some(c => String(c || '').trim() !== ''));
       }
     }
 
@@ -4433,28 +4567,17 @@
           return;
         }
 
-        const headers = rows[0].map(h => String(h || '').replace(/^\uFEFF/, '').trim().toLowerCase());
-
-        const isHoursFile = headers.includes('employee hours') && headers.includes('contractor hours');
-        const isSafetyStatsFile = headers.includes('office take 5s') || headers.includes('field take 5s') || headers.includes('office saos') || headers.includes('field saos');
-        const isShaersFile = headers.includes('inc no') && headers.includes('actual consequence');
-        const isMocFile = headers.includes('change number') && headers.includes('change status');
-
-        const detectedType = isHoursFile
-          ? 'man_hours'
-          : isSafetyStatsFile
-            ? 'safety_stats'
-            : isShaersFile
-              ? 'shaers_register'
-              : isMocFile
-                ? 'moc_register'
-                : 'unknown';
+        const headerInfo = findHeaderRowAndType(rows, expectedUploadType);
+        const headers = headerInfo.headers;
+        const dataStartRow = headerInfo.headerRowIdx + 1;
+        const detectedType = headerInfo.detectedType;
 
         if (detectedType !== expectedUploadType) {
           evt.target.value = '';
           const detectedLabel = UPLOAD_TYPE_META[detectedType] ? UPLOAD_TYPE_META[detectedType].label : 'Format Kolom Tidak Dikenal';
-          const warnMsg = `File "${file.name}" tidak sesuai untuk jalur [${meta.label}]. Terdeteksi sebagai: ${detectedLabel}.`;
-          statusEl.innerText = warnMsg;
+          const readableHeaders = headers.filter(Boolean).slice(0, 25).join(', ') || '(tidak ada header terbaca)';
+          const warnMsg = `File "${file.name}" tidak sesuai untuk jalur [${meta.label}].\nTerdeteksi sebagai: ${detectedLabel}.\nHeader terbaca (baris ${headerInfo.headerRowIdx + 1}): ${readableHeaders}`;
+          statusEl.innerText = warnMsg.replace(/\n/g, ' | ');
           if (slotStatusEl) slotStatusEl.innerText = 'Salah jenis file!';
           if (slotCardEl) slotCardEl.classList.remove('synced');
           alert(warnMsg);
@@ -4462,56 +4585,74 @@
         }
 
         if (expectedUploadType === 'man_hours') {
-          const iSite = findColIdx(headers, ['site'], ['site', 'location']);
-          const iYm = findColIdx(headers, ['year/month', 'year month', 'period', 'date'], ['month', 'period', 'date']);
-          const iEmp = findColIdx(headers, ['employee hours'], ['employee']);
-          const iCon = findColIdx(headers, ['contractor hours'], ['contractor']);
+          const iSite = findColIdx(headers, ['site', 'location'], ['site', 'location']);
+          const iYm = findColIdx(headers, ['year/month', 'year month', 'period', 'date'], ['year/month', 'year month', 'period', 'date', 'month']);
+          const iEmp = headers.findIndex(h => h.includes('employee') && h.includes('hours'));
+          const iCon = headers.findIndex(h => h.includes('contractor') && h.includes('hours'));
+          const iTemp = headers.findIndex(h => h.includes('temporary') && h.includes('hours'));
 
           let parsedCount = 0;
-          for (let r = 1; r < rows.length; r++) {
+          for (let r = dataStartRow; r < rows.length; r++) {
             const row = rows[r];
             const siteCode = normalizeExcelSiteCode(row[iSite]);
             const ym = parseExcelPeriodYM(row[iYm]);
             if (!siteCode || !ym) continue;
 
             const slot = ensureSlot(siteCode, ym.y, ym.m);
-            slot.manHours = (slot.manHours || 0) + parseNumberCell(row[iEmp]) + parseNumberCell(row[iCon]);
+            const empVal = iEmp >= 0 ? parseNumberCell(row[iEmp]) : 0;
+            const conVal = iCon >= 0 ? parseNumberCell(row[iCon]) : 0;
+            const tempVal = iTemp >= 0 ? parseNumberCell(row[iTemp]) : 0;
+            slot.manHours = (slot.manHours || 0) + empVal + conVal + tempVal;
             parsedCount++;
           }
-          loadedFiles.push(`${file.name} (Man-Hours: ${parsedCount} baris)`);
+          loadedFiles.push(`${file.name} (Man-Hours: ${parsedCount} baris, header baris ${headerInfo.headerRowIdx + 1})`);
         } else if (expectedUploadType === 'safety_stats') {
-          const iSite = findColIdx(headers, ['site'], ['site', 'location']);
-          const iYm = findColIdx(headers, ['year/month', 'year month', 'period', 'date'], ['month', 'period', 'date']);
-          const iOt5 = findColIdx(headers, ['office take 5s'], ['office take']);
-          const iFt5 = findColIdx(headers, ['field take 5s'], ['field take']);
-          const iOsao = findColIdx(headers, ['office saos'], ['office sao']);
-          const iFsao = findColIdx(headers, ['field saos'], ['field sao']);
+          const iSite = findColIdx(headers, ['site', 'location'], ['site', 'location']);
+          const iYm = findColIdx(headers, ['year/month', 'year month', 'period', 'date'], ['year/month', 'year month', 'period', 'date', 'month']);
+          const iOt5 = findColIdx(headers, ['office take 5s', 'office take 5'], ['office take 5', 'office take5']);
+          const iFt5 = findColIdx(headers, ['field take 5s', 'field take 5'], ['field take 5', 'field take5']);
+          const iOsao = findColIdx(headers, ['office saos', 'office sao'], ['office sao']);
+          const iFsao = findColIdx(headers, ['field saos', 'field sao'], ['field sao']);
+
+          const take5FallbackCols = (iOt5 < 0 && iFt5 < 0)
+            ? headers.map((h, idx) => ((h.includes('take 5') || h.includes('take5')) && !h.includes('target') && !h.includes('total')) ? idx : -1).filter(idx => idx >= 0)
+            : [];
+          const saoFallbackCols = (iOsao < 0 && iFsao < 0)
+            ? headers.map((h, idx) => (h.includes('sao') && !h.includes('target') && !h.includes('total')) ? idx : -1).filter(idx => idx >= 0)
+            : [];
 
           let parsedCount = 0;
-          for (let r = 1; r < rows.length; r++) {
+          for (let r = dataStartRow; r < rows.length; r++) {
             const row = rows[r];
             const siteCode = normalizeExcelSiteCode(row[iSite]);
             const ym = parseExcelPeriodYM(row[iYm]);
             if (!siteCode || !ym) continue;
 
+            const t5Sum = (iOt5 >= 0 || iFt5 >= 0)
+              ? (iOt5 >= 0 ? parseNumberCell(row[iOt5]) : 0) + (iFt5 >= 0 ? parseNumberCell(row[iFt5]) : 0)
+              : take5FallbackCols.reduce((s, ci) => s + parseNumberCell(row[ci]), 0);
+            const saoSum = (iOsao >= 0 || iFsao >= 0)
+              ? (iOsao >= 0 ? parseNumberCell(row[iOsao]) : 0) + (iFsao >= 0 ? parseNumberCell(row[iFsao]) : 0)
+              : saoFallbackCols.reduce((s, ci) => s + parseNumberCell(row[ci]), 0);
+
             const slot = ensureSlot(siteCode, ym.y, ym.m);
-            slot.take5Actual = (slot.take5Actual || 0) + (iOt5 >= 0 ? parseNumberCell(row[iOt5]) : 0) + (iFt5 >= 0 ? parseNumberCell(row[iFt5]) : 0);
-            slot.saoActual = (slot.saoActual || 0) + (iOsao >= 0 ? parseNumberCell(row[iOsao]) : 0) + (iFsao >= 0 ? parseNumberCell(row[iFsao]) : 0);
+            slot.take5Actual = (slot.take5Actual || 0) + t5Sum;
+            slot.saoActual = (slot.saoActual || 0) + saoSum;
             parsedCount++;
           }
-          loadedFiles.push(`${file.name} (Safety Statistics: ${parsedCount} baris)`);
+          loadedFiles.push(`${file.name} (Safety Statistics: ${parsedCount} baris, header baris ${headerInfo.headerRowIdx + 1})`);
         } else if (expectedUploadType === 'shaers_register') {
-          const iIncNo = headers.indexOf('inc no');
-          const iDate = headers.indexOf('date');
-          const iSite = headers.indexOf('site');
-          const iType = headers.indexOf('type');
-          const iConseq = headers.indexOf('actual consequence');
-          const iSe = headers.indexOf('significant event');
-          const iStatus = headers.indexOf('status');
+          const iIncNo = findColIdx(headers, ['inc no', 'incident no', 'inc_no'], ['inc no', 'incident no']);
+          const iDate = findColIdx(headers, ['date', 'incident date', 'reported date'], ['date']);
+          const iSite = findColIdx(headers, ['site', 'location'], ['site', 'location']);
+          const iType = findColIdx(headers, ['type', 'incident type', 'event type'], ['type']);
+          const iConseq = findColIdx(headers, ['actual consequence'], ['actual consequence']);
+          const iSe = findColIdx(headers, ['significant event'], ['significant event']);
+          const iStatus = findColIdx(headers, ['status'], ['status']);
           const iBrief = findColIdx(headers, ['brief incident', 'brief description', 'description', 'title'], ['brief', 'desc']);
 
           let parsedCount = 0;
-          for (let r = 1; r < rows.length; r++) {
+          for (let r = dataStartRow; r < rows.length; r++) {
             const row = rows[r];
             const siteCode = normalizeExcelSiteCode(row[iSite]);
             const ym = parseExcelPeriodYM(row[iDate]);
@@ -4629,7 +4770,7 @@
           const iLowComp = findColIdx(headers, ['low complexity change', 'low complexity'], ['complexity']);
 
           let rawMatchedRows = 0;
-          for (let r = 1; r < rows.length; r++) {
+          for (let r = dataStartRow; r < rows.length; r++) {
             const row = rows[r];
             const chgNo = iChgNo >= 0 ? String(row[iChgNo] || '').trim() : '';
             if (!chgNo) continue;
@@ -4696,6 +4837,7 @@
           }
 
           const uniqueMocList = Object.values(mocUniqueMap);
+          let skippedNoEnteredDate = 0;
           uniqueMocList.forEach(cmr => {
             const stRaw = String(cmr.changeStatus || '').trim();
             const stLow = stRaw.toLowerCase();
@@ -4703,12 +4845,13 @@
 
             const ymEntered = parseExcelPeriodYM(cmr.enteredDateRaw);
             const ymPlan = parseExcelPeriodYM(cmr.planDateRaw);
-            const ym = ymEntered || ymPlan || {
-              y: new Date().getFullYear(),
-              m: new Date().getMonth() + 1,
-              dateDisp: '-'
-            };
-            const enteredDisp = ymEntered ? ymEntered.dateDisp : (String(cmr.enteredDateRaw || '').trim() || '-');
+            // Kunci periode MOC hanya pada Entered Date (jangan fallback ke Planned Implementation Date)
+            if (!ymEntered) {
+              skippedNoEnteredDate++;
+              return;
+            }
+            const ym = ymEntered;
+            const enteredDisp = ymEntered.dateDisp;
             const planDisp = ymPlan ? ymPlan.dateDisp : (String(cmr.planDateRaw || '').trim() || '-');
 
             const slot = ensureSlot(cmr.targetSite, ym.y, ym.m);
@@ -4748,7 +4891,7 @@
             }
           });
 
-          loadedFiles.push(`${file.name} (MOC Indonesia: ${uniqueMocList.length} unik dari ${rawMatchedRows} baris)`);
+          loadedFiles.push(`${file.name} (MOC Indonesia: ${uniqueMocList.length - skippedNoEnteredDate} unik dari ${rawMatchedRows} baris${skippedNoEnteredDate > 0 ? `, ${skippedNoEnteredDate} tanpa Entered Date dilewati` : ''}, header baris ${headerInfo.headerRowIdx + 1})`);
         }
 
         const records = Object.values(mergedMap).sort((a, b) => a.site.localeCompare(b.site) || (a.tahun * 100 + a.bulan) - (b.tahun * 100 + b.bulan));
