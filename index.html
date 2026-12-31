@@ -2554,7 +2554,11 @@
       } catch (err) {
         badge.innerText = 'Gagal menarik data dari Database';
       } finally {
-        btn.disabled = false;
+        if (btn && !isRecallingData) btn.disabled = false;
+        if (btnVerify && !isRecallingData) {
+          btnVerify.disabled = false;
+          btnVerify.innerText = 'Simpan Verifikasi Incident';
+        }
       }
     }
 
@@ -4318,7 +4322,30 @@
       recallSiteData(false);
     }
 
+    let isRecallingData = false;
+    function setRecallingLock(locked) {
+      isRecallingData = locked;
+      const btnVerify = document.getElementById('btnSubmitVerifyShaers');
+      const btnSubmit = document.getElementById('btnSubmit');
+      const pSel = document.getElementById('pendingIncidentPeriodSelect');
+      if (btnVerify) {
+        btnVerify.disabled = locked;
+        btnVerify.innerText = locked ? 'Memuat Data Database...' : 'Simpan Verifikasi Incident';
+        btnVerify.style.opacity = locked ? '0.6' : '1';
+      }
+      if (btnSubmit) {
+        btnSubmit.disabled = locked;
+        btnSubmit.innerText = locked ? 'Memuat Data Database...' : 'Simpan Data Site & Sinkronkan ke Nasional';
+      }
+      if (pSel) pSel.disabled = locked;
+      document.querySelectorAll('#incidentRefList select, #incidentRefList input').forEach(el => {
+        el.disabled = locked;
+      });
+    }
+
     async function recallSiteData(autoJumpIfPending) {
+      let willRecurse = false;
+      setRecallingLock(true);
       const site = document.getElementById('inSite').value;
       const bulan = document.getElementById('inBulan').value;
       const tahun = document.getElementById('inTahun').value;
@@ -4351,7 +4378,8 @@
             document.getElementById('inSite').value = first.site;
             document.getElementById('inTahun').value = first.tahun;
             document.getElementById('inBulan').value = first.bulan;
-            return recallSiteData(false);
+            willRecurse = true;
+            return await recallSiteData(false);
           }
         }
 
@@ -4399,6 +4427,10 @@
         }
       } catch (err) {
         statusText.innerText = 'Gagal melakukan recall data dari Database: ' + err.message;
+      } finally {
+        if (!willRecurse) {
+          setRecallingLock(false);
+        }
       }
     }
 
@@ -5341,7 +5373,14 @@
 
     async function submitForm() {
       const btn = document.getElementById('btnSubmit');
+      const btnVerify = document.getElementById('btnSubmitVerifyShaers');
       const toast = document.getElementById('toast');
+
+      if (isRecallingData) {
+        toast.style.color = '#D97706';
+        toast.innerText = 'Mohon tunggu, proses recalling data dari Database masih berlangsung...';
+        return;
+      }
 
       const site = document.getElementById('inSite').value;
       const tahun = Number(document.getElementById('inTahun').value);
@@ -5379,7 +5418,11 @@
         return;
       }
 
-      btn.disabled = true;
+      if (btn) btn.disabled = true;
+      if (btnVerify) {
+        btnVerify.disabled = true;
+        btnVerify.innerText = 'Menyimpan Verifikasi...';
+      }
       toast.style.color = '#155377';
       toast.innerText = 'Menyimpan data & menyinkronkan ke Database...';
 
