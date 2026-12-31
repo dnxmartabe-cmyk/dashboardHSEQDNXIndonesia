@@ -4817,19 +4817,21 @@
           loadedFiles.push(`${file.name} (SHAERS Register: ${parsedCount} baris)`);
         } else if (expectedUploadType === 'moc_register') {
           const iChgNo = findColIdx(headers, ['change number'], ['change number']);
-          const iDept = findColIdx(headers, ['department'], ['department']);
+          // Prioritaskan kolom "Department **" (kolom negara/region) agar tidak salah membaca kolom "Department" (unit/sub-departemen)
+          const iDeptStar = findColIdx(
+            headers,
+            ['department **', 'department**', 'department *'],
+            ['department **', 'department**', 'department *']
+          );
+          const iDept = iDeptStar >= 0 ? iDeptStar : findColIdx(headers, ['department'], ['department']);
           const iTitle = findColIdx(headers, ['title of change request', 'title'], ['title']);
           const iChgType = findColIdx(headers, ['change type'], ['change type']);
-          const iSites = findColIdx(headers, ['sites', 'site', 'location site', 'location'], ['sites', 'location site', 'site']);
+          const iSites = findColIdx(headers, ['location site', 'sites', 'site', 'location'], ['location site', 'sites', 'site']);
           const iArea = findColIdx(headers, ['area'], ['area']);
           const iChgStatus = findColIdx(headers, ['change status'], ['change status']);
           const iEntered = findColIdx(headers, ['entered date'], ['entered']);
           const iPlanDate = findColIdx(headers, ['planned implementation date', 'planned date'], ['planned']);
           const iLowComp = findColIdx(headers, ['low complexity change', 'low complexity'], ['complexity']);
-
-          const KNOWN_INDONESIA_MOC_SITES = new Set(
-            Object.values(SITE_ALIAS_MAP_FE).filter(c => c && c !== 'Multi -Site')
-          );
 
           let rawMatchedRows = 0;
           let skippedByDept = 0;
@@ -4841,9 +4843,16 @@
             const chgNo = iChgNo >= 0 ? String(row[iChgNo] || '').trim() : '';
             if (!chgNo) continue;
 
-            const deptVal = iDept >= 0 ? String(row[iDept] || '').trim() : '';
-            const deptLow = deptVal.toLowerCase();
-            const isDeptIndonesia = iDept < 0 || deptLow.includes('indonesia');
+            if (iDept >= 0) {
+              const deptVal = String(row[iDept] || '').trim();
+              if (!deptVal.toLowerCase().includes('indonesia')) {
+                skippedByDept++;
+                if (skippedDeptSamples.size < 4) {
+                  skippedDeptSamples.add(`${deptVal || '(kosong)'}`);
+                }
+                continue;
+              }
+            }
 
             const rawSitesStr = iSites >= 0 ? String(row[iSites] || '').trim() : '';
             const rawAreaStr = iArea >= 0 ? String(row[iArea] || '').trim() : '';
@@ -4851,26 +4860,13 @@
 
             const parts = sourceSiteField.split(/[,;]+/).map(s => s.trim()).filter(Boolean);
             const resolvedList = [];
-            let hasKnownIndonesiaSite = false;
 
             parts.forEach(p => {
               const code = normalizeExcelSiteCode(p);
               if (code && !resolvedList.includes(code)) {
                 resolvedList.push(code);
               }
-              if (code && KNOWN_INDONESIA_MOC_SITES.has(code)) {
-                hasKnownIndonesiaSite = true;
-              }
             });
-
-            // Loloskan jika Department mengandung "indonesia" ATAU Site/Area cocok dengan site operasional Indonesia
-            if (!isDeptIndonesia && !hasKnownIndonesiaSite) {
-              skippedByDept++;
-              if (skippedDeptSamples.size < 4) {
-                skippedDeptSamples.add(`${deptVal || '(kosong)'}`);
-              }
-              continue;
-            }
 
             if (resolvedList.length === 0) {
               skippedNoSite++;
