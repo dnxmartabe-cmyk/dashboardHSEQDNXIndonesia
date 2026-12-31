@@ -93,6 +93,39 @@
     }
     .nav-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
     .nav-btn.input-tab.active { background: var(--orange); border-color: var(--orange); }
+    .input-dropdown-wrap { position: relative; display: inline-block; }
+    .input-dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 4px);
+      background: #FFFFFF;
+      border: 1.5px solid var(--navy);
+      border-top: 3px solid var(--orange);
+      border-radius: 8px;
+      box-shadow: 0 10px 24px rgba(15, 37, 55, 0.22);
+      min-width: 220px;
+      z-index: 120;
+      overflow: hidden;
+    }
+    .input-dropdown-menu.open { display: block; }
+    .input-dropdown-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      background: #FFFFFF;
+      border: none;
+      border-bottom: 1px solid #E2E8F0;
+      color: var(--navy);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .input-dropdown-item:last-child { border-bottom: none; }
+    .input-dropdown-item:hover { background: #FFF7ED; color: #C2410C; }
+    .input-dropdown-item.active-sub { background: #0F2537; color: #FFFFFF; }
 
     .filter-bar {
       background: #fff;
@@ -898,7 +931,13 @@
         <button class="nav-btn" onclick="switchView('env', this)">5. Environmental Performance</button>
       </div>
       <div class="nav-group">
-        <button class="nav-btn input-tab" id="btnTabInput" onclick="switchView('input', this)">+ Input Data Bulanan</button>
+        <div class="input-dropdown-wrap" id="inputDropdownWrap">
+          <button type="button" class="nav-btn input-tab" id="btnTabInput" onclick="toggleInputDropdown(event)">+ Input Data Bulanan ▾</button>
+          <div class="input-dropdown-menu" id="inputDropdownMenu">
+            <button type="button" class="input-dropdown-item" id="optInputManual" onclick="openInputSubTab('manual')">Input Manual</button>
+            <button type="button" class="input-dropdown-item" id="optInputShaers" onclick="openInputSubTab('shaers')">Upload From SHAERS</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -920,6 +959,27 @@
           <option value="Quarterly">Quarterly</option>
           <option value="Monthly" selected>Monthly</option>
         </select>
+      </div>
+
+      <div class="field" id="wrapYearlyRange" style="display:none;">
+        <label>Periode Yearly</label>
+        <select id="filterYearlyRange" onchange="onYearlyRangeChange()">
+          <option value="ALL" selected>Semua Tahun</option>
+          <option value="3">3 Tahun</option>
+          <option value="5">5 Tahun</option>
+          <option value="10">10 Tahun</option>
+          <option value="CUSTOM">Custom</option>
+        </select>
+      </div>
+
+      <div class="field" id="wrapYearFrom" style="display:none; min-width:140px;">
+        <label>Dari Tahun (FY)</label>
+        <select id="filterYearFrom" onchange="fetchDashboardData()"></select>
+      </div>
+
+      <div class="field" id="wrapYearTo" style="display:none; min-width:140px;">
+        <label>Sampai Tahun (FY)</label>
+        <select id="filterYearTo" onchange="fetchDashboardData()"></select>
       </div>
 
       <div class="field" id="wrapQuarter" style="display:none;">
@@ -1331,6 +1391,7 @@
     <!-- PANEL INPUT DATA BULANAN (AUTO-RECALL + 4 JALUR UPLOAD TERPISAH 1 INDONESIA) -->
     <div id="view-input" class="excel-sheet">
       <div class="form-card">
+        <div id="sectionInputManualIdentity">
         <div class="form-sec-title" style="margin-top:0;">1. Identitas Pelaporan Site &amp; Sinkronisasi Otomatis</div>
 
         <div class="recall-banner" id="recallBanner">
@@ -1384,8 +1445,12 @@
           <div class="field"><label>Nama Penginput</label><input type="text" id="inBy" placeholder="Contoh: Fadli"></div>
         </div>
 
+        </div>
+
+        <!-- TAB UPLOAD FROM SHAERS -->
+        <div id="sectionUploadShaersWrap" style="display:none;">
         <!-- PANEL 4 JALUR UPLOAD OTOMATIS CSV / EXCEL (1 INDONESIA) -->
-        <div class="excel-box">
+        <div class="excel-box" style="margin-top:0;">
           <div style="font-weight:800;color:#0F2537;font-size:0.94rem;margin-bottom:4px;">
             Upload Otomatis 4 Jalur Export CSV / Excel (.csv / .xlsx / .xls) — 1 INDONESIA
           </div>
@@ -1526,6 +1591,14 @@
           </div>
         </div>
 
+          <div style="margin-top:14px;">
+            <button type="button" class="btn-apply" style="padding:10px 22px;" id="btnSubmitVerifyShaers" onclick="submitForm()">Simpan Verifikasi Incident</button>
+          </div>
+        </div>
+        </div>
+
+        <!-- BAGIAN 2–4: KHUSUS INPUT MANUAL -->
+        <div id="sectionInputManualFields">
         <div class="form-sec-title">2. Leading Indicator Program (Target &amp; Manual)</div>
         <div class="form-grid">
           <div class="field"><label>Take5 Target</label><input type="number" id="inT5T"></div>
@@ -1566,6 +1639,7 @@
         </div>
 
         <button class="btn-apply" style="margin-top:18px;padding:12px 26px;" id="btnSubmit" onclick="submitForm()">Simpan Data Site &amp; Sinkronkan ke Nasional</button>
+        </div>
         <div id="toast" style="margin-top:10px;font-weight:700;"></div>
       </div>
     </div>
@@ -1793,6 +1867,7 @@
     const charts = {};
     let selectedSites = ['INDONESIA'];
     let currentView = 'lagging';
+    let currentInputSubTab = 'manual';
     let cachedPayload = null;
     let isFirstLoad = true;
     let detectedYears = [];
@@ -1876,6 +1951,18 @@
           : `Yearly (${firstFy})`;
       }
 
+      const yfSel = document.getElementById('filterYearFrom');
+      const ytSel = document.getElementById('filterYearTo');
+      if (yfSel && ytSel) {
+        const prevFrom = Number(yfSel.value);
+        const prevTo = Number(ytSel.value);
+        const optsHtml = years.map(y => `<option value="${y}">${y} (FY${String(y).slice(-2)})</option>`).join('');
+        yfSel.innerHTML = optsHtml;
+        ytSel.innerHTML = optsHtml;
+        yfSel.value = String(years.includes(prevFrom) ? prevFrom : years[0]);
+        ytSel.value = String(years.includes(prevTo) ? prevTo : years[years.length - 1]);
+      }
+
       updateQuarterLabels();
       updateMonthLabels();
     }
@@ -1952,6 +2039,10 @@
         const menu = document.getElementById('siteMenu');
         if (menu) menu.classList.remove('open');
       }
+      if (!e.target.closest('#inputDropdownWrap')) {
+        const idm = document.getElementById('inputDropdownMenu');
+        if (idm) idm.classList.remove('open');
+      }
     });
 
     function toggleSiteMenu() {
@@ -1985,12 +2076,78 @@
       fetchDashboardData();
     }
 
+    function onYearlyRangeChange() {
+      const range = document.getElementById('filterRange').value;
+      const yMode = document.getElementById('filterYearlyRange').value;
+      const showCustom = (range === 'Yearly' && yMode === 'CUSTOM');
+      document.getElementById('wrapYearFrom').style.display = showCustom ? 'flex' : 'none';
+      document.getElementById('wrapYearTo').style.display = showCustom ? 'flex' : 'none';
+      fetchDashboardData();
+    }
+
+    function getActiveYearlyBounds() {
+      const yMode = document.getElementById('filterYearlyRange')?.value || 'ALL';
+      if (!detectedYears.length) return { yearFrom: '', yearTo: '', label: 'Semua Tahun' };
+      const maxY = detectedYears[detectedYears.length - 1];
+      const minY = detectedYears[0];
+      if (yMode === '3' || yMode === '5' || yMode === '10') {
+        const n = Number(yMode);
+        const startIdx = Math.max(0, detectedYears.length - n);
+        return { yearFrom: detectedYears[startIdx], yearTo: maxY, label: `${n} Tahun` };
+      }
+      if (yMode === 'CUSTOM') {
+        const f = Number(document.getElementById('filterYearFrom')?.value || minY);
+        const t = Number(document.getElementById('filterYearTo')?.value || maxY);
+        const lo = Math.min(f, t);
+        const hi = Math.max(f, t);
+        return { yearFrom: lo, yearTo: hi, label: 'Custom' };
+      }
+      return { yearFrom: '', yearTo: '', label: 'Semua Tahun' };
+    }
+
     function onRangeChange() {
       const range = document.getElementById('filterRange').value;
+      const yMode = document.getElementById('filterYearlyRange')?.value || 'ALL';
+      document.getElementById('wrapYearlyRange').style.display = range === 'Yearly' ? 'flex' : 'none';
+      document.getElementById('wrapYearFrom').style.display = (range === 'Yearly' && yMode === 'CUSTOM') ? 'flex' : 'none';
+      document.getElementById('wrapYearTo').style.display = (range === 'Yearly' && yMode === 'CUSTOM') ? 'flex' : 'none';
       document.getElementById('wrapQuarter').style.display = range === 'Quarterly' ? 'flex' : 'none';
       document.getElementById('wrapMonth').style.display = range === 'Monthly' ? 'flex' : 'none';
       document.getElementById('wrapYear').style.display = range === 'Yearly' ? 'none' : 'flex';
       fetchDashboardData();
+    }
+
+    function toggleInputDropdown(evt) {
+      if (evt) evt.stopPropagation();
+      const menu = document.getElementById('inputDropdownMenu');
+      if (menu) menu.classList.toggle('open');
+    }
+
+    function openInputSubTab(subTab) {
+      currentInputSubTab = subTab === 'shaers' ? 'shaers' : 'manual';
+      const menu = document.getElementById('inputDropdownMenu');
+      if (menu) menu.classList.remove('open');
+
+      const optManual = document.getElementById('optInputManual');
+      const optShaers = document.getElementById('optInputShaers');
+      if (optManual) optManual.classList.toggle('active-sub', currentInputSubTab === 'manual');
+      if (optShaers) optShaers.classList.toggle('active-sub', currentInputSubTab === 'shaers');
+
+      const secIdentity = document.getElementById('sectionInputManualIdentity');
+      const secManualFields = document.getElementById('sectionInputManualFields');
+      const secUploadShaers = document.getElementById('sectionUploadShaersWrap');
+      if (secIdentity) secIdentity.style.display = currentInputSubTab === 'manual' ? 'block' : 'none';
+      if (secManualFields) secManualFields.style.display = currentInputSubTab === 'manual' ? 'block' : 'none';
+      if (secUploadShaers) secUploadShaers.style.display = currentInputSubTab === 'shaers' ? 'block' : 'none';
+
+      const btnTab = document.getElementById('btnTabInput');
+      if (btnTab) {
+        btnTab.innerText = currentInputSubTab === 'shaers'
+          ? '+ Upload From SHAERS ▾'
+          : '+ Input Manual ▾';
+      }
+
+      switchView('input', btnTab);
     }
 
     function switchView(viewName, btn) {
@@ -2355,7 +2512,11 @@
         if (isDummyMode) {
           cachedPayload = buildDummyDashboardPayload(sitesParam, range, yearParam, quarter, month);
         } else {
-          const qs = `sites=${encodeURIComponent(sitesParam)}&range=${range}&year=${encodeURIComponent(yearParam)}&quarter=${quarter}&month=${month}&_t=${Date.now()}`;
+          const yBounds = range === 'Yearly' ? getActiveYearlyBounds() : { yearFrom: '', yearTo: '' };
+          const yRangeQs = (range === 'Yearly' && (yBounds.yearFrom || yBounds.yearTo))
+            ? `&yearFrom=${encodeURIComponent(yBounds.yearFrom)}&yearTo=${encodeURIComponent(yBounds.yearTo)}`
+            : '';
+          const qs = `sites=${encodeURIComponent(sitesParam)}&range=${range}&year=${encodeURIComponent(yearParam)}&quarter=${quarter}&month=${month}${yRangeQs}&_t=${Date.now()}`;
           const res = await fetch(`${API_URL}?${qs}`);
           const rawRespText = await res.text();
         let json;
@@ -2377,7 +2538,10 @@
         const firstFy = detectedYears.length ? `FY${String(detectedYears[0]).slice(-2)}` : 'FY25';
         const lastFy = detectedYears.length ? `FY${String(detectedYears[detectedYears.length - 1]).slice(-2)}` : fyShort;
 
-        let periodText = `Yearly (${firstFy} – ${lastFy})`;
+        const activeYBounds = range === 'Yearly' ? getActiveYearlyBounds() : null;
+        const dispFirstFy = (activeYBounds && activeYBounds.yearFrom) ? `FY${String(activeYBounds.yearFrom).slice(-2)}` : firstFy;
+        const dispLastFy = (activeYBounds && activeYBounds.yearTo) ? `FY${String(activeYBounds.yearTo).slice(-2)}` : lastFy;
+        let periodText = `Yearly${activeYBounds && activeYBounds.label !== 'Semua Tahun' ? ' ' + activeYBounds.label : ''} (${dispFirstFy} – ${dispLastFy})`;
         if (range === 'Quarterly') {
           periodText = `${quarter} ${fyShort}`;
         } else if (range === 'Monthly') {
@@ -3998,10 +4162,29 @@
         ? serverDetailList
         : (uploadedIncidentRefMap[key] || []);
 
-      currentActiveIncidentList = rawList.map(item => Object.assign({}, item, {
-        category: item.category || '',
-        pdCost: item.pdCost ? Number(item.pdCost) : 0
-      }));
+      let fallbackSingleCat = '';
+      if (lastRecalledRecord) {
+        const cats = [
+          ['Fatality', Number(lastRecalledRecord.fatality || 0)],
+          ['LWC', Number(lastRecalledRecord.lwc || 0)],
+          ['RWC', Number(lastRecalledRecord.rwi || 0)],
+          ['MTC', Number(lastRecalledRecord.mtc || 0)],
+          ['FAI', Number(lastRecalledRecord.fac || 0)],
+          ['PD', Number(lastRecalledRecord.propertyDamage || 0)]
+        ];
+        const sumCats = cats.reduce((s, c) => s + c[1], 0);
+        if (sumCats === 1) {
+          fallbackSingleCat = (cats.find(c => c[1] === 1) || [''])[0];
+        }
+      }
+
+      currentActiveIncidentList = rawList.map(item => {
+        const resolvedCat = item.category || (rawList.length === 1 ? fallbackSingleCat : '');
+        return Object.assign({}, item, {
+          category: resolvedCat || '',
+          pdCost: item.pdCost ? Number(item.pdCost) : 0
+        });
+      });
 
       const target = Number(totalIncFromShaers || 0);
       activeTargetIncidentTotal = target;
