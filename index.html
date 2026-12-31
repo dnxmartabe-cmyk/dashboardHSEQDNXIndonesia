@@ -4231,48 +4231,95 @@
 
     function parseExcelPeriodYM(raw) {
       if (raw === null || raw === undefined || raw === '') return null;
+      const makeRes = (y, m, d = 1) => {
+        if (!y || !m || m < 1 || m > 12 || y < 1990 || y > 2100) return null;
+        return {
+          y,
+          m,
+          d,
+          ymd: `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,
+          dateDisp: `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`
+        };
+      };
       if (raw instanceof Date && !isNaN(raw.getTime())) {
-        const y = raw.getFullYear(), m = raw.getMonth() + 1, d = raw.getDate();
-        return { y, m, d, ymd: `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`, dateDisp: `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}` };
+        return makeRes(raw.getFullYear(), raw.getMonth() + 1, raw.getDate());
       }
       if (typeof raw === 'number' && raw > 25000 && raw < 60000) {
         const dt = new Date(Math.round((raw - 25569) * 86400 * 1000));
         if (!isNaN(dt.getTime())) {
-          const y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate();
-          return { y, m, d, ymd: `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`, dateDisp: `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}` };
+          return makeRes(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
         }
       }
       const str = String(raw).trim();
+      if (!str) return null;
+
+      // YYYYMM (6 digit)
+      const compactYm = str.match(/^(\d{4})(\d{2})$/);
+      if (compactYm) {
+        const r = makeRes(Number(compactYm[1]), Number(compactYm[2]), 1);
+        if (r) return r;
+      }
+
+      // YYYY-MM / YYYY-MM-DD / YYYY/MM
       const ymMatch = str.match(/^(\d{4})[-\/](\d{1,2})(?:[-\/](\d{1,2}))?/);
       if (ymMatch) {
-        const y = Number(ymMatch[1]), m = Number(ymMatch[2]), d = Number(ymMatch[3] || 1);
-        return { y, m, d, ymd: `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`, dateDisp: `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}` };
+        const r = makeRes(Number(ymMatch[1]), Number(ymMatch[2]), Number(ymMatch[3] || 1));
+        if (r) return r;
       }
+
+      // DD/MM/YYYY atau MM/DD/YYYY
       const dmyMatch = str.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:\s+\d{1,2}:\d{2}(?::\d{2})?\s*(AM|PM))?/i);
       if (dmyMatch) {
         const p1 = Number(dmyMatch[1]), p2 = Number(dmyMatch[2]), y = Number(dmyMatch[3]);
         const hasAmPm = Boolean(dmyMatch[4]);
         let m, d;
-        if (p1 > 12) {
-          d = p1; m = p2;
-        } else if (p2 > 12) {
-          m = p1; d = p2;
-        } else if (hasAmPm) {
-          m = p1; d = p2;
-        } else {
-          d = p1; m = p2;
-        }
-        return { y, m, d, ymd: `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`, dateDisp: `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}` };
+        if (p1 > 12) { d = p1; m = p2; }
+        else if (p2 > 12) { m = p1; d = p2; }
+        else if (hasAmPm) { m = p1; d = p2; }
+        else { d = p1; m = p2; }
+        const r = makeRes(y, m, d);
+        if (r) return r;
       }
-      const dMyText = str.match(/^(\d{1,2})[-\/\s]([a-zA-Z]+)[-\/\s](\d{4})/);
+
+      // MM/YYYY atau MM-YYYY
+      const myNumMatch = str.match(/^(\d{1,2})[-\/](\d{4})$/);
+      if (myNumMatch) {
+        const r = makeRes(Number(myNumMatch[2]), Number(myNumMatch[1]), 1);
+        if (r) return r;
+      }
+
+      // DD Mon YYYY
+      const dMyText = str.match(/^(\d{1,2})[-\/\s]+([a-zA-Z]+)[-\/\s]+(\d{4})/);
       if (dMyText) {
-        const d = Number(dMyText[1]);
-        const mName = dMyText[2].toLowerCase();
-        const y = Number(dMyText[3]);
-        const m = MONTH_NAMES_EN_MAP[mName] || 0;
-        if (m >= 1 && m <= 12 && y > 1990) {
-          return { y, m, d, ymd: `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`, dateDisp: `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}` };
-        }
+        const m = MONTH_NAMES_EN_MAP[dMyText[2].toLowerCase()] || 0;
+        const r = makeRes(Number(dMyText[3]), m, Number(dMyText[1]));
+        if (r) return r;
+      }
+
+      // Mon YYYY / Month YYYY / Mon-YYYY / Mon YY (contoh: "December 2026", "Dec-2026", "Dec 26")
+      const myText = str.match(/^([a-zA-Z]+)[-\/\s,]+(\d{2,4})/);
+      if (myText) {
+        const m = MONTH_NAMES_EN_MAP[myText[1].toLowerCase()] || 0;
+        let y = Number(myText[2]);
+        if (y < 100) y += 2000;
+        const r = makeRes(y, m, 1);
+        if (r) return r;
+      }
+
+      // YYYY Mon / YYYY-Month (contoh: "2026 Dec", "2026-December")
+      const ymText = str.match(/^(\d{4})[-\/\s]+([a-zA-Z]+)/);
+      if (ymText) {
+        const m = MONTH_NAMES_EN_MAP[ymText[2].toLowerCase()] || 0;
+        const r = makeRes(Number(ymText[1]), m, 1);
+        if (r) return r;
+      }
+
+      // Fallback JS Date.parse
+      const parsedMs = Date.parse(str);
+      if (!isNaN(parsedMs)) {
+        const dt = new Date(parsedMs);
+        const r = makeRes(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+        if (r) return r;
       }
       return null;
     }
@@ -4313,7 +4360,7 @@
 
       // Jalur 2: Safety Statistics (Take 5 + SAO)
       const hasTake5 = normHeaders.some(h => h.includes('take 5') || h.includes('take5'));
-      const hasSao = normHeaders.some(h => h.includes('sao'));
+      const hasSao = normHeaders.some(h => h.includes('sao') || h.includes('safe act observation'));
       if (hasTake5 && hasSao && (hasSiteOrLoc || hasPeriodCol)) {
         return 'safety_stats';
       }
@@ -4584,9 +4631,11 @@
           return;
         }
 
+        let diagSample = '';
         if (expectedUploadType === 'man_hours') {
           const iSite = findColIdx(headers, ['site', 'location'], ['site', 'location']);
-          const iYm = findColIdx(headers, ['year/month', 'year month', 'period', 'date'], ['year/month', 'year month', 'period', 'date', 'month']);
+          const iYm = findColIdx(headers, ['time period', 'year/month', 'year month', 'period', 'month'], ['time period', 'year/month', 'year month', 'period', 'month']);
+          const iDateFallback = findColIdx(headers, ['date entered', 'entered date', 'date'], ['date']);
           const iEmp = headers.findIndex(h => h.includes('employee') && h.includes('hours'));
           const iCon = headers.findIndex(h => h.includes('contractor') && h.includes('hours'));
           const iTemp = headers.findIndex(h => h.includes('temporary') && h.includes('hours'));
@@ -4595,7 +4644,10 @@
           for (let r = dataStartRow; r < rows.length; r++) {
             const row = rows[r];
             const siteCode = normalizeExcelSiteCode(row[iSite]);
-            const ym = parseExcelPeriodYM(row[iYm]);
+            const ym = (iYm >= 0 ? parseExcelPeriodYM(row[iYm]) : null) || (iDateFallback >= 0 ? parseExcelPeriodYM(row[iDateFallback]) : null);
+            if (!diagSample && row && row.some(c => String(c || '').trim() !== '')) {
+              diagSample = `Header: [${headers.filter(Boolean).slice(0, 12).join(', ')}] | Contoh baris: Site="${row[iSite] ?? ''}", Periode="${iYm >= 0 ? (row[iYm] ?? '') : '(tidak ada)'}", DateFallback="${iDateFallback >= 0 ? (row[iDateFallback] ?? '') : '(tidak ada)'}"`;
+            }
             if (!siteCode || !ym) continue;
 
             const slot = ensureSlot(siteCode, ym.y, ym.m);
@@ -4608,24 +4660,29 @@
           loadedFiles.push(`${file.name} (Man-Hours: ${parsedCount} baris, header baris ${headerInfo.headerRowIdx + 1})`);
         } else if (expectedUploadType === 'safety_stats') {
           const iSite = findColIdx(headers, ['site', 'location'], ['site', 'location']);
-          const iYm = findColIdx(headers, ['year/month', 'year month', 'period', 'date'], ['year/month', 'year month', 'period', 'date', 'month']);
-          const iOt5 = findColIdx(headers, ['office take 5s', 'office take 5'], ['office take 5', 'office take5']);
-          const iFt5 = findColIdx(headers, ['field take 5s', 'field take 5'], ['field take 5', 'field take5']);
-          const iOsao = findColIdx(headers, ['office saos', 'office sao'], ['office sao']);
-          const iFsao = findColIdx(headers, ['field saos', 'field sao'], ['field sao']);
+          const iYm = findColIdx(headers, ['time period', 'year/month', 'year month', 'period', 'month'], ['time period', 'year/month', 'year month', 'period', 'month']);
+          const iDateFallback = findColIdx(headers, ['date entered', 'entered date', 'date'], ['date']);
+          const iOt5 = findColIdx(headers, ['number of office take 5s', 'office take 5s', 'office take 5'], ['office take 5', 'office take5']);
+          const iFt5 = findColIdx(headers, ['number of field take 5s', 'field take 5s', 'field take 5'], ['field take 5', 'field take5']);
+          const iOsao = findColIdx(headers, ['number of office saos', 'office saos', 'office sao'], ['office sao', 'office safe act']);
+          const iFsao = findColIdx(headers, ['number of field saos', 'field saos', 'field sao'], ['field sao', 'field safe act']);
+          const iTotalSao = findColIdx(headers, ['number of safe act observations', 'safe act observations', 'safe act observation'], ['safe act observation']);
 
           const take5FallbackCols = (iOt5 < 0 && iFt5 < 0)
             ? headers.map((h, idx) => ((h.includes('take 5') || h.includes('take5')) && !h.includes('target') && !h.includes('total')) ? idx : -1).filter(idx => idx >= 0)
             : [];
-          const saoFallbackCols = (iOsao < 0 && iFsao < 0)
-            ? headers.map((h, idx) => (h.includes('sao') && !h.includes('target') && !h.includes('total')) ? idx : -1).filter(idx => idx >= 0)
+          const saoFallbackCols = (iOsao < 0 && iFsao < 0 && iTotalSao < 0)
+            ? headers.map((h, idx) => ((h.includes('sao') || h.includes('safe act observation')) && !h.includes('target') && !h.includes('total')) ? idx : -1).filter(idx => idx >= 0)
             : [];
 
           let parsedCount = 0;
           for (let r = dataStartRow; r < rows.length; r++) {
             const row = rows[r];
             const siteCode = normalizeExcelSiteCode(row[iSite]);
-            const ym = parseExcelPeriodYM(row[iYm]);
+            const ym = (iYm >= 0 ? parseExcelPeriodYM(row[iYm]) : null) || (iDateFallback >= 0 ? parseExcelPeriodYM(row[iDateFallback]) : null);
+            if (!diagSample && row && row.some(c => String(c || '').trim() !== '')) {
+              diagSample = `Header: [${headers.filter(Boolean).slice(0, 12).join(', ')}] | Contoh baris: Site="${row[iSite] ?? ''}", Periode="${iYm >= 0 ? (row[iYm] ?? '') : '(tidak ada)'}", DateFallback="${iDateFallback >= 0 ? (row[iDateFallback] ?? '') : '(tidak ada)'}"`;
+            }
             if (!siteCode || !ym) continue;
 
             const t5Sum = (iOt5 >= 0 || iFt5 >= 0)
@@ -4633,7 +4690,7 @@
               : take5FallbackCols.reduce((s, ci) => s + parseNumberCell(row[ci]), 0);
             const saoSum = (iOsao >= 0 || iFsao >= 0)
               ? (iOsao >= 0 ? parseNumberCell(row[iOsao]) : 0) + (iFsao >= 0 ? parseNumberCell(row[iFsao]) : 0)
-              : saoFallbackCols.reduce((s, ci) => s + parseNumberCell(row[ci]), 0);
+              : (iTotalSao >= 0 ? parseNumberCell(row[iTotalSao]) : saoFallbackCols.reduce((s, ci) => s + parseNumberCell(row[ci]), 0));
 
             const slot = ensureSlot(siteCode, ym.y, ym.m);
             slot.take5Actual = (slot.take5Actual || 0) + t5Sum;
@@ -4898,7 +4955,7 @@
         evt.target.value = '';
 
         if (records.length === 0) {
-          statusEl.innerText = 'Tidak ditemukan baris dengan Site & Periode yang valid di file tersebut.';
+          statusEl.innerText = 'Tidak ditemukan baris dengan Site & Periode yang valid di file tersebut.' + (diagSample ? ` (${diagSample})` : '');
           if (slotStatusEl) slotStatusEl.innerText = '0 baris valid';
           return;
         }
