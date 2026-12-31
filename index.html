@@ -177,6 +177,7 @@
       letter-spacing: 0.3px;
     }
 
+    /* ATURAN GRID MURNI POLA 4 - 2 - 1 */
     .grid-4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -227,7 +228,7 @@
     }
     .chart-title-bar .chart-title {
       margin-bottom: 0;
-      padding: 0 32px;
+      padding: 0 36px;
     }
     .chart-more-btn {
       position: absolute;
@@ -253,6 +254,7 @@
     }
     .chart-wrap { position: relative; height: 185px; width: 100%; }
     .chart-wrap.tall { height: 230px; }
+    .chart-wrap.moc-wide { height: 300px; }
     .chart-wrap.xl { height: 320px; }
 
     .kpi-table {
@@ -493,7 +495,7 @@
       margin-top: 10px;
     }
 
-    /* CUSTOM MODAL VALIDASI & POP-UP DETAIL KPI / MOC (TEMA NAVY BLUE & ORANGE) */
+    /* CUSTOM MODAL VALIDASI & POP-UP DETAIL GRAFIK / KPI / MOC (TEMA NAVY BLUE & ORANGE) */
     .hseq-modal-backdrop {
       display: none;
       position: fixed;
@@ -519,7 +521,7 @@
       border: 1px solid #CBD5E1;
     }
     .hseq-modal-card.compact {
-      max-width: 1040px;
+      max-width: 1120px;
     }
     .hseq-modal-header {
       background: var(--navy);
@@ -599,7 +601,8 @@
       border-radius: 8px;
       border: 1px solid #CBD5E1;
     }
-    .modal-filter-strip select {
+    .modal-filter-strip select,
+    .modal-filter-strip input[type="text"] {
       padding: 6px 10px;
       font-size: 0.82rem;
     }
@@ -676,6 +679,17 @@
       padding: 2px 8px;
       border-radius: 12px;
       white-space: nowrap;
+    }
+    .se-badge-pill {
+      display: inline-block;
+      background: #FEE2E2;
+      color: #B91C1C;
+      border: 1px solid #FCA5A5;
+      font-weight: 800;
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 10px;
+      margin-left: 4px;
     }
     .moc-link {
       color: #155377;
@@ -805,7 +819,7 @@
       <button class="btn-apply" id="btnApply" onclick="fetchDashboardData()">Terapkan Filter</button>
     </div>
 
-    <!-- TAB 1: LAGGING INDICATOR -->
+    <!-- TAB 1: LAGGING INDICATOR (16 GRAFIK RINCIAN DILENGKAPI TOMBOL ....) -->
     <div id="view-lagging" class="excel-sheet active">
       <div class="excel-banner-title">Lagging Indicator From HSEQ DEPT</div>
 
@@ -817,32 +831,128 @@
       </div>
 
       <div class="grid-4">
-        <div class="chart-card"><div class="chart-title">SE Incident</div><div class="chart-wrap"><canvas id="c_lag_se_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_lag_se">SE Incident per Site</div><div class="chart-wrap"><canvas id="c_lag_se_s"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">Incident</div><div class="chart-wrap"><canvas id="c_lag_inc_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_lag_inc">Incident per Site</div><div class="chart-wrap"><canvas id="c_lag_inc_s"></canvas></div></div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title">SE Incident</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('SE_INCIDENT', 'SE Incident (Periode)')" title="Lihat rincian SE Incident">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lag_se_m"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title" id="t_lag_se">SE Incident per Site</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('SE_INCIDENT', document.getElementById('t_lag_se').innerText)" title="Lihat rincian SE Incident per Site">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lag_se_s"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title">Incident</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('INCIDENT', 'Incident (Periode)')" title="Lihat rincian seluruh Incident">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lag_inc_m"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title" id="t_lag_inc">Incident per Site</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('INCIDENT', document.getElementById('t_lag_inc').innerText)" title="Lihat rincian Incident per Site">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lag_inc_s"></canvas></div>
+        </div>
       </div>
 
       <!-- GRAFIK RINCIAN CASE: FATALITY, LWC, MTC, RWC, FAI, PD -->
       <div class="grid-4">
-        <div class="chart-card"><div class="chart-title">Fatality</div><div class="chart-wrap"><canvas id="c_lag_fat_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_lag_fat">Fatality per Site</div><div class="chart-wrap"><canvas id="c_lag_fat_s"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">LWC</div><div class="chart-wrap"><canvas id="c_lag_lwc_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_lag_lwc">LWC per Site</div><div class="chart-wrap"><canvas id="c_lag_lwc_s"></canvas></div></div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title">Fatality</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('FATALITY', 'Fatality (Periode)')" title="Lihat rincian Fatality">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lag_fat_m"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title" id="t_lag_fat">Fatality per Site</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('FATALITY', document.getElementById('t_lag_fat').innerText)" title="Lihat rincian Fatality per Site">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lag_fat_s"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title">LWC</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('LWC', 'LWC (Periode)')" title="Lihat rincian LWC">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lag_lwc_m"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title" id="t_lag_lwc">LWC per Site</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('LWC', document.getElementById('t_lag_lwc').innerText)" title="Lihat rincian LWC per Site">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lag_lwc_s"></canvas></div>
+        </div>
       </div>
 
       <div class="grid-4">
-        <div class="chart-card"><div class="chart-title">MTC</div><div class="chart-wrap"><canvas id="c_lag_mtc_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_lag_mtc">MTC per Site</div><div class="chart-wrap"><canvas id="c_lag_mtc_s"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">RWC</div><div class="chart-wrap"><canvas id="c_lag_rwc_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_lag_rwc">RWC per Site</div><div class="chart-wrap"><canvas id="c_lag_rwc_s"></canvas></div></div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title">MTC</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('MTC', 'MTC (Periode)')" title="Lihat rincian MTC">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lag_mtc_m"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title" id="t_lag_mtc">MTC per Site</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('MTC', document.getElementById('t_lag_mtc').innerText)" title="Lihat rincian MTC per Site">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lag_mtc_s"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title">RWC</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('RWC', 'RWC (Periode)')" title="Lihat rincian RWC">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lag_rwc_m"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title" id="t_lag_rwc">RWC per Site</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('RWC', document.getElementById('t_lag_rwc').innerText)" title="Lihat rincian RWC per Site">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lag_rwc_s"></canvas></div>
+        </div>
       </div>
 
       <div class="grid-4">
-        <div class="chart-card"><div class="chart-title">FAI</div><div class="chart-wrap"><canvas id="c_lag_fai_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_lag_fai">FAI per Site</div><div class="chart-wrap"><canvas id="c_lag_fai_s"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">Property Damage (Incident &amp; Biaya Juta Rp)</div><div class="chart-wrap"><canvas id="c_lag_pd_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_lag_pd">Property Damage per Site</div><div class="chart-wrap"><canvas id="c_lag_pd_s"></canvas></div></div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title">FAI</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('FAI', 'FAI (Periode)')" title="Lihat rincian FAI">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lag_fai_m"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title" id="t_lag_fai">FAI per Site</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('FAI', document.getElementById('t_lag_fai').innerText)" title="Lihat rincian FAI per Site">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lag_fai_s"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title">Property Damage (Incident &amp; Biaya Juta Rp)</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('PD', 'Property Damage (Periode)')" title="Lihat rincian Property Damage & Biaya Kerusakan">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lag_pd_m"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title" id="t_lag_pd">Property Damage per Site</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('PD', document.getElementById('t_lag_pd').innerText)" title="Lihat rincian Property Damage per Site & Biaya Kerusakan">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lag_pd_s"></canvas></div>
+        </div>
       </div>
     </div>
 
@@ -856,10 +966,11 @@
       </div>
     </div>
 
-    <!-- TAB 3: LEADING INDICATOR -->
+    <!-- TAB 3: LEADING INDICATOR (MURNI POLA GRID 4 - 2 - 1) -->
     <div id="view-leading" class="excel-sheet">
       <div class="excel-banner-title">Leading Indicator From HSEQ DEPT</div>
 
+      <!-- BARIS 1: GRID-4 -->
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">Take5 (Actual vs Target)</div><div class="chart-wrap"><canvas id="c_saf_take5"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">SAO (Actual vs Target)</div><div class="chart-wrap"><canvas id="c_saf_sao"></canvas></div></div>
@@ -867,6 +978,7 @@
         <div class="chart-card"><div class="chart-title">LCCV</div><div class="chart-wrap"><canvas id="c_saf_lccv"></canvas></div></div>
       </div>
 
+      <!-- KARTU KPI -->
       <table class="kpi-table">
         <tr>
           <th>Free Misfire Day</th>
@@ -894,46 +1006,105 @@
         </tr>
       </table>
 
+      <!-- BARIS 2: GRID-4 (Hazard tanpa ...., SE Hazard dengan ....) -->
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">Hazard</div><div class="chart-wrap"><canvas id="c_lead_haz_m"></canvas></div></div>
         <div class="chart-card"><div class="chart-title" id="t_lead_haz_s">Hazard per Site</div><div class="chart-wrap"><canvas id="c_lead_haz_s"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">SE Hazard</div><div class="chart-wrap"><canvas id="c_lead_sehaz_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_lead_sehaz_s">SE Hazard per Site</div><div class="chart-wrap"><canvas id="c_lead_sehaz_s"></canvas></div></div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title">SE Hazard</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('SE_HAZARD', 'SE Hazard (Periode)')" title="Lihat rincian SE Hazard">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lead_sehaz_m"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title" id="t_lead_sehaz_s">SE Hazard per Site</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('SE_HAZARD', document.getElementById('t_lead_sehaz_s').innerText)" title="Lihat rincian SE Hazard per Site">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lead_sehaz_s"></canvas></div>
+        </div>
       </div>
 
+      <!-- BARIS 3: GRID-4 (Near Miss & SE Near Miss dengan ....) -->
       <div class="grid-4">
-        <div class="chart-card"><div class="chart-title">Near Miss</div><div class="chart-wrap"><canvas id="c_lead_nm_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_lead_nm_s">Near Miss per Site</div><div class="chart-wrap"><canvas id="c_lead_nm_s"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">SE Near Miss</div><div class="chart-wrap"><canvas id="c_lead_senm_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_lead_senm_s">SE Near Miss per Site</div><div class="chart-wrap"><canvas id="c_lead_senm_s"></canvas></div></div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title">Near Miss</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('NEAR_MISS', 'Near Miss (Periode)')" title="Lihat rincian Near Miss">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lead_nm_m"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title" id="t_lead_nm_s">Near Miss per Site</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('NEAR_MISS', document.getElementById('t_lead_nm_s').innerText)" title="Lihat rincian Near Miss per Site">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lead_nm_s"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title">SE Near Miss</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('SE_NEAR_MISS', 'SE Near Miss (Periode)')" title="Lihat rincian SE Near Miss">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lead_senm_m"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title" id="t_lead_senm_s">SE Near Miss per Site</div>
+            <button type="button" class="chart-more-btn" onclick="openChartDetailModal('SE_NEAR_MISS', document.getElementById('t_lead_senm_s').innerText)" title="Lihat rincian SE Near Miss per Site">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lead_senm_s"></canvas></div>
+        </div>
       </div>
 
-      <div class="grid-4">
-        <div class="chart-card"><div class="chart-title">Open Action On Shaers</div><div class="chart-wrap"><canvas id="c_lead_open_act"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">Overdue Investigation</div><div class="chart-wrap"><canvas id="c_lead_overdue"></canvas></div></div>
+      <!-- BARIS 4: GRID-1 (MOC STATUS MEMANJANG PENUH 4 KOLOM) -->
+      <div class="grid-1">
         <div class="chart-card">
           <div class="chart-title-bar">
             <div class="chart-title">MOC Status</div>
             <button type="button" class="chart-more-btn" onclick="openMocDetailModal()" title="Lihat daftar MOC Open & Filter per Site">....</button>
           </div>
-          <div class="chart-wrap"><canvas id="c_lead_moc"></canvas></div>
+          <div class="chart-wrap moc-wide"><canvas id="c_lead_moc"></canvas></div>
         </div>
-        <div class="chart-card"><div class="chart-title">Hazard Alert</div><div class="chart-wrap"><canvas id="c_saf_hazalert"></canvas></div></div>
       </div>
 
+      <!-- BARIS 5: GRID-2 (Open Action On Shaers dengan .... | Overdue Investigation tanpa ....) -->
+      <div class="grid-2">
+        <div class="chart-card">
+          <div class="chart-title-bar">
+            <div class="chart-title">Open Action On Shaers</div>
+            <button type="button" class="chart-more-btn" onclick="openShaersDetailModal()" title="Lihat daftar Open Action On Shaers">....</button>
+          </div>
+          <div class="chart-wrap"><canvas id="c_lead_open_act"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Overdue Investigation</div>
+          <div class="chart-wrap"><canvas id="c_lead_overdue"></canvas></div>
+        </div>
+      </div>
+
+      <!-- BARIS 6: GRID-4 (Hazard Alert tanpa .... | CCV | MRM | Internal Audit) -->
       <div class="grid-4">
+        <div class="chart-card"><div class="chart-title">Hazard Alert</div><div class="chart-wrap"><canvas id="c_saf_hazalert"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">CCV</div><div class="chart-wrap"><canvas id="c_saf_ccv"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">MRM / Safety Meeting On site</div><div class="chart-wrap"><canvas id="c_saf_mrm"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Internal Audit</div><div class="chart-wrap"><canvas id="c_saf_audit"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">GEMBA</div><div class="chart-wrap"><canvas id="c_saf_gemba"></canvas></div></div>
       </div>
 
-      <div class="grid-4" style="grid-template-columns: 2fr 1fr 1fr;">
+      <!-- BARIS 7: GRID-2 (GEMBA & GEMBA By Site) -->
+      <div class="grid-2">
+        <div class="chart-card"><div class="chart-title">GEMBA</div><div class="chart-wrap"><canvas id="c_saf_gemba"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">GEMBA By Site</div><div class="chart-wrap"><canvas id="c_saf_gemba_site"></canvas></div></div>
+      </div>
+
+      <!-- BARIS 8: GRID-2 (LCCV Progress by Inspection & LCCV Progress by Site) -->
+      <div class="grid-2">
         <div class="chart-card"><div class="chart-title">LCCV Progress by Inspection</div><div class="chart-wrap tall"><canvas id="c_saf_lccv_insp"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">LCCV Progress by Site</div><div class="chart-wrap tall"><canvas id="c_saf_lccv_site"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title">GEMBA By Site</div><div class="chart-wrap tall"><canvas id="c_saf_gemba_site"></canvas></div></div>
       </div>
 
+      <!-- BARIS 9: GRID-1 (LCCV by Person Vs Theme) -->
       <div class="grid-1">
         <div class="chart-card">
           <div class="chart-title">LCCV by Person Vs Theme</div>
@@ -941,6 +1112,7 @@
         </div>
       </div>
 
+      <!-- BARIS 10: GRID-2 (LCCV by Site VS Inspector & LCCV inspector vs Site) -->
       <div class="grid-2">
         <div class="chart-card">
           <div class="chart-title">LCCV by Site VS Inspector</div>
@@ -993,7 +1165,7 @@
         <div class="chart-card"><div class="chart-title">Spell Severity Rate</div><div class="chart-wrap"><canvas id="c_hlt_spell"></canvas></div></div>
       </div>
 
-      <div class="grid-4">
+      <div class="grid-2">
         <div class="chart-card"><div class="chart-title">PAK Rate</div><div class="chart-wrap"><canvas id="c_hlt_pak"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">WORKABILITY RATIO</div><div class="chart-wrap"><canvas id="c_hlt_work"></canvas></div></div>
       </div>
@@ -1024,7 +1196,7 @@
         <div class="chart-card"><div class="chart-title">Limbah B3 (Ton)</div><div class="chart-wrap"><canvas id="c_env_b3"></canvas></div></div>
       </div>
 
-      <div class="grid-4">
+      <div class="grid-2">
         <div class="chart-card"><div class="chart-title">Spill Incident</div><div class="chart-wrap"><canvas id="c_env_spill_m"></canvas></div></div>
         <div class="chart-card"><div class="chart-title" id="t_env_spill_s">Spill Incident per Site</div><div class="chart-wrap"><canvas id="c_env_spill_s"></canvas></div></div>
       </div>
@@ -1273,7 +1445,7 @@
     </div>
   </div>
 
-  <!-- MODAL DETAIL KPI & LIST MOC OPEN -->
+  <!-- MODAL DETAIL GRAFIK, KPI & LIST MOC OPEN -->
   <div id="kpiDetailModal" class="hseq-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this) closeKpiDetailModal()">
     <div class="hseq-modal-card compact">
       <div class="hseq-modal-header">
@@ -1319,7 +1491,7 @@
       'Bakan': 'Bakan',
       'BSI Tujuh Bukit': 'BSI Tujuh Bukit',
       'DNAP': 'DNAP',
-      'Multi -Site': 'Multi -Site (Lintas Lokasi)'
+      'Multi -Site': 'Multi -Site (All Sites Indonesia)'
     };
 
     const SITE_ALIAS_MAP_FE = {
@@ -1344,9 +1516,16 @@
       'bakan': 'Bakan',
       'bsi tujuh bukit': 'BSI Tujuh Bukit',
       'dnap': 'DNAP',
+      'all sites - indonesia': 'Multi -Site',
+      'all sites indonesia': 'Multi -Site',
       'multi -site': 'Multi -Site',
       'multi-site': 'Multi -Site',
-      'multi site': 'Multi -Site'
+      'multisite': 'Multi -Site',
+      'multi site': 'Multi -Site',
+      'berau tyre workshop': 'Berau Tyre Workshop',
+      'ksi workshop bandung': 'KSI Workshop Bandung',
+      'trust melak': 'TRUST Melak',
+      'pt. halmahera indoserve (construction workshop balikpapan)': 'Halmahera Indoserve'
     };
 
     const EXCLUDED_SITE_KEYS_FE = new Set(['east kalimantan', 'south kalimantan']);
@@ -1374,15 +1553,15 @@
 
     // Palet warna lembut (soft & nyaman di mata) bertema Navy, Orange, Soft Green & Grey untuk MOC Open
     const MOC_SOFT_PALETTE = [
-      '#F6AD7B', // Soft Warm Orange
-      '#7BC496', // Soft Sage Green
-      '#94A3B8', // Soft Cool Grey
-      '#7FA8C9', // Soft Steel Navy
-      '#FBCBA4', // Soft Peach Apricot
-      '#A8DFB9', // Soft Mint Green
-      '#CBD5E1', // Soft Silver Grey
+      '#7FA8C9', // Soft Navy
+      '#F6AD7B', // Soft Orange
+      '#7BC496', // Soft Green
+      '#94A3B8', // Soft Grey
+      '#FBCBA4', // Soft Peach
+      '#A8DFB9', // Soft Mint
+      '#CBD5E1', // Soft Silver
       '#A7C7E7', // Soft Powder Blue
-      '#E6B89C', // Soft Terracotta Sand
+      '#E6B89C', // Soft Terracotta
       '#B5EAD7'  // Soft Seafoam
     ];
 
@@ -1400,6 +1579,7 @@
     let currentActiveIncidentList = [];
     let lastRecalledRecord = null;
     let isDummyMode = false;
+    let activeChartModalState = { mode: '', title: '', rows: [] };
 
     window.onload = function() {
       buildSiteMultiSelect(CORE_SITE_CODES);
@@ -1537,7 +1717,7 @@
       const inSiteSel = document.getElementById('inSite');
       if (inSiteSel) {
         const curVal = inSiteSel.value;
-        inSiteSel.innerHTML = codes.map(c => `<option value="${c}">${SITE_DISPLAY_LABELS[c] || c}</option>`).join('');
+        inSiteSel.innerHTML = codes.filter(c => c !== 'Multi -Site').map(c => `<option value="${c}">${SITE_DISPLAY_LABELS[c] || c}</option>`).join('');
         if (codes.includes(curVal)) inSiteSel.value = curVal;
       }
     }
@@ -1797,7 +1977,7 @@
           openShaers: isMulti ? 0 : Math.max(0, (sIdx % 3) + (periodFactor > 3 ? 2 : 0)),
           overdueInv: isMulti ? 0 : (sIdx % 4 === 1 ? 1 : 0),
           mocOpen: mocOpenTot,
-          mocOpenByStatus: mocMap,
+          mocOpenBySubStatus: mocMap,
           mocClose: Math.max(1, Math.round(3.5 * periodFactor * 0.35))
         };
       });
@@ -1852,11 +2032,23 @@
             { dateDisp: '18 Des 2026', site: 'MTB', inspector: 'Faddillah Candra', theme: 'Safe Vehicle Op.', findingCount: 1, desc: 'Status: No — Wheel chock cadangan pada unit LV-14 belum terpasang di bracket' },
             { dateDisp: '22 Des 2026', site: 'BMO', inspector: 'Adrian Hakim', theme: 'Storage & Handling', findingCount: 1, desc: 'Status: No — Label sekunder pada jerigen oli di area workshop perlu diperbarui' }
           ],
-          openMocList: [
-            { changeNumber: 'CMR-0016686', title: 'Penambahan dua unit MPU (Delta E)', changeType: 'Permanent', siteCode: 'BSS', detailSites: 'BSS', isMultiSite: false, changeStatus: 'Under Review', lowComplexity: 'No' },
-            { changeNumber: 'CMR-0016509', title: 'Change the firing tools from Commander to Navus for Underground', changeType: 'Permanent', siteCode: 'MSM', detailSites: 'MSM', isMultiSite: false, changeStatus: 'Implementation Underway', lowComplexity: 'Yes' },
-            { changeNumber: 'CMR-0015672', title: 'Standarisasi Valve Transfer Emulsion Lintas Site Kalimantan & Sumatera', changeType: 'Permanent', siteCode: 'Multi -Site', detailSites: 'MTB, GMO, BMO, LMO, SMO, MSM', isMultiSite: true, changeStatus: 'Initial Approval', lowComplexity: 'No' },
-            { changeNumber: 'CMR-0016120', title: 'Update Prosedur Kalibrasi Sensor Flowmeter MPU Nasional', changeType: 'Permanent', siteCode: 'Multi -Site', detailSites: 'All Sites - Indonesia', isMultiSite: true, changeStatus: 'Change is Live', lowComplexity: 'Yes' }
+          incidentDetailsList: [
+            { incNo: 'INC-149102', dateDisp: '21 Jul 2026', site: 'MTB', conseq: '2 - Minor', category: 'MTC', pdCost: 0, isSe: true, desc: 'Jari tangan operator tergores saat melepas pin coupler selang charging MPU', status: 'Closed' },
+            { incNo: 'INC-149315', dateDisp: '12 Agu 2026', site: 'BMO', conseq: '2 - Minor', category: 'PD', pdCost: 27500000, isSe: false, desc: 'Bumper belakang LV menyenggol guardrail area parkir workshop', status: 'Closed' },
+            { incNo: 'INC-149520', dateDisp: '05 Okt 2026', site: 'SMO', conseq: '1 - Insignificant', category: 'FAI', pdCost: 0, isSe: false, desc: 'Luka lecet ringan pada telapak tangan saat memindahkan pallet aksesoris', status: 'Closed' },
+            { incNo: 'INC-149701', dateDisp: '19 Nov 2026', site: 'MSM', conseq: '2 - Minor', category: 'RWC', pdCost: 0, isSe: true, desc: 'Keseleo pergelangan kaki saat turun dari tangga akses plant', status: 'Open' },
+            { incNo: 'INC-149810', dateDisp: '11 Des 2026', site: 'MTB', conseq: '2 - Minor', category: 'PD', pdCost: 54500000, isSe: false, desc: 'Kaca spion kanan & lampu kerja unit MPU pecah terkena ranting di akses pit', status: 'Open' }
+          ],
+          leadingDetailsList: [
+            { incNo: 'INC-149880', dateDisp: '10 Des 2026', site: 'MTB', type: 'Hazard', isSe: true, desc: 'Potensi longsoran tebing di atas jalur akses magazine setelah curah hujan tinggi', status: 'Closed' },
+            { incNo: 'INC-149912', dateDisp: '19 Des 2026', site: 'BMO', type: 'Near Miss', isSe: true, desc: 'LV melintas tanpa komunikasi radio dua arah di simpang akses magazine', status: 'Open' },
+            { incNo: 'INC-149930', dateDisp: '21 Des 2026', site: 'SMO', type: 'Near Miss', isSe: false, desc: 'Selang hidrolik unit mengalami rembesan oli sebelum operasi charging dimulai', status: 'Closed' }
+          ],
+          mocDetailsList: [
+            { cmrNo: 'CMR-0016686', title: 'Penambahan dua unit MPU (Delta E)', changeType: 'Permanent', site: 'BSS', area: 'BSS', changeStatus: 'Under Review', status: 'Open', lowComplexity: 'No' },
+            { cmrNo: 'CMR-0016509', title: 'Change the firing tools from Commander to Navus for Underground', changeType: 'Permanent', site: 'MSM', area: 'MSM', changeStatus: 'Implementation Underway', status: 'Open', lowComplexity: 'Yes' },
+            { cmrNo: 'CMR-0015672', title: 'Standarisasi Valve Transfer Emulsion Lintas Site Kalimantan & Sumatera', changeType: 'Permanent', site: 'Multi -Site', area: 'MTB, GMO, BMO, LMO, SMO, MSM', changeStatus: 'Initial Approval', status: 'Open', lowComplexity: 'No' },
+            { cmrNo: 'CMR-0016120', title: 'Update Prosedur Kalibrasi Sensor Flowmeter MPU Nasional', changeType: 'Permanent', site: 'Multi -Site', area: 'All Sites - Indonesia', changeStatus: 'Change is Live', status: 'Open', lowComplexity: 'Yes' }
           ],
           lccvTarget: totLccvT,
           lccvActual: totLccvA,
@@ -1972,15 +2164,156 @@
     }
 
     // =========================================================================
-    // POP-UP DETAIL KPI & LIST MOC OPEN
+    // POP-UP DETAIL GRAFIK (....), KPI & LIST MOC OPEN
     // =========================================================================
     function closeKpiDetailModal() {
       document.getElementById('kpiDetailModal').classList.remove('open');
     }
 
+    function openChartDetailModal(mode, chartTitle) {
+      if (!cachedPayload || !cachedPayload.kpi) return;
+      const k = cachedPayload.kpi;
+      const incList = Array.isArray(k.incidentDetailsList) ? k.incidentDetailsList : [];
+      const leadList = Array.isArray(k.leadingDetailsList) ? k.leadingDetailsList : [];
+
+      let rows = [];
+      let subtitle = '';
+      let footerNote = 'Sumber: Database Terintegrasi (SHAERS Export)';
+
+      if (mode === 'SE_INCIDENT') {
+        rows = incList.filter(it => Boolean(it.isSe));
+        subtitle = 'Daftar Incident dengan penanda Significant Event = Yes pada periode & site aktif';
+      } else if (mode === 'INCIDENT') {
+        rows = incList;
+        subtitle = 'Daftar seluruh Incident (Actual Consequence ≥ 1) pada periode & site aktif';
+      } else if (['FATALITY', 'LWC', 'MTC', 'RWC', 'FAI', 'PD'].includes(mode)) {
+        const catMap = {
+          FATALITY: 'Fatality',
+          LWC: 'LWC',
+          MTC: 'MTC',
+          RWC: 'RWC',
+          FAI: 'FAI',
+          PD: 'PD'
+        };
+        const targetCat = catMap[mode];
+        rows = incList.filter(it => String(it.category || '').trim() === targetCat);
+        subtitle = `Daftar Incident yang diklasifikasikan sebagai ${targetCat} pada periode & site aktif`;
+      } else if (mode === 'SE_HAZARD') {
+        rows = leadList.filter(it => Boolean(it.isSe) && ['hazard', 'undefined'].includes(String(it.type || '').trim().toLowerCase()));
+        subtitle = 'Daftar laporan Hazard & Undefined dengan penanda Significant Event = Yes';
+      } else if (mode === 'NEAR_MISS') {
+        rows = leadList.filter(it => ['near miss', 'nearmiss'].includes(String(it.type || '').trim().toLowerCase()));
+        subtitle = 'Daftar seluruh laporan Near Miss pada periode & site aktif';
+      } else if (mode === 'SE_NEAR_MISS') {
+        rows = leadList.filter(it => Boolean(it.isSe) && ['near miss', 'nearmiss'].includes(String(it.type || '').trim().toLowerCase()));
+        subtitle = 'Daftar laporan Near Miss dengan penanda Significant Event = Yes';
+      }
+
+      activeChartModalState = { mode, title: chartTitle, rows };
+
+      const isPd = mode === 'PD';
+      const totalPdCost = isPd ? rows.reduce((sum, r) => sum + Number(r.pdCost || 0), 0) : 0;
+
+      document.getElementById('kpiDetailTitle').innerText = `RINCIAN DATA: ${chartTitle.toUpperCase()} (${rows.length} ITEM)`;
+      document.getElementById('kpiDetailSubtitle').innerText = isPd
+        ? `${subtitle} • Total Akumulasi Biaya: Rp ${totalPdCost.toLocaleString('id-ID')}`
+        : subtitle;
+      document.getElementById('kpiDetailFooterNote').innerText = footerNote;
+
+      const body = document.getElementById('kpiDetailBody');
+      if (rows.length === 0) {
+        body.innerHTML = `<div style="padding:18px;background:#fff;border:1px solid #CBD5E1;border-radius:8px;text-align:center;color:#475569;">
+          Belum ada item rincian <b>${escapeHtml(chartTitle)}</b> yang tercatat untuk filter periode & site terpilih. Pastikan file <code>SHAERS Export</code> terbaru sudah diunggah.
+        </div>`;
+      } else {
+        const siteOptions = Array.from(new Set(rows.map(r => r.site).filter(Boolean))).sort();
+        body.innerHTML = `
+          <div class="modal-filter-strip">
+            <span style="font-size:0.8rem;font-weight:700;color:var(--navy);">Filter Site:</span>
+            <select id="chartModalSiteFilter" onchange="renderChartModalTableRows()">
+              <option value="ALL">Semua Site (${rows.length} Item)</option>
+              ${siteOptions.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(SITE_DISPLAY_LABELS[s] || s)}</option>`).join('')}
+            </select>
+            <input type="text" id="chartModalSearchInput" placeholder="Cari No. INC atau kata kunci..." oninput="renderChartModalTableRows()" style="min-width:220px;">
+            <span id="chartModalCountLabel" style="margin-left:auto;font-size:0.8rem;font-weight:700;color:#155377;"></span>
+          </div>
+          <div class="modal-table-wrap">
+            <table class="modal-table">
+              <thead>
+                <tr>
+                  <th style="width:40px;">No</th>
+                  <th>No. SHAERS</th>
+                  <th>Tanggal</th>
+                  <th>Site</th>
+                  <th>Kategori / Tipe</th>
+                  ${isPd ? '<th class="num">Biaya Kerusakan (Rp)</th>' : ''}
+                  <th>Brief Description</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="chartModalTableBody"></tbody>
+            </table>
+          </div>
+        `;
+        renderChartModalTableRows();
+      }
+
+      document.getElementById('kpiDetailModal').classList.add('open');
+    }
+
+    function renderChartModalTableRows() {
+      const { mode, rows } = activeChartModalState;
+      const isPd = mode === 'PD';
+      const fSite = document.getElementById('chartModalSiteFilter')?.value || 'ALL';
+      const q = (document.getElementById('chartModalSearchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = rows.filter(it => {
+        if (fSite !== 'ALL' && it.site !== fSite) return false;
+        if (q) {
+          const hay = `${it.incNo || ''} ${it.desc || ''} ${it.category || ''} ${it.type || ''} ${it.conseq || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const countLbl = document.getElementById('chartModalCountLabel');
+      if (countLbl) {
+        if (isPd) {
+          const subCost = filtered.reduce((s, r) => s + Number(r.pdCost || 0), 0);
+          countLbl.innerText = `Menampilkan ${filtered.length} dari ${rows.length} Item • Total: Rp ${subCost.toLocaleString('id-ID')}`;
+        } else {
+          countLbl.innerText = `Menampilkan ${filtered.length} dari ${rows.length} Item`;
+        }
+      }
+
+      const tbody = document.getElementById('chartModalTableBody');
+      if (!tbody) return;
+
+      tbody.innerHTML = filtered.map((it, idx) => {
+        const catLabel = it.category || it.type || it.conseq || '-';
+        const seTag = it.isSe ? '<span class="se-badge-pill">SE</span>' : '';
+        const costCell = isPd
+          ? `<td class="num"><b>Rp ${Number(it.pdCost || 0).toLocaleString('id-ID')}</b></td>`
+          : '';
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><b>${escapeHtml(it.incNo || '-')}</b></td>
+            <td style="white-space:nowrap;">${escapeHtml(it.dateDisp || '-')}</td>
+            <td><span class="site-pill">${escapeHtml(it.site || '-')}</span></td>
+            <td style="white-space:nowrap;"><b>${escapeHtml(catLabel)}</b>${seTag}</td>
+            ${costCell}
+            <td class="wrap-cell">${escapeHtml(it.desc || '-')}</td>
+            <td><span class="status-open-pill">${escapeHtml(it.status || '-')}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     function openMocDetailModal() {
       if (!cachedPayload || !cachedPayload.kpi) return;
-      const allOpenMoc = Array.isArray(cachedPayload.kpi.openMocList) ? cachedPayload.kpi.openMocList : [];
+      const allMoc = Array.isArray(cachedPayload.kpi.mocDetailsList) ? cachedPayload.kpi.mocDetailsList : [];
+      const allOpenMoc = allMoc.filter(m => String(m.status || '').trim().toLowerCase() === 'open');
 
       document.getElementById('kpiDetailTitle').innerText = `DAFTAR MOC OPEN (${allOpenMoc.length} ITEM AKTIF)`;
       document.getElementById('kpiDetailSubtitle').innerText = 'Seluruh Management of Change (MOC) yang berstatus Open (selain Closed & Rejected)';
@@ -1988,7 +2321,7 @@
 
       const siteOptionsSet = new Set();
       allOpenMoc.forEach(m => {
-        if (m.siteCode) siteOptionsSet.add(m.siteCode);
+        if (m.site) siteOptionsSet.add(m.site);
       });
       const siteOptions = Array.from(siteOptionsSet).sort();
 
@@ -2005,6 +2338,7 @@
               <option value="ALL">Semua Site (${allOpenMoc.length} MOC Open)</option>
               ${siteOptions.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(SITE_DISPLAY_LABELS[s] || s)}</option>`).join('')}
             </select>
+            <input type="text" id="mocModalSearchInput" placeholder="Cari Change Number / Judul..." oninput="renderMocModalTableRows()" style="min-width:220px;">
             <span id="mocModalCountLabel" style="margin-left:auto;font-size:0.8rem;font-weight:700;color:#155377;"></span>
           </div>
           <div class="modal-table-wrap">
@@ -2030,15 +2364,20 @@
     }
 
     function renderMocModalTableRows() {
-      const allOpenMoc = (cachedPayload && cachedPayload.kpi && Array.isArray(cachedPayload.kpi.openMocList))
-        ? cachedPayload.kpi.openMocList
+      const allMoc = (cachedPayload && cachedPayload.kpi && Array.isArray(cachedPayload.kpi.mocDetailsList))
+        ? cachedPayload.kpi.mocDetailsList
         : [];
-      const filterEl = document.getElementById('mocModalSiteFilter');
-      const selectedSiteFilter = filterEl ? filterEl.value : 'ALL';
+      const allOpenMoc = allMoc.filter(m => String(m.status || '').trim().toLowerCase() === 'open');
+      const selectedSiteFilter = document.getElementById('mocModalSiteFilter')?.value || 'ALL';
+      const q = (document.getElementById('mocModalSearchInput')?.value || '').trim().toLowerCase();
 
       const filtered = allOpenMoc.filter(item => {
-        if (selectedSiteFilter === 'ALL') return true;
-        return item.siteCode === selectedSiteFilter;
+        if (selectedSiteFilter !== 'ALL' && item.site !== selectedSiteFilter) return false;
+        if (q) {
+          const hay = `${item.cmrNo || ''} ${item.title || ''} ${item.area || ''} ${item.changeStatus || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
 
       const countLbl = document.getElementById('mocModalCountLabel');
@@ -2050,12 +2389,13 @@
       if (!tbody) return;
 
       tbody.innerHTML = filtered.map((item, idx) => {
-        const cmrNo = String(item.changeNumber || '').trim();
+        const cmrNo = String(item.cmrNo || '').trim();
         const cmrUrl = `https://shaers.iplgroup.net/NetForms/#/view/Change-Request/${encodeURIComponent(cmrNo)}`;
-        const isMulti = item.isMultiSite || item.siteCode === 'Multi -Site';
+        const isMulti = item.site === 'Multi -Site';
+        const areaText = (item.area && item.area !== '-') ? item.area : item.site;
         const siteDisplayHtml = isMulti
-          ? `<div><span class="multisite-pill">Multi -Site</span></div><div style="font-size:0.78rem;font-weight:700;color:#0F2537;">${escapeHtml(item.detailSites || item.siteCode)}</div>`
-          : `<span class="site-pill">${escapeHtml(item.detailSites || item.siteCode || '-')}</span>`;
+          ? `<div><span class="multisite-pill">Multi -Site</span></div><div style="font-size:0.78rem;font-weight:700;color:#0F2537;">${escapeHtml(areaText)}</div>`
+          : `<span class="site-pill">${escapeHtml(areaText || '-')}</span>`;
 
         return `
           <tr>
@@ -2125,8 +2465,8 @@
       const k = cachedPayload.kpi;
       const list = Array.isArray(k.openShaersList) ? k.openShaersList : [];
 
-      document.getElementById('kpiDetailTitle').innerText = `DAFTAR OPEN SHAERS (${k.openShaers} ITEM)`;
-      document.getElementById('kpiDetailSubtitle').innerText = `Menampilkan rincian laporan SHAERS yang masih berstatus Open sesuai filter aktif`;
+      document.getElementById('kpiDetailTitle').innerText = `DAFTAR OPEN ACTION ON SHAERS (${k.openShaers} ITEM)`;
+      document.getElementById('kpiDetailSubtitle').innerText = `Menampilkan rincian laporan SHAERS lintas tipe yang masih berstatus Open sesuai filter aktif`;
       document.getElementById('kpiDetailFooterNote').innerText = 'Data otomatis diperbarui setiap kali file SHAERS Export terbaru diunggah.';
 
       const body = document.getElementById('kpiDetailBody');
@@ -2241,24 +2581,21 @@
                 <tr>
                   <th>Site</th>
                   <th>Periode</th>
-                  <th class="num">Total Kasus</th>
+                  <th>No. SHAERS</th>
+                  <th>Kategori</th>
                   <th>Ringkasan Incident SHAERS</th>
                 </tr>
               </thead>
               <tbody>
-                ${items.map(it => {
-                  const descHtml = (it.details && it.details.length > 0)
-                    ? it.details.map(d => `<div><b>[${escapeHtml(d.incNo)}]</b> (${escapeHtml(d.dateDisp)}) — ${escapeHtml(d.desc)}</div>`).join('')
-                    : '<span class="val-empty">Detail kasus belum tersimpan</span>';
-                  return `
-                    <tr>
-                      <td><span class="site-pill">${escapeHtml(it.site)}</span></td>
-                      <td style="white-space:nowrap;">${MONTH_LABELS_ID[it.bulan] || it.bulan} ${it.tahun}</td>
-                      <td class="num"><b>${it.totalIncidentShaers}</b></td>
-                      <td class="wrap-cell">${descHtml}</td>
-                    </tr>
-                  `;
-                }).join('')}
+                ${items.map(it => `
+                  <tr>
+                    <td><span class="site-pill">${escapeHtml(it.site)}</span></td>
+                    <td style="white-space:nowrap;">${MONTH_LABELS_ID[it.bulan] || it.bulan} ${it.tahun}</td>
+                    <td><b>${escapeHtml(it.incNo || '-')}</b></td>
+                    <td>${escapeHtml(it.category || '-')}</td>
+                    <td class="wrap-cell">${escapeHtml(it.desc || '-')}</td>
+                  </tr>
+                `).join('')}
               </tbody>
             </table>
           </div>
@@ -2444,10 +2781,9 @@
       const labels = (siteRows || []).map(r => r.code);
       const closeData = (siteRows || []).map(r => Number(r.mocClose || 0));
 
-      // Kumpulkan seluruh kategori Change Status yang ada pada MOC Open
       const statusTotals = {};
       (siteRows || []).forEach(r => {
-        const map = r.mocOpenByStatus || {};
+        const map = r.mocOpenBySubStatus || {};
         Object.entries(map).forEach(([st, cnt]) => {
           const n = Number(cnt || 0);
           if (n > 0) statusTotals[st] = (statusTotals[st] || 0) + n;
@@ -2465,8 +2801,8 @@
           borderWidth: 1,
           stack: 'mocClose',
           yAxisID: 'y',
-          barPercentage: 0.78,
-          categoryPercentage: 0.74,
+          barPercentage: 0.72,
+          categoryPercentage: 0.68,
           isCloseBar: true
         }
       ];
@@ -2475,36 +2811,34 @@
         openStatusKeys.forEach((stKey, idx) => {
           datasets.push({
             label: stKey,
-            data: (siteRows || []).map(r => Number((r.mocOpenByStatus && r.mocOpenByStatus[stKey]) || 0)),
+            data: (siteRows || []).map(r => Number((r.mocOpenBySubStatus && r.mocOpenBySubStatus[stKey]) || 0)),
             backgroundColor: MOC_SOFT_PALETTE[idx % MOC_SOFT_PALETTE.length],
             borderColor: '#FFFFFF',
             borderWidth: 1,
             stack: 'mocOpen',
             yAxisID: 'y1',
-            barPercentage: 0.78,
-            categoryPercentage: 0.74,
+            barPercentage: 0.72,
+            categoryPercentage: 0.68,
             isOpenSegment: true
           });
         });
       } else {
-        // Fallback jika hanya ada angka total mocOpen tanpa rincian status
         datasets.push({
           label: 'MOC Open',
           data: (siteRows || []).map(r => Number(r.mocOpen || 0)),
-          backgroundColor: MOC_SOFT_PALETTE[0],
+          backgroundColor: MOC_SOFT_PALETTE[1],
           borderColor: '#FFFFFF',
           borderWidth: 1,
           stack: 'mocOpen',
           yAxisID: 'y1',
-          barPercentage: 0.78,
-          categoryPercentage: 0.74,
+          barPercentage: 0.72,
+          categoryPercentage: 0.68,
           isOpenSegment: true
         });
       }
 
-      // Dataset penanda total MOC Open di ujung atas tumpukan
       const openTotalsPerSite = (siteRows || []).map(r => {
-        const map = r.mocOpenByStatus || {};
+        const map = r.mocOpenBySubStatus || {};
         const sumFromMap = Object.values(map).reduce((s, v) => s + Number(v || 0), 0);
         return sumFromMap > 0 ? sumFromMap : Number(r.mocOpen || 0);
       });
@@ -2516,8 +2850,8 @@
         borderWidth: 0,
         stack: 'mocOpen',
         yAxisID: 'y1',
-        barPercentage: 0.78,
-        categoryPercentage: 0.74,
+        barPercentage: 0.72,
+        categoryPercentage: 0.68,
         isTotalMarker: true,
         totals: openTotalsPerSite
       });
@@ -2531,15 +2865,15 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 22, right: 6, left: 4, bottom: 2 } },
+          layout: { padding: { top: 24, right: 8, left: 6, bottom: 2 } },
           plugins: {
             legend: {
               display: true,
               position: 'bottom',
               labels: {
-                boxWidth: 9,
-                padding: 6,
-                font: { size: 8.5 },
+                boxWidth: 11,
+                padding: 10,
+                font: { size: 10 },
                 filter: (item) => item.text !== '_MOC_OPEN_TOTAL_'
               }
             },
@@ -2567,14 +2901,14 @@
               },
               anchor: (context) => context.dataset.isOpenSegment ? 'center' : 'end',
               align: (context) => context.dataset.isOpenSegment ? 'center' : 'end',
-              offset: (context) => context.dataset.isOpenSegment ? 0 : 1,
+              offset: (context) => context.dataset.isOpenSegment ? 0 : 2,
               color: (context) => {
                 if (context.dataset.isCloseBar) return '#0F2537';
                 if (context.dataset.isTotalMarker) return '#9A3412';
                 return '#1E293B';
               },
               font: (context) => ({
-                size: context.dataset.isOpenSegment ? 8 : 8.5,
+                size: context.dataset.isOpenSegment ? 9 : 10,
                 weight: '800'
               }),
               formatter: (val, context) => {
@@ -2589,7 +2923,7 @@
             x: {
               stacked: true,
               grid: { display: false },
-              ticks: { font: { size: 9 }, color: '#1E293B', autoSkip: false }
+              ticks: { font: { size: 10, weight: '700' }, color: '#1E293B', autoSkip: false }
             },
             y: {
               type: 'linear',
@@ -2599,13 +2933,13 @@
               suggestedMax: Math.ceil(maxClose * 1.2),
               title: {
                 display: true,
-                text: 'MOC Close',
-                font: { size: 8.5, weight: '700' },
+                text: 'MOC Close (Periode)',
+                font: { size: 9.5, weight: '700' },
                 color: '#155377',
-                padding: 0
+                padding: 2
               },
               grid: { color: '#E2E8F0' },
-              ticks: { font: { size: 8.5 }, color: '#155377', precision: 0 }
+              ticks: { font: { size: 9.5 }, color: '#155377', precision: 0 }
             },
             y1: {
               type: 'linear',
@@ -2615,13 +2949,13 @@
               suggestedMax: Math.ceil(maxOpen * 1.25),
               title: {
                 display: true,
-                text: 'MOC Open',
-                font: { size: 8.5, weight: '700' },
+                text: 'MOC Open (Akumulatif)',
+                font: { size: 9.5, weight: '700' },
                 color: '#C2410C',
-                padding: 0
+                padding: 2
               },
               grid: { drawOnChartArea: false },
-              ticks: { font: { size: 8.5 }, color: '#C2410C', precision: 0 }
+              ticks: { font: { size: 9.5 }, color: '#C2410C', precision: 0 }
             }
           }
         }
@@ -3116,15 +3450,15 @@
         drawChart('c_lead_senm_m', 'bar', tLabels, [{ data: tSeries.map(x => x.seNearMiss), backgroundColor: barBlue, barPercentage: 0.55 }]);
         drawChart('c_lead_senm_s', 'bar', fSeNm.labels, [{ data: fSeNm.rows.map(x => x.seNearMiss), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
+        // GRAFIK MOC STATUS: CLUSTERED + STACKED DUAL-AXIS MEMANJANG PENUH (GRID-1)
+        const fMoc = getFilteredSiteSeries(sArr, [x => x.mocOpen, x => x.mocClose]);
+        drawMocClusteredStackedDualAxisChart('c_lead_moc', fMoc.rows);
+
         const fOpenAct = getFilteredSiteSeries(regularSiteArr, x => x.openShaers);
         drawChart('c_lead_open_act', 'bar', fOpenAct.labels, [{ data: fOpenAct.rows.map(x => x.openShaers), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
         const fOverdue = getFilteredSiteSeries(regularSiteArr, x => x.overdueInv);
         drawChart('c_lead_overdue', 'bar', fOverdue.labels, [{ data: fOverdue.rows.map(x => x.overdueInv), backgroundColor: barBlue, barPercentage: 0.45 }]);
-
-        // GRAFIK MOC STATUS: CLUSTERED + STACKED DUAL-AXIS (MOC Close vs Stacked MOC Open per Change Status)
-        const fMoc = getFilteredSiteSeries(sArr, [x => x.mocOpen, x => x.mocClose]);
-        drawMocClusteredStackedDualAxisChart('c_lead_moc', fMoc.rows);
 
         const fHazAlert = getFilteredSiteSeries(regularSiteArr, [x => x.hazRec, x => x.hazComm]);
         drawChart('c_saf_hazalert', 'bar', fHazAlert.labels, [
@@ -3143,6 +3477,9 @@
 
         drawChart('c_saf_gemba', 'bar', tLabels, [{ data: tSeries.map(x => x.gembaActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
 
+        const fGembaSite = getFilteredSiteSeries(regularSiteArr, x => x.gembaActual);
+        drawChart('c_saf_gemba_site', 'bar', fGembaSite.labels, [{ data: fGembaSite.rows.map(x => x.gembaActual), backgroundColor: barBlue, barPercentage: 0.45 }]);
+
         const ccLabels = [
           'Process Safety...', 'Unplanned Initiation...', 'Storage & Handling...', 'Explosion - MPU...',
           'Fall from Heights', 'Confined Space Entry', 'Entanglement...', 'Contact w/ Electricity',
@@ -3153,9 +3490,6 @@
 
         const fLccvSite = getFilteredSiteSeries(regularSiteArr, x => x.lccvActual);
         drawChart('c_saf_lccv_site', 'bar', fLccvSite.labels, [{ data: fLccvSite.rows.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.55 }], { horizontal: true });
-
-        const fGembaSite = getFilteredSiteSeries(regularSiteArr, x => x.gembaActual);
-        drawChart('c_saf_gemba_site', 'bar', fGembaSite.labels, [{ data: fGembaSite.rows.map(x => x.gembaActual), backgroundColor: barBlue, barPercentage: 0.45 }]);
 
         drawStackedChart('c_lccv_person_theme', d.lccvPersonVsTheme, true);
         drawStackedChart('c_lccv_site_inspector', d.lccvSiteVsInspector, false);
@@ -3279,9 +3613,11 @@
       const pSel = document.getElementById('pendingIncidentPeriodSelect');
       if (activeQueue.length > 0) {
         pSel.style.display = 'inline-block';
-        pSel.innerHTML = activeQueue.map(p =>
-          `<option value="${p.site}|${p.tahun}|${p.bulan}">${p.site} - ${MONTH_LABELS_ID[p.bulan] || p.bulan} ${p.tahun} (${p.totalIncidentShaers} Kasus • Action ${p.allocated}/${p.totalIncidentShaers})</option>`
-        ).join('');
+        pSel.innerHTML = activeQueue.map(p => {
+          const tot = p.totalIncident ?? p.totalIncidentShaers ?? 0;
+          const alloc = p.assignedCount ?? p.allocated ?? 0;
+          return `<option value="${p.site}|${p.tahun}|${p.bulan}">${p.site} - ${MONTH_LABELS_ID[p.bulan] || p.bulan} ${p.tahun} (${tot} Kasus • Action ${alloc}/${tot})</option>`;
+        }).join('');
       } else {
         pSel.style.display = 'none';
         pSel.innerHTML = '';
@@ -3624,7 +3960,6 @@
         const d = p1 > 12 ? p1 : (p2 > 12 ? p2 : p1);
         return { y, m, d, ymd: `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`, dateDisp: `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}` };
       }
-      // Mendukung format tanggal dengan nama bulan teks seperti "30/April/2026" atau "15/November/2026"
       const dMyText = str.match(/^(\d{1,2})[-\/\s]([a-zA-Z]+)[-\/\s](\d{4})/);
       if (dMyText) {
         const d = Number(dMyText[1]);
@@ -3720,10 +4055,10 @@
               totalIncidentShaers: '',
               mocOpen: '',
               mocClose: '',
-              mocOpenByStatus: {},
-              mocOpenDetails: [],
+              mocDetails: [],
               incidentDetails: [],
-              openShaersDetails: []
+              openShaersDetails: [],
+              leadingDetails: []
             };
           }
           return mergedMap[key];
@@ -3808,14 +4143,16 @@
               }
             }
 
-            // 2. Proses tiap Change Number unik
+            // 2. Proses tiap Change Number unik sesuai struktur MOC_Detail_JSON di Code.gs
             Object.values(cmrDedupMap).forEach(cmr => {
-              const ym = parseExcelPeriodYM(cmr.planDateRaw) || { y: new Date().getFullYear(), m: new Date().getMonth() + 1 };
+              const ym = parseExcelPeriodYM(cmr.planDateRaw) || {
+                y: new Date().getFullYear(),
+                m: new Date().getMonth() + 1,
+                dateDisp: '-'
+              };
 
-              // Normalisasi seluruh lokasi yang tercantum pada Change Number ini
               const normSites = [];
               cmr.rawSites.forEach(rs => {
-                // Pisahkan jika dalam 1 sel ada beberapa site dipisah koma/garis
                 rs.split(/[,|;]+/).forEach(part => {
                   const trimmed = part.trim();
                   if (!trimmed) return;
@@ -3840,18 +4177,31 @@
               const stLow = String(cmr.changeStatus || '').trim().toLowerCase();
               if (stLow === 'closed' || stLow === 'rejected') {
                 slot.mocClose += 1;
+                if (stLow === 'closed') {
+                  slot.mocDetails.push({
+                    cmrNo: cmr.changeNumber,
+                    title: cmr.title || '-',
+                    changeType: cmr.changeType || '-',
+                    site: chartSiteCode,
+                    area: detailSitesText,
+                    changeStatus: 'Closed',
+                    status: 'Closed',
+                    plannedDate: ym.dateDisp || '-',
+                    lowComplexity: cmr.lowComplexity || '-'
+                  });
+                }
               } else {
                 const stLabel = cmr.changeStatus || 'Open';
                 slot.mocOpen += 1;
-                slot.mocOpenByStatus[stLabel] = (slot.mocOpenByStatus[stLabel] || 0) + 1;
-                slot.mocOpenDetails.push({
-                  changeNumber: cmr.changeNumber,
+                slot.mocDetails.push({
+                  cmrNo: cmr.changeNumber,
                   title: cmr.title || '-',
                   changeType: cmr.changeType || '-',
-                  siteCode: chartSiteCode,
-                  detailSites: detailSitesText,
-                  isMultiSite: isMulti,
+                  site: chartSiteCode,
+                  area: detailSitesText,
                   changeStatus: stLabel,
+                  status: 'Open',
+                  plannedDate: ym.dateDisp || '-',
                   lowComplexity: cmr.lowComplexity || '-'
                 });
               }
@@ -3883,6 +4233,7 @@
                 sl.totalIncidentShaers = 0;
                 sl.incidentDetails = [];
                 sl.openShaersDetails = [];
+                sl.leadingDetails = [];
               }
               return getOrCreateSlot(siteCode, y, m);
             };
@@ -3930,13 +4281,47 @@
 
               if (typeLow === 'hazard') {
                 slot.hazardActual += 1;
-                if (isSeYes) slot.seHazard += 1;
+                if (isSeYes) {
+                  slot.seHazard += 1;
+                  slot.leadingDetails.push({
+                    incNo,
+                    dateDisp: ym.dateDisp,
+                    ymd: ym.ymd,
+                    site: siteCode,
+                    type: 'Hazard',
+                    isSe: true,
+                    desc: briefStr || '(Tanpa deskripsi)',
+                    status: statusStr || 'Open'
+                  });
+                }
               } else if (typeLow === 'undefined') {
                 slot.hazardUndefined += 1;
-                if (isSeYes) slot.seHazard += 1;
+                if (isSeYes) {
+                  slot.seHazard += 1;
+                  slot.leadingDetails.push({
+                    incNo,
+                    dateDisp: ym.dateDisp,
+                    ymd: ym.ymd,
+                    site: siteCode,
+                    type: 'Undefined',
+                    isSe: true,
+                    desc: briefStr || '(Tanpa deskripsi)',
+                    status: statusStr || 'Open'
+                  });
+                }
               } else if (typeLow === 'near miss' || typeLow === 'nearmiss') {
                 slot.nearMiss += 1;
                 if (isSeYes) slot.seNearMiss += 1;
+                slot.leadingDetails.push({
+                  incNo,
+                  dateDisp: ym.dateDisp,
+                  ymd: ym.ymd,
+                  site: siteCode,
+                  type: 'Near Miss',
+                  isSe: isSeYes,
+                  desc: briefStr || '(Tanpa deskripsi)',
+                  status: statusStr || 'Open'
+                });
               } else {
                 if (isSeYes) slot.seIncident += 1;
                 if (conseqVal >= 1) {
@@ -3949,6 +4334,7 @@
                     conseq: String(row[colConseq] || '').trim(),
                     category: '',
                     pdCost: 0,
+                    isSe: isSeYes,
                     desc: briefStr || '(Tanpa deskripsi)',
                     status: statusStr || 'Open'
                   };
@@ -4053,11 +4439,6 @@
       document.getElementById('uploadPreviewModal').classList.add('open');
     }
 
-    function closeUploadPreviewModal() {
-      document.getElementById('uploadPreviewModal').classList.remove('open');
-      document.getElementById('excelAutoFile').value = '';
-    }
-
     function renderModalPreviewTable() {
       const fSite = document.getElementById('modalFilterSite').value;
       const fYear = document.getElementById('modalFilterYear').value;
@@ -4070,32 +4451,33 @@
 
       document.getElementById('modalRowCountInfo').innerText = `Menampilkan ${filtered.length} dari ${pendingBatchRecords.length} baris`;
 
-      const fmtCell = (val) => (val !== '' && val !== null && val !== undefined)
-        ? Number(val).toLocaleString('id-ID')
-        : '<span class="val-empty">-</span>';
+      const fmtCell = (val) => {
+        if (val === '' || val === null || val === undefined) return `<span class="val-empty">-</span>`;
+        return Number(val).toLocaleString('id-ID');
+      };
 
       const tbody = document.getElementById('modalPreviewTbody');
       tbody.innerHTML = filtered.map((r, idx) => {
         const incVal = Number(r.totalIncidentShaers || 0);
-        const incHtml = incVal > 0
-          ? `<span class="inc-alert-pill">${incVal}</span>`
-          : fmtCell(r.totalIncidentShaers);
+        const incCell = (r.totalIncidentShaers === '' || r.totalIncidentShaers === undefined)
+          ? `<span class="val-empty">-</span>`
+          : (incVal > 0 ? `<span class="inc-alert-pill">${incVal}</span>` : '0');
 
-        const hasMoc = (r.mocOpen !== '' && r.mocOpen !== undefined) || (r.mocClose !== '' && r.mocClose !== undefined);
-        const mocText = hasMoc
-          ? `${Number(r.mocOpen || 0)} / ${Number(r.mocClose || 0)}`
-          : '<span class="val-empty">-</span>';
+        const mocHasData = (r.mocOpen !== '' && r.mocOpen !== undefined) || (r.mocClose !== '' && r.mocClose !== undefined);
+        const mocCell = mocHasData
+          ? `<b>${Number(r.mocOpen || 0)}</b> / ${Number(r.mocClose || 0)}`
+          : `<span class="val-empty">-</span>`;
 
         return `
           <tr>
             <td>${idx + 1}</td>
-            <td><span class="site-pill">${r.site}</span></td>
-            <td>${MONTH_LABELS_ID[r.bulan] || r.bulan} ${r.tahun}</td>
+            <td><span class="site-pill">${escapeHtml(r.site)}</span></td>
+            <td><b>${MONTH_LABELS_ID[r.bulan] || r.bulan} ${r.tahun}</b></td>
             <td class="num">${fmtCell(r.hazardActual)}</td>
             <td class="num">${fmtCell(r.hazardUndefined)}</td>
             <td class="num">${fmtCell(r.nearMiss)}</td>
-            <td class="num">${incHtml}</td>
-            <td class="num">${mocText}</td>
+            <td class="num">${incCell}</td>
+            <td class="num">${mocCell}</td>
             <td class="num">${fmtCell(r.openShaers)}</td>
             <td class="num">${fmtCell(r.take5Actual)}</td>
             <td class="num">${fmtCell(r.saoActual)}</td>
@@ -4105,51 +4487,59 @@
       }).join('');
     }
 
+    function closeUploadPreviewModal() {
+      document.getElementById('uploadPreviewModal').classList.remove('open');
+      document.getElementById('excelAutoFile').value = '';
+    }
+
     async function confirmUploadBatch() {
       if (!pendingBatchRecords.length) return;
-      const btn = document.getElementById('btnConfirmBatchUpload');
+      const btnConfirm = document.getElementById('btnConfirmBatchUpload');
       const statusEl = document.getElementById('excelParseStatus');
-      btn.disabled = true;
-      btn.innerText = 'Menyimpan ke Database...';
+      btnConfirm.disabled = true;
+      btnConfirm.innerText = 'Menyimpan ke Database...';
 
       try {
         const res = await fetch(API_URL, {
           method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'batchMerge',
             replaceMocSnapshot: pendingHasMocUpload,
-            inputBy: document.getElementById('inBy').value || 'Upload_Export_SHAERS',
+            inputBy: document.getElementById('inBy').value || 'Batch Upload SHAERS & MOC',
             records: pendingBatchRecords
           })
         });
         const json = await res.json();
+        closeUploadPreviewModal();
+
         if (json.status === 'success') {
+          statusEl.innerText = `Selesai! ${json.processed} baris tersinkron (${json.inserted} baru, ${json.updated} diperbarui).`;
+          isFirstLoad = true;
+          await fetchDashboardData();
+
           if (json.pendingIncidents) {
             syncPendingQueueDropdown(json.pendingIncidents);
-          }
-          const activeQueue = (json.pendingIncidents && json.pendingIncidents.activeQueue) || [];
-
-          closeUploadPreviewModal();
-          statusEl.style.color = '#15803D';
-          statusEl.innerText = json.message;
-
-          if (activeQueue.length > 0) {
-            const first = activeQueue[0];
-            document.getElementById('inSite').value = first.site;
-            document.getElementById('inTahun').value = first.tahun;
-            document.getElementById('inBulan').value = first.bulan;
+            const activeQ = json.pendingIncidents.activeQueue || [];
+            if (activeQ.length > 0) {
+              const first = activeQ[0];
+              document.getElementById('inSite').value = first.site;
+              document.getElementById('inTahun').value = first.tahun;
+              document.getElementById('inBulan').value = first.bulan;
+              await recallSiteData(false);
+              alert(`Sinkronisasi 1 Indonesia berhasil!\n\nTerdapat ${activeQ.length} periode aktif yang memiliki Total Incident dari SHAERS Export dan menunggu pembagian kategori per nomor INC (Fatality/LWC/RWC/MTC/FAI/PD). Silakan lengkapi pada panel oranye di bawah.`);
+              return;
+            }
           }
           await recallSiteData(false);
-          isFirstLoad = true;
-          fetchDashboardData();
         } else {
-          alert('Gagal sinkronisasi: ' + (json.message || 'Unknown error'));
+          statusEl.innerText = 'Gagal menyimpan batch: ' + (json.message || 'Error');
         }
       } catch (err) {
-        alert('Error jaringan saat upload batch: ' + err.message);
+        statusEl.innerText = 'Error koneksi saat upload batch: ' + err.message;
       } finally {
-        btn.disabled = false;
-        btn.innerText = 'Simpan & Sinkronkan ke Database';
+        btnConfirm.disabled = false;
+        btnConfirm.innerText = 'Simpan & Sinkronkan ke Database';
       }
     }
 
@@ -4157,94 +4547,125 @@
       const btn = document.getElementById('btnSubmit');
       const toast = document.getElementById('toast');
 
-      const { counts, allocated, totalPdLossRupiah, anyAssigned } = getCurrentSplitSummary();
+      const { counts, allocated, totalPdLossRupiah } = getCurrentSplitSummary();
 
       if (activeTargetIncidentTotal > 0 && allocated !== activeTargetIncidentTotal) {
-        const proceed = confirm(
-          `Perhatian: Total klasifikasi Incident (${allocated}) belum sama dengan Total Incident dari SHAERS (${activeTargetIncidentTotal}). Tetap simpan data?`
-        );
-        if (!proceed) return;
+        toast.style.color = '#DC2626';
+        toast.innerText = `Validasi Gagal: Action baru ${allocated} dari ${activeTargetIncidentTotal} kasus! Pilih kategori (Fatality/LWC/RWC/MTC/FAI/PD) pada seluruh nomor INC di atas sebelum menyimpan.`;
+        return;
       }
 
       btn.disabled = true;
-      toast.style.color = '#155377';
-      toast.innerText = 'Menyimpan data ke Database & memperbarui agregat nasional...';
+      toast.style.color = '#1E293B';
+      toast.innerText = 'Menyimpan data site ke Database...';
 
-      const useSplitCounts = currentActiveIncidentList.length > 0 && anyAssigned;
+      const g = (id) => {
+        const el = document.getElementById(id);
+        return el ? el.value : '';
+      };
+
+      const hasTri = (counts.Fatality + counts.LWC + counts.RWC + counts.MTC) > 0;
+      const bogged = Number(g('inBoggedCount') || 0);
+      const misfire = Number(g('inMisfireCount') || 0);
+
+      if (hasTri && !g('inLastTriDate')) {
+        btn.disabled = false;
+        toast.style.color = '#DC2626';
+        toast.innerText = 'Validasi Gagal: Anda mencatat TRI (RWC/MTC/LWC/Fatality), silakan isi Tanggal Kejadian TRI.';
+        return;
+      }
+      if (bogged > 0 && !g('inLastBoggedDate')) {
+        btn.disabled = false;
+        toast.style.color = '#DC2626';
+        toast.innerText = 'Validasi Gagal: Anda mencatat Bogged MPU > 0, silakan isi Tanggal Kejadian Bogged MPU.';
+        return;
+      }
+      if (misfire > 0 && !g('inLastMisfireDate')) {
+        btn.disabled = false;
+        toast.style.color = '#DC2626';
+        toast.innerText = 'Validasi Gagal: Anda mencatat Misfire > 0, silakan isi Tanggal Kejadian Misfire.';
+        return;
+      }
 
       const payload = {
-        site: document.getElementById('inSite').value,
-        bulan: Number(document.getElementById('inBulan').value),
-        tahun: Number(document.getElementById('inTahun').value),
-        inputBy: document.getElementById('inBy').value || 'Open_Access',
-        take5Target: document.getElementById('inT5T').value,
-        saoTarget: document.getElementById('inSaoT').value,
-        ripitTarget: document.getElementById('inRipT').value,
-        ripitActual: document.getElementById('inRipA').value,
-        lccvTarget: document.getElementById('inLccvT').value,
-        gembaTarget: document.getElementById('inGembaT').value,
-        gembaActual: document.getElementById('inGembaA').value,
-        ccvPct: document.getElementById('inCcv').value,
-        mrmPct: document.getElementById('inMrm').value,
-        auditPct: document.getElementById('inAudit').value,
-        hazReceived: document.getElementById('inHazR').value,
-        hazComm: document.getElementById('inHazC').value,
-        envInspPct: document.getElementById('inEnvPct').value,
-        airM3: document.getElementById('inAir').value,
-        solarKL: document.getElementById('inSolar').value,
-        listrikMWh: document.getElementById('inListrik').value,
-        co2Ton: document.getElementById('inCo2').value,
-        limbahB3: document.getElementById('inB3').value,
-        spillIncident: document.getElementById('inSpill').value,
-        fatality: useSplitCounts ? counts.Fatality : '',
-        lwc: useSplitCounts ? counts.LWC : '',
-        rwi: useSplitCounts ? counts.RWC : '',
-        mtc: useSplitCounts ? counts.MTC : '',
-        fac: useSplitCounts ? counts.FAI : '',
-        propertyDamage: useSplitCounts ? counts.PD : '',
-        propertyDamageLoss: useSplitCounts ? totalPdLossRupiah : '',
-        lostDays: document.getElementById('inLd').value,
-        overdueInv: document.getElementById('inOverdue').value,
-        crudeMorb: document.getElementById('inCrude').value,
-        morbFreq: document.getElementById('inMorbF').value,
-        absSeverity: document.getElementById('inAbsS').value,
-        spellSeverity: document.getElementById('inSpellS').value,
-        pakRate: document.getElementById('inPak').value,
-        workability: document.getElementById('inWork').value,
-        boggedMpu: document.getElementById('inBoggedCount').value,
-        misfireCount: document.getElementById('inMisfireCount').value,
-        lastTriDate: document.getElementById('inLastTriDate').value,
-        lastBoggedDate: document.getElementById('inLastBoggedDate').value,
-        lastMisfireDate: document.getElementById('inLastMisfireDate').value,
+        site: g('inSite'),
+        bulan: Number(g('inBulan')),
+        tahun: Number(g('inTahun')),
+        inputBy: g('inBy') || 'Admin HSEQ',
+        take5Target: g('inT5T'),
+        saoTarget: g('inSaoT'),
+        ripitTarget: g('inRipT'),
+        ripitActual: g('inRipA'),
+        lccvTarget: g('inLccvT'),
+        gembaTarget: g('inGembaT'),
+        gembaActual: g('inGembaA'),
+        ccvPct: g('inCcv'),
+        mrmPct: g('inMrm'),
+        auditPct: g('inAudit'),
+        hazReceived: g('inHazR'),
+        hazComm: g('inHazC'),
+        envInspPct: g('inEnvPct'),
+        airM3: g('inAir'),
+        solarKL: g('inSolar'),
+        listrikMWh: g('inListrik'),
+        co2Ton: g('inCo2'),
+        limbahB3: g('inB3'),
+        spillIncident: g('inSpill'),
+        fatality: counts.Fatality,
+        lwc: counts.LWC,
+        rwi: counts.RWC,
+        mtc: counts.MTC,
+        fac: counts.FAI,
+        propertyDamage: counts.PD,
+        propertyDamageLoss: totalPdLossRupiah,
+        lostDays: g('inLd'),
+        overdueInv: g('inOverdue'),
+        crudeMorb: g('inCrude'),
+        morbFreq: g('inMorbF'),
+        absSeverity: g('inAbsS'),
+        spellSeverity: g('inSpellS'),
+        pakRate: g('inPak'),
+        workability: g('inWork'),
+        boggedMpu: g('inBoggedCount'),
+        misfireCount: g('inMisfireCount'),
+        lastTriDate: g('inLastTriDate'),
+        lastBoggedDate: g('inLastBoggedDate'),
+        lastMisfireDate: g('inLastMisfireDate'),
         incidentDetails: currentActiveIncidentList
       };
 
       try {
-        const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
         const json = await res.json();
-        toast.style.color = '#15803D';
-        toast.innerText = json.message || 'Data tersimpan!';
-
-        if (json.pendingIncidents) {
-          syncPendingQueueDropdown(json.pendingIncidents);
-        }
-
-        const activeQueue = (json.pendingIncidents && json.pendingIncidents.activeQueue) || [];
-        if (activeQueue.length > 0 && activeTargetIncidentTotal > 0 && allocated === activeTargetIncidentTotal) {
-          const next = activeQueue[0];
-          document.getElementById('inSite').value = next.site;
-          document.getElementById('inTahun').value = next.tahun;
-          document.getElementById('inBulan').value = next.bulan;
+        if (json.status === 'success') {
+          toast.style.color = '#15803D';
+          toast.innerText = 'Berhasil disimpan! Dashboard Nasional otomatis diperbarui.';
+          isFirstLoad = true;
+          await fetchDashboardData();
+          if (json.pendingIncidents) {
+            syncPendingQueueDropdown(json.pendingIncidents);
+            const activeQ = json.pendingIncidents.activeQueue || [];
+            if (activeQ.length > 0) {
+              const nextItem = activeQ[0];
+              document.getElementById('inSite').value = nextItem.site;
+              document.getElementById('inTahun').value = nextItem.tahun;
+              document.getElementById('inBulan').value = nextItem.bulan;
+              await recallSiteData(false);
+              return;
+            }
+          }
           await recallSiteData(false);
         } else {
-          await recallSiteData(false);
+          toast.style.color = '#DC2626';
+          toast.innerText = 'Gagal menyimpan: ' + (json.message || 'Unknown error');
         }
-
-        isFirstLoad = true;
-        fetchDashboardData();
       } catch (err) {
         toast.style.color = '#DC2626';
-        toast.innerText = 'Error: ' + err.message;
+        toast.innerText = 'Error koneksi ke Database: ' + err.message;
       } finally {
         btn.disabled = false;
       }
