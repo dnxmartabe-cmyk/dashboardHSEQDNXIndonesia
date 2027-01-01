@@ -1173,8 +1173,8 @@
           <th>Open SHAERS Inc</th>
         </tr>
         <tr>
-          <td id="kpi_misfire">-</td>
-          <td id="kpi_bogged">-</td>
+          <td id="kpi_misfire" class="kpi-clickable" onclick="openFreeMisfireDetailModal()" title="Klik untuk melihat detail kejadian Misfire terakhir">-</td>
+          <td id="kpi_bogged" class="kpi-clickable" onclick="openFreeBoggedDetailModal()" title="Klik untuk melihat detail kejadian Bogged MPU terakhir">-</td>
           <td id="kpi_freetri" class="kpi-clickable" onclick="openFreeTriDetailModal()" title="Klik untuk melihat detail insiden TRI terakhir">-</td>
           <td id="kpi_shaers" class="kpi-clickable" onclick="openShaersDetailModal()" title="Klik untuk melihat daftar SHAERS yang berstatus Open">-</td>
         </tr>
@@ -1361,6 +1361,11 @@
     <div id="view-env" class="excel-sheet">
       <div class="excel-banner-title">Environmental Performance From HSEQ DEPT</div>
 
+      <div class="grid-2">
+        <div class="chart-card"><div class="chart-title" id="t_env_spill_m">Spill Incident</div><div class="chart-wrap"><canvas id="c_env_spill_m"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title" id="t_env_spill_s">Spill Incident per Site</div><div class="chart-wrap"><canvas id="c_env_spill_s"></canvas></div></div>
+      </div>
+
       <div class="grid-4">
         <div class="chart-card"><div class="chart-title">Enviromental Inspection</div><div class="chart-wrap"><canvas id="c_env_insp"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Penggunaan Air (m³)</div><div class="chart-wrap"><canvas id="c_env_air"></canvas></div></div>
@@ -1380,11 +1385,6 @@
         <div class="chart-card"><div class="chart-title">CO2E Periode Sebelumnya (Ton)</div><div class="chart-wrap"><canvas id="c_env_co2_yr"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Periode Ini VS Tahun Lalu CO2E</div><div class="chart-wrap"><canvas id="c_env_co2_ytd"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Limbah B3 (Ton)</div><div class="chart-wrap"><canvas id="c_env_b3"></canvas></div></div>
-      </div>
-
-      <div class="grid-2">
-        <div class="chart-card"><div class="chart-title">Spill Incident</div><div class="chart-wrap"><canvas id="c_env_spill_m"></canvas></div></div>
-        <div class="chart-card"><div class="chart-title" id="t_env_spill_s">Spill Incident per Site</div><div class="chart-wrap"><canvas id="c_env_spill_s"></canvas></div></div>
       </div>
     </div>
 
@@ -1548,7 +1548,7 @@
                 PEMBAGIAN MANUAL TOTAL INCIDENT SHAERS: <span id="splitTargetIncidentCount" style="color:#EA580C;font-size:1.05rem;">0</span> KASUS
               </div>
               <div style="font-size:0.79rem;color:#475569;">
-                Pilih kategori <b>Fatality, LWC, RWC, MTC, FAI, atau PD</b> pada masing-masing nomor <b>INC</b>. Periode yang sudah terverifikasi otomatis dihapus dari antrean.
+                Pilih kategori <b>Fatality, LWC, RWC, MTC, FAI, PD, atau Spill Incident</b> pada masing-masing nomor <b>INC</b>. Periode yang sudah terverifikasi otomatis dihapus dari antrean.
               </div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -2388,7 +2388,17 @@
         lccvConnected: true,
         kpi: {
           freeMisfire: 418,
+          freeMisfireLastDate: '2025-11-08',
+          freeMisfireLastDateText: '08 Nov 2025',
+          freeMisfireDetails: [
+            { incNo: 'Manual Record', dateDisp: '08 Nov 2025', ymd: '2025-11-08', site: activeSites[0] || 'MTB', conseq: 'Misfire', category: 'Misfire', desc: 'Data simulasi kejadian Misfire terakhir', status: 'Recorded' }
+          ],
           freeBogged: 294,
+          freeBoggedLastDate: '2026-03-12',
+          freeBoggedLastDateText: '12 Mar 2026',
+          freeBoggedDetails: [
+            { incNo: 'Manual Record', dateDisp: '12 Mar 2026', ymd: '2026-03-12', site: activeSites[0] || 'MTB', conseq: 'Bogged MPU', category: 'Bogged MPU', desc: 'Data simulasi kejadian Bogged MPU terakhir', status: 'Recorded' }
+          ],
           freeTri: 162,
           freeTriLastDate: '2026-07-21',
           freeTriLastDateText: '21 Jul 2026',
@@ -2866,6 +2876,77 @@
         `;
       }
       document.getElementById('kpiDetailModal').classList.add('open');
+    }
+
+    function openFreeEventDetailModal(title, metricLabel, daysValue, lastDateText, list, emptyMsg) {
+      document.getElementById('kpiDetailTitle').innerText = title;
+      document.getElementById('kpiDetailSubtitle').innerText = lastDateText
+        ? `${metricLabel}: ${daysValue} hari (Terhitung sejak ${lastDateText})`
+        : `${metricLabel}: ${daysValue} hari`;
+      document.getElementById('kpiDetailFooterNote').innerText = 'Klik di luar kotak atau tombol Tutup untuk kembali ke dashboard.';
+
+      const body = document.getElementById('kpiDetailBody');
+      if (!list || list.length === 0) {
+        body.innerHTML = `<div style="padding:18px;background:#fff;border:1px solid #CBD5E1;border-radius:8px;text-align:center;color:#475569;">
+          ${escapeHtml(emptyMsg)}
+        </div>`;
+      } else {
+        body.innerHTML = `
+          <div class="modal-table-wrap">
+            <table class="modal-table">
+              <thead>
+                <tr>
+                  <th>No. SHAERS</th>
+                  <th>Tanggal</th>
+                  <th>Site Incident</th>
+                  <th>Kategori</th>
+                  <th>Brief Incident</th>
+                  <th>Status SHAERS</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map(item => `
+                  <tr>
+                    <td><b>${escapeHtml(item.incNo)}</b></td>
+                    <td style="white-space:nowrap;">${escapeHtml(item.dateDisp)}</td>
+                    <td><span class="site-pill">${escapeHtml(item.site)}</span></td>
+                    <td style="white-space:nowrap;"><b>${escapeHtml(item.category || item.conseq)}</b></td>
+                    <td class="wrap-cell">${escapeHtml(item.desc)}</td>
+                    <td><span class="status-open-pill">${escapeHtml(item.status)}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      document.getElementById('kpiDetailModal').classList.add('open');
+    }
+
+    function openFreeMisfireDetailModal() {
+      if (!cachedPayload || !cachedPayload.kpi) return;
+      const k = cachedPayload.kpi;
+      openFreeEventDetailModal(
+        'INFORMASI KEJADIAN MISFIRE TERAKHIR (FREE MISFIRE DAY)',
+        'Free Misfire Day',
+        k.freeMisfire,
+        k.freeMisfireLastDateText || '',
+        Array.isArray(k.freeMisfireDetails) ? k.freeMisfireDetails : [],
+        'Belum ada catatan tanggal kejadian Misfire yang tersimpan untuk filter site ini.'
+      );
+    }
+
+    function openFreeBoggedDetailModal() {
+      if (!cachedPayload || !cachedPayload.kpi) return;
+      const k = cachedPayload.kpi;
+      openFreeEventDetailModal(
+        'INFORMASI KEJADIAN BOGGED MPU TERAKHIR (FREE BOGGED MPU)',
+        'Free Bogged MPU',
+        k.freeBogged,
+        k.freeBoggedLastDateText || '',
+        Array.isArray(k.freeBoggedDetails) ? k.freeBoggedDetails : [],
+        'Belum ada catatan tanggal kejadian Bogged MPU yang tersimpan untuk filter site ini.'
+      );
     }
 
     function openShaersDetailModal() {
@@ -3708,6 +3789,118 @@
       svg.innerHTML = svgHtml;
     }
 
+    function drawSpillClusteredChart(canvasId, labels, countArr, literArr) {
+      if (charts[canvasId]) charts[canvasId].destroy();
+      const ctx = document.getElementById(canvasId);
+      if (!ctx) return;
+
+      const safeCounts = (countArr || []).map(v => Number(v || 0));
+      const safeLiters = (literArr || []).map(v => Number(v || 0));
+      const maxLiter = safeLiters.length ? Math.max(...safeLiters) : 0;
+      const useKL = maxLiter > 1000;
+      const volUnit = useKL ? 'kL' : 'Liter';
+      const volShort = useKL ? 'kL' : 'L';
+      const volData = safeLiters.map(v => useKL ? Number((v / 1000).toFixed(2)) : Number(v.toFixed(1)));
+      const maxCount = safeCounts.length ? Math.max(...safeCounts) : 0;
+      const maxVol = volData.length ? Math.max(...volData) : 0;
+
+      charts[canvasId] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Jumlah Incident Spill',
+              data: safeCounts,
+              backgroundColor: '#0F2537',
+              borderColor: '#0F2537',
+              borderWidth: 1,
+              yAxisID: 'y',
+              barPercentage: 0.78,
+              categoryPercentage: 0.62
+            },
+            {
+              label: `Volume Tumpahan (${volUnit})`,
+              data: volData,
+              backgroundColor: '#F37021',
+              borderColor: '#C2410C',
+              borderWidth: 1,
+              yAxisID: 'y1',
+              barPercentage: 0.78,
+              categoryPercentage: 0.62
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 22, right: 8, left: 4, bottom: 2 } },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'bottom',
+              labels: { boxWidth: 11, font: { size: 10, weight: '700' }, color: '#0F2537' }
+            },
+            tooltip: {
+              callbacks: {
+                label: (c) => {
+                  const val = Number(c.parsed.y || 0);
+                  if (c.dataset.yAxisID === 'y1') {
+                    return `${c.dataset.label}: ${useKL ? val.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : val.toLocaleString('id-ID')} ${volShort}`;
+                  }
+                  return `${c.dataset.label}: ${val}`;
+                }
+              }
+            },
+            datalabels: {
+              display: (c) => Number(c.dataset.data[c.dataIndex] || 0) > 0,
+              anchor: 'end',
+              align: 'end',
+              offset: 1,
+              color: (c) => c.dataset.yAxisID === 'y1' ? '#C2410C' : '#0F2537',
+              font: { size: 9, weight: '700' },
+              formatter: (val, c) => {
+                const num = Number(val || 0);
+                if (c.dataset.yAxisID === 'y1') {
+                  return useKL ? `${num.toFixed(2)} ${volShort}` : `${num.toLocaleString('id-ID')} ${volShort}`;
+                }
+                return num;
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#334155', font: { size: 9, weight: '700' }, maxRotation: 0, autoSkip: false }
+            },
+            y: {
+              type: 'linear',
+              position: 'left',
+              beginAtZero: true,
+              suggestedMax: maxCount > 0 ? Math.ceil(maxCount * 1.25) : 2,
+              title: { display: true, text: 'Jumlah Incident', color: '#0F2537', font: { size: 9, weight: '800' } },
+              grid: { color: '#E2E8F0' },
+              ticks: { color: '#0F2537', font: { size: 9 }, precision: 0 }
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              beginAtZero: true,
+              suggestedMax: maxVol > 0 ? maxVol * 1.25 : 10,
+              title: { display: true, text: `Volume (${volUnit})`, color: '#C2410C', font: { size: 9, weight: '800' } },
+              grid: { drawOnChartArea: false },
+              ticks: {
+                color: '#C2410C',
+                font: { size: 9 },
+                callback: (v) => useKL ? Number(v).toFixed(1) : v
+              }
+            }
+          }
+        }
+      });
+    }
+
     function renderChartsFromPayload(d) {
       const barBlue = '#155377';
       const barOrange = '#E97132';
@@ -3811,8 +4004,19 @@
         drawChart('c_saf_lccv', 'bar', tLabels, [{ data: tSeries.map(x => x.lccvActual), backgroundColor: barBlue, barPercentage: 0.55 }]);
 
         const k = d.kpi;
-        document.getElementById('kpi_misfire').innerText = k.freeMisfire;
-        document.getElementById('kpi_bogged').innerText = k.freeBogged;
+        const misEl = document.getElementById('kpi_misfire');
+        if (k.freeMisfireLastDateText) {
+          misEl.innerHTML = `<span class="kpi-inline-wrap"><span>${k.freeMisfire}</span><span class="kpi-sub-date">Sejak ${escapeHtml(k.freeMisfireLastDateText)} ⓘ</span></span>`;
+        } else {
+          misEl.innerHTML = `<span class="kpi-inline-wrap"><span>${k.freeMisfire}</span></span>`;
+        }
+
+        const bogEl = document.getElementById('kpi_bogged');
+        if (k.freeBoggedLastDateText) {
+          bogEl.innerHTML = `<span class="kpi-inline-wrap"><span>${k.freeBogged}</span><span class="kpi-sub-date">Sejak ${escapeHtml(k.freeBoggedLastDateText)} ⓘ</span></span>`;
+        } else {
+          bogEl.innerHTML = `<span class="kpi-inline-wrap"><span>${k.freeBogged}</span></span>`;
+        }
 
         const triEl = document.getElementById('kpi_freetri');
         if (k.freeTriLastDateText) {
@@ -3978,9 +4182,9 @@
         const fB3 = getFilteredSiteSeries(regularSiteArr, x => x.limbahB3);
         drawChart('c_env_b3', 'bar', fB3.labels, [{ data: fB3.rows.map(x => x.limbahB3), backgroundColor: barBlue, barPercentage: 0.45 }], { decimals: 1 });
 
-        const fSpill = getFilteredSiteSeries(regularSiteArr, x => x.spill);
-        drawChart('c_env_spill_m', 'bar', tLabels, [{ data: tSeries.map(x => x.spill), backgroundColor: barBlue, barPercentage: 0.5 }]);
-        drawChart('c_env_spill_s', 'bar', fSpill.labels, [{ data: fSpill.rows.map(x => x.spill), backgroundColor: barBlue, barPercentage: 0.45 }]);
+        const fSpill = getFilteredSiteSeries(regularSiteArr, [x => x.spill, x => x.spillLiter || 0]);
+        drawSpillClusteredChart('c_env_spill_m', tLabels, tSeries.map(x => x.spill), tSeries.map(x => x.spillLiter || 0));
+        drawSpillClusteredChart('c_env_spill_s', fSpill.labels, fSpill.rows.map(x => x.spill), fSpill.rows.map(x => x.spillLiter || 0));
       }
     }
 
@@ -4113,6 +4317,20 @@
         }
       }
 
+      const spillBox = document.getElementById(`incSpillLiterWrap_${idx}`);
+      if (spillBox) {
+        if (newCat === 'Spill') {
+          spillBox.classList.add('open');
+          const literInput = document.getElementById(`incSpillLiter_${idx}`);
+          if (literInput) literInput.focus();
+        } else {
+          spillBox.classList.remove('open');
+          currentActiveIncidentList[idx].spillLiter = 0;
+          const literInput = document.getElementById(`incSpillLiter_${idx}`);
+          if (literInput) literInput.value = '';
+        }
+      }
+
       const triItems = currentActiveIncidentList
         .filter(it => ['Fatality', 'LWC', 'RWC', 'MTC'].includes(it.category) && it.ymd)
         .sort((a, b) => b.ymd.localeCompare(a.ymd));
@@ -4130,9 +4348,19 @@
       inputEl.value = numericVal > 0 ? formatRupiahDots(numericVal) : '';
     }
 
+    function onPerIncSpillLiterInput(idx, inputEl) {
+      if (!currentActiveIncidentList[idx]) return;
+      const clean = String(inputEl.value || '').replace(',', '.').replace(/[^\d.]/g, '');
+      const parts = clean.split('.');
+      const normalized = parts.length > 2 ? `${parts[0]}.${parts.slice(1).join('')}` : clean;
+      if (inputEl.value !== normalized) inputEl.value = normalized;
+      currentActiveIncidentList[idx].spillLiter = normalized !== '' ? (Number(normalized) || 0) : 0;
+    }
+
     function getCurrentSplitSummary() {
-      const counts = { Fatality: 0, LWC: 0, RWC: 0, MTC: 0, FAI: 0, PD: 0 };
+      const counts = { Fatality: 0, LWC: 0, RWC: 0, MTC: 0, FAI: 0, PD: 0, Spill: 0 };
       let totalPdLossRupiah = 0;
+      let totalSpillLiter = 0;
       let anyAssigned = false;
 
       currentActiveIncidentList.forEach(item => {
@@ -4141,6 +4369,9 @@
           anyAssigned = true;
           if (item.category === 'PD') {
             totalPdLossRupiah += Number(item.pdCost || 0);
+          }
+          if (item.category === 'Spill') {
+            totalSpillLiter += Number(item.spillLiter || 0);
           }
         }
       });
@@ -4152,11 +4383,13 @@
         counts.MTC = Number(lastRecalledRecord.mtc || 0);
         counts.FAI = Number(lastRecalledRecord.fac || 0);
         counts.PD = Number(lastRecalledRecord.propertyDamage || 0);
+        counts.Spill = Number(lastRecalledRecord.spillIncident || 0);
         totalPdLossRupiah = Number(lastRecalledRecord.propertyDamageLoss || 0);
+        totalSpillLiter = Number(lastRecalledRecord.spillLiter || 0);
       }
 
-      const allocated = counts.Fatality + counts.LWC + counts.RWC + counts.MTC + counts.FAI + counts.PD;
-      return { counts, allocated, totalPdLossRupiah, anyAssigned };
+      const allocated = counts.Fatality + counts.LWC + counts.RWC + counts.MTC + counts.FAI + counts.PD + counts.Spill;
+      return { counts, allocated, totalPdLossRupiah, totalSpillLiter: Number(totalSpillLiter.toFixed(2)), anyAssigned };
     }
 
     function updateIncidentSplitUI(totalIncFromShaers, siteCode, year, month, serverDetailList) {
@@ -4174,7 +4407,8 @@
           ['RWC', Number(lastRecalledRecord.rwi || 0)],
           ['MTC', Number(lastRecalledRecord.mtc || 0)],
           ['FAI', Number(lastRecalledRecord.fac || 0)],
-          ['PD', Number(lastRecalledRecord.propertyDamage || 0)]
+          ['PD', Number(lastRecalledRecord.propertyDamage || 0)],
+          ['Spill', Number(lastRecalledRecord.spillIncident || 0)]
         ];
         const sumCats = cats.reduce((s, c) => s + c[1], 0);
         if (sumCats === 1) {
@@ -4186,7 +4420,8 @@
         const resolvedCat = item.category || (rawList.length === 1 ? fallbackSingleCat : '');
         return Object.assign({}, item, {
           category: resolvedCat || '',
-          pdCost: item.pdCost ? Number(item.pdCost) : 0
+          pdCost: item.pdCost ? Number(item.pdCost) : 0,
+          spillLiter: item.spillLiter ? Number(item.spillLiter) : 0
         });
       });
 
@@ -4224,12 +4459,15 @@
           { val: 'RWC', label: 'RWC (Restricted Work Case)' },
           { val: 'MTC', label: 'MTC (Medical Treatment)' },
           { val: 'FAI', label: 'FAI (First Aid Injury)' },
-          { val: 'PD', label: 'PD (Property Damage)' }
+          { val: 'PD', label: 'PD (Property Damage)' },
+          { val: 'Spill', label: 'Spill Incident' }
         ];
 
         refContainer.innerHTML = currentActiveIncidentList.map((item, idx) => {
           const isPd = item.category === 'PD';
+          const isSpill = item.category === 'Spill';
           const formattedCost = item.pdCost > 0 ? formatRupiahDots(item.pdCost) : '';
+          const formattedLiter = item.spillLiter > 0 ? String(item.spillLiter) : '';
           return `
             <div class="inc-ref-item">
               <div style="flex:1;min-width:260px;">
@@ -4242,6 +4480,10 @@
                 <div id="incPdCostWrap_${idx}" class="pd-cost-box ${isPd ? 'open' : ''}">
                   <label for="incPdCost_${idx}">Total Biaya Akibat Kerusakan (Rp)</label>
                   <input type="text" inputmode="numeric" id="incPdCost_${idx}" class="pd-cost-input" value="${formattedCost}" placeholder="Contoh: 25.000.000" oninput="onPerIncPdCostInput(${idx}, this)">
+                </div>
+                <div id="incSpillLiterWrap_${idx}" class="pd-cost-box ${isSpill ? 'open' : ''}">
+                  <label for="incSpillLiter_${idx}">Jumlah Tumpahan (Liter)</label>
+                  <input type="text" inputmode="decimal" id="incSpillLiter_${idx}" class="pd-cost-input" value="${formattedLiter}" placeholder="Contoh: 250 atau 1250" oninput="onPerIncSpillLiterInput(${idx}, this)">
                 </div>
               </div>
             </div>
@@ -5386,7 +5628,7 @@
       const tahun = Number(document.getElementById('inTahun').value);
       const bulan = Number(document.getElementById('inBulan').value);
 
-      const { counts, allocated, totalPdLossRupiah } = getCurrentSplitSummary();
+      const { counts, allocated, totalPdLossRupiah, totalSpillLiter } = getCurrentSplitSummary();
 
       if (activeTargetIncidentTotal > 0 && allocated !== activeTargetIncidentTotal) {
         toast.style.color = '#DC2626';
@@ -5450,7 +5692,8 @@
         listrikMWh: val('inListrik'),
         co2Ton: val('inCo2'),
         limbahB3: val('inB3'),
-        spillIncident: val('inSpill'),
+        spillIncident: counts.Spill > 0 ? counts.Spill : val('inSpill'),
+        spillLiter: totalSpillLiter,
         fatality: counts.Fatality,
         lwc: counts.LWC,
         rwi: counts.RWC,
