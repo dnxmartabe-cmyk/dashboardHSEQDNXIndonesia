@@ -550,18 +550,169 @@
     }
     .split-badge.match { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
     .split-badge.mismatch { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
-    .legacy-archive-bar {
-      display: none;
-      margin-bottom: 10px;
-      padding: 8px 12px;
+    .btn-legacy-compact {
       background: #F1F5F9;
-      border: 1px solid #94A3B8;
+      color: var(--navy);
+      border: 1.5px solid #94A3B8;
+      padding: 5px 11px;
       border-radius: 6px;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
     }
-    .legacy-archive-bar.open { display: flex; }
+    .btn-legacy-compact:hover {
+      background: #E2E8F0;
+      border-color: var(--navy);
+    }
+    .split-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+    .pending-site-filter {
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1.5px solid var(--navy);
+      border-radius: 5px;
+      background: #FFFFFF;
+      color: var(--navy);
+    }
+
+    /* ICON ARRAY DIAGRAM (DI BAWAH PIRAMIDA) */
+    .icon-array-section {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .icon-array-banner {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border-left: 5px solid var(--orange);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .icon-array-banner h3 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0.3px;
+    }
+    .icon-array-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+    .icon-array-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-array-card {
+      background: #FFFFFF;
+      border: 1.5px solid #000;
+      border-top: 4px solid var(--navy);
+      border-radius: 6px;
+      padding: 14px 18px 16px;
+      box-shadow: 0 2px 5px rgba(15, 37, 55, 0.06);
+    }
+    .icon-array-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .icon-array-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .icon-array-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ia-badge {
+      padding: 3px 10px;
+      border-radius: 14px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .ia-badge.rate {
+      background: #E0F2FE;
+      color: #0F2537;
+      border: 1px solid #7DD3FC;
+    }
+    .ia-badge.red {
+      background: #FEE2E2;
+      color: #B91C1C;
+      border: 1px solid #FCA5A5;
+    }
+    .ia-badge.safe {
+      background: #FFF7ED;
+      color: #C2410C;
+      border: 1px solid #FDBA74;
+    }
+    .icon-array-note {
+      background: #F8FAFC;
+      border-left: 4px solid var(--orange);
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      color: #1E293B;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+    .icon-array-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(36px, 1fr));
+      gap: 10px 6px;
+      justify-items: center;
+      align-items: end;
+      padding: 8px 4px;
+    }
+    @media (max-width: 720px) {
+      .icon-array-grid {
+        grid-template-columns: repeat(5, minmax(36px, 1fr));
+      }
+    }
+    .worker-icon-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .worker-icon-wrap svg {
+      width: 40px;
+      height: 54px;
+      display: block;
+    }
+    .icon-array-substats {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #CBD5E1;
+      font-size: 0.76rem;
+      color: #475569;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
     .inc-ref-list {
       max-height: 290px;
       overflow-y: auto;
@@ -1150,6 +1301,7 @@
           <svg id="pyramidSvg" viewBox="0 0 1440 600" width="1440" height="600" style="max-width:100%; height:auto;"></svg>
         </div>
       </div>
+      <div id="iconArrayContainer" class="icon-array-section"></div>
     </div>
 
     <!-- TAB 3: LEADING INDICATOR (MURNI POLA GRID 4 - 2 - 1) -->
@@ -1467,7 +1619,7 @@
                   <span class="upload-slot-tag">Hours_Worked</span>
                 </div>
                 <div class="upload-slot-desc" style="margin-top:5px;">
-                  Mengimpor <code>Employee Hours</code> &amp; <code>Contractor Hours</code> untuk kalkulasi Rolling 12M Rate.
+                  Mengimpor <code>Employee/Contractor/Temp Hours</code> &amp; <code>Headcount</code> (3 kolom pekerja).
                 </div>
               </div>
               <div>
@@ -1544,36 +1696,26 @@
         <div id="incidentSplitPanel" class="incident-split-panel">
           <div class="split-header">
             <div>
-              <div style="font-weight:800;color:#0F2537;font-size:0.95rem;">
-                PEMBAGIAN MANUAL TOTAL INCIDENT SHAERS: <span id="splitTargetIncidentCount" style="color:#EA580C;font-size:1.05rem;">0</span> KASUS
+              <div class="split-title-row">
+                <span style="font-weight:800;color:#0F2537;font-size:0.95rem;">
+                  List Outstanding Incident Verification: <span id="splitOutstandingCount" style="color:#EA580C;font-size:1.05rem;">0</span> Incident
+                </span>
+                <select id="pendingIncidentSiteFilter" class="pending-site-filter" onchange="onPendingSiteFilterChange()" title="Filter antrean verifikasi berdasarkan Site">
+                  <option value="ALL">Semua Site</option>
+                </select>
               </div>
               <div style="font-size:0.79rem;color:#475569;">
-                Pilih kategori <b>Fatality, LWC, RWC, MTC, FAI, PD, atau Spill Incident</b> pada masing-masing nomor <b>INC</b>. Periode yang sudah terverifikasi otomatis dihapus dari antrean.
+                Pilih kategori <b>Fatality, LWC, RWC, MTC, FAI, PD, Spill Incident, Bogged MPU, atau Misfire</b> pada masing-masing nomor <b>INC</b>. Periode yang sudah terverifikasi otomatis dihapus dari antrean.
               </div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <select id="pendingIncidentPeriodSelect" onchange="jumpToPendingIncidentPeriod()" style="display:none;font-size:0.8rem;font-weight:700;"></select>
               <span id="splitValidationBadge" class="split-badge mismatch">Action: 0 / 0</span>
+              <button type="button" id="btnLegacyArchive" class="btn-legacy-compact" style="display:none;" onclick="openLegacyIncidentModal()">Arsip Insiden Lama</button>
             </div>
-          </div>
-
-          <!-- TOMBOL LIHAT ARSIP INSIDEN LAMA (2011 - 2021) -->
-          <div id="legacyArchiveBar" class="legacy-archive-bar">
-            <button type="button" class="nav-btn" style="padding:5px 12px;font-size:0.78rem;" onclick="openLegacyIncidentModal()">Lihat Arsip Insiden Lama (2011–2021)</button>
           </div>
 
           <div id="incidentRefList" class="inc-ref-list"></div>
-
-          <div class="form-grid" style="margin-top:8px;">
-            <div class="field">
-              <label>Bogged MPU (Penanda Tambahan)</label>
-              <input type="number" id="inBoggedCount" min="0" placeholder="0" oninput="onIncidentSplitChange()">
-            </div>
-            <div class="field">
-              <label>Misfire (Penanda Tambahan)</label>
-              <input type="number" id="inMisfireCount" min="0" placeholder="0" oninput="onIncidentSplitChange()">
-            </div>
-          </div>
 
           <div class="date-trigger-box" id="dateTriggerBox">
             <div class="field" id="wrapTriDate" style="display:none;">
@@ -1702,6 +1844,7 @@
                 <th class="num">Open SHAERS</th>
                 <th class="num">Take 5</th>
                 <th class="num">SAO</th>
+                <th class="num">Headcount</th>
                 <th class="num">Man-Hours</th>
               </tr>
             </thead>
@@ -1825,7 +1968,7 @@
       man_hours: {
         label: '1. Man-Hours (Hours_Worked)',
         short: 'Man-Hours',
-        scopeNote: 'Mode Sinkronisasi: Hanya kolom Man_Hours yang diperbarui; data Safety Stats, SHAERS, dan MOC tidak berubah.'
+        scopeNote: 'Mode Sinkronisasi: Hanya kolom Man_Hours & Headcount yang diperbarui; data Safety Stats, SHAERS, dan MOC tidak berubah.'
       },
       safety_stats: {
         label: '2. Safety Statistics (SAO & Take 5)',
@@ -1876,6 +2019,7 @@
     let pendingHasMocUpload = false;
     let uploadedIncidentRefMap = {};
     let dbPendingState = { activeQueue: [], legacyGroup: { label: 'Insiden Lama (2011 – 2021)', periodCount: 0, totalCases: 0, items: [] } };
+    let selectedPendingSiteFilter = 'ALL';
     let activeTargetIncidentTotal = 0;
     let currentActiveIncidentList = [];
     let lastRecalledRecord = null;
@@ -2469,6 +2613,15 @@
           seHazards: totSeHaz,
           ratioHazPerNm: totNm > 0 ? Math.round(totHaz / totNm) : 0
         },
+        iconArrayStats: {
+          avgHeadcount: Math.max(50, Math.round(sumWeight * 165)),
+          avgManHours: Math.round(sumWeight * 34500),
+          monthsToMillion: sumWeight > 0 ? Number((1000000 / Math.round(sumWeight * 34500)).toFixed(1)) : 0,
+          monthsWithHeadcount: 12,
+          monthsWithManHours: 12,
+          totalHeadcountSum: Math.max(50, Math.round(sumWeight * 165)) * 12,
+          totalManHoursSum: Math.round(sumWeight * 34500) * 12
+        },
         trendSeries,
         rateTrendSeries,
         bySite,
@@ -2505,6 +2658,7 @@
 
     async function fetchDashboardData() {
       const btn = document.getElementById('btnApply');
+      const btnVerify = document.getElementById('btnSubmitVerifyShaers');
       const badge = document.getElementById('badge-period');
       btn.disabled = true;
 
@@ -3789,6 +3943,137 @@
       svg.innerHTML = svgHtml;
     }
 
+
+    function formatIdNumber(num, decimals = 0) {
+      const n = Number(num || 0);
+      if (isNaN(n)) return '0';
+      return n.toLocaleString('id-ID', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function getWorkerSvgHtml(isAffected) {
+      if (isAffected) {
+        // Siluet pekerja terdampak insiden: Merah penuh (#DC2626)
+        return `<svg viewBox="0 0 44 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M13 13 C13 6, 31 6, 31 13 Z" fill="#DC2626"/>
+          <rect x="11" y="12" width="22" height="2.6" rx="1.2" fill="#B91C1C"/>
+          <circle cx="22" cy="17.8" r="5" fill="#DC2626"/>
+          <path d="M11 26.5 C11 23.5, 14 22.5, 17 22.5 L27 22.5 C30 22.5, 33 23.5, 33 26.5 L34.5 39 C34.6 40.3, 33.4 41.2, 32.1 41.2 C30.8 41.2, 29.8 40.2, 29.7 39 L29 29.5 L29 40 L15 40 L15 29.5 L14.3 39 C14.2 40.2, 13.2 41.2, 11.9 41.2 C10.6 41.2, 9.4 40.3, 9.5 39 Z" fill="#DC2626"/>
+          <path d="M15.2 40 L21.2 40 L21.2 56.5 C21.2 57.9, 19.9 59, 18.2 59 C16.5 59, 15.2 57.9, 15.2 56.5 Z" fill="#DC2626"/>
+          <path d="M22.8 40 L28.8 40 L28.8 56.5 C28.8 57.9, 27.5 59, 25.8 59 C24.1 59, 22.8 57.9, 22.8 56.5 Z" fill="#DC2626"/>
+        </svg>`;
+      }
+      // Siluet pekerja aman seragam DNX: helm & baju atas Orange (#F37021), celana Navy Blue (#0F2537)
+      return `<svg viewBox="0 0 44 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M13 13 C13 6, 31 6, 31 13 Z" fill="#F37021"/>
+        <rect x="11" y="12" width="22" height="2.6" rx="1.2" fill="#EA580C"/>
+        <circle cx="22" cy="17.8" r="5" fill="#1E293B"/>
+        <path d="M11 26.5 C11 23.5, 14 22.5, 17 22.5 L27 22.5 C30 22.5, 33 23.5, 33 26.5 L34.5 39 C34.6 40.3, 33.4 41.2, 32.1 41.2 C30.8 41.2, 29.8 40.2, 29.7 39 L29 29.5 L29 40 L15 40 L15 29.5 L14.3 39 C14.2 40.2, 13.2 41.2, 11.9 41.2 C10.6 41.2, 9.4 40.3, 9.5 39 Z" fill="#F37021"/>
+        <path d="M15.2 40 L21.2 40 L21.2 56.5 C21.2 57.9, 19.9 59, 18.2 59 C16.5 59, 15.2 57.9, 15.2 56.5 Z" fill="#0F2537"/>
+        <path d="M22.8 40 L28.8 40 L28.8 56.5 C28.8 57.9, 27.5 59, 25.8 59 C24.1 59, 22.8 57.9, 22.8 56.5 Z" fill="#0F2537"/>
+      </svg>`;
+    }
+
+    function renderIconArrayDiagrams(d) {
+      const container = document.getElementById('iconArrayContainer');
+      if (!container) return;
+
+      const rSeries = (d && Array.isArray(d.rateTrendSeries) && d.rateTrendSeries.length > 0)
+        ? d.rateTrendSeries
+        : ((d && Array.isArray(d.trendSeries)) ? d.trendSeries : []);
+      const lastPoint = rSeries.length > 0 ? rSeries[rSeries.length - 1] : {};
+      const lastLabel = lastPoint.label || '-';
+
+      const stats = (d && d.iconArrayStats) ? d.iconArrayStats : {
+        avgHeadcount: 0,
+        avgManHours: 0,
+        monthsToMillion: 0,
+        monthsWithHeadcount: 0,
+        monthsWithManHours: 0
+      };
+
+      const avgP = Number(stats.avgHeadcount || 0);
+      const avgH = Number(stats.avgManHours || 0);
+      const nMonths = Number(stats.monthsToMillion || 0);
+      const hcMonths = Number(stats.monthsWithHeadcount || 0);
+      const mhMonths = Number(stats.monthsWithManHours || 0);
+
+      const siteText = selectedSites.includes('INDONESIA')
+        ? 'Semua Site'
+        : selectedSites.map(s => s).join(', ');
+
+      const indicators = [
+        { key: 'trifr', name: 'TRIFR', fullName: 'Total Recordable Injury Frequency Rate (TRIFR)' },
+        { key: 'lwcfr', name: 'LWCFR', fullName: 'Lost Work Case Frequency Rate (LWCFR)' },
+        { key: 'faifr', name: 'FAIFR', fullName: 'First Aid Injury Frequency Rate (FAIFR)' },
+        { key: 'mtcfr', name: 'MTCFR', fullName: 'Medical Treatment Case Frequency Rate (MTCFR)' }
+      ];
+
+      let htmlOut = `
+        <div class="icon-array-banner">
+          <h3>ICON ARRAY DIAGRAM — REPRESENTASI VISUAL RISIKO PEKERJA (${escapeHtml(siteText)})</h3>
+          <div class="icon-array-legend">
+            <span class="icon-array-legend-item">
+              <span style="display:inline-block;width:13px;height:13px;border-radius:3px;background:#DC2626;"></span>
+              Pekerja Terdampak Insiden
+            </span>
+            <span class="icon-array-legend-item">
+              <span style="display:inline-block;width:13px;height:13px;border-radius:3px;background:linear-gradient(180deg,#F37021 55%,#0F2537 55%);"></span>
+              Pekerja Aman (Seragam DNX)
+            </span>
+          </div>
+        </div>
+      `;
+
+      indicators.forEach(ind => {
+        const rawRate = Number(lastPoint[ind.key] || 0);
+        const redCount = rawRate > 0 ? Math.ceil(rawRate) : 0;
+        const totalIcons = Math.max(10, Math.ceil(redCount / 10) * 10);
+        const safeCount = Math.max(0, totalIcons - redCount);
+
+        const rateStr = formatIdNumber(rawRate, 2);
+        const avgPStr = avgP > 0 ? formatIdNumber(avgP, 0) : '0';
+        const nStr = nMonths > 0 ? formatIdNumber(nMonths, 1) : '-';
+
+        const noteHtml = `Dengan <b>${ind.name} ${rateStr}</b>, setara <b>${redCount} dari ${avgPStr} Pekerja</b> (${escapeHtml(siteText)}) mengalami kejadian dalam <b>${nStr} bulan</b> terakhir (skala visual: <b>${redCount} dari ${totalIcons} ikon</b>).`;
+
+        let iconsHtml = '';
+        for (let i = 0; i < totalIcons; i++) {
+          const isAffected = i < redCount;
+          iconsHtml += `<div class="worker-icon-wrap" title="${isAffected ? 'Pekerja Terdampak Insiden' : 'Pekerja Aman (DNX)'}">${getWorkerSvgHtml(isAffected)}</div>`;
+        }
+
+        const missingHcWarn = avgP === 0
+          ? `<span style="color:#B45309;font-weight:700;">• Data Headcount belum tersedia (unggah file Hours_Worked terbaru)</span>`
+          : '';
+
+        htmlOut += `
+          <div class="icon-array-card">
+            <div class="icon-array-card-head">
+              <div class="icon-array-title">${escapeHtml(ind.fullName)}</div>
+              <div class="icon-array-badges">
+                <span class="ia-badge rate">Titik Terakhir (${escapeHtml(lastLabel)}): ${rateStr}</span>
+                <span class="ia-badge red">Terdampak: ${redCount} ikon</span>
+                <span class="ia-badge safe">Aman: ${safeCount} dari ${totalIcons} ikon</span>
+              </div>
+            </div>
+            <div class="icon-array-note">${noteHtml}</div>
+            <div class="icon-array-grid">${iconsHtml}</div>
+            <div class="icon-array-substats">
+              <span><b>Rata-rata Pekerja Aktif/Bulan (P̄):</b> ${avgPStr} pekerja (dari ${hcMonths} bulan terisi)</span>
+              <span><b>Rata-rata Man-Hours/Bulan (H̄):</b> ${formatIdNumber(avgH, 0)} jam (dari ${mhMonths} bulan terisi)</span>
+              <span><b>Durasi 1.000.000 Jam Kerja (N):</b> ${nStr} bulan</span>
+              ${missingHcWarn}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = htmlOut;
+    }
+
     function drawSpillClusteredChart(canvasId, labels, countArr, literArr) {
       if (charts[canvasId]) charts[canvasId].destroy();
       const ctx = document.getElementById(canvasId);
@@ -3990,6 +4275,7 @@
 
       if (currentView === 'pyramid' && d.pyramid) {
         renderDynamicPyramid(d.pyramid);
+        renderIconArrayDiagrams(d);
       }
 
       if (currentView === 'leading') {
@@ -4197,7 +4483,7 @@
       'inEnvPct','inAir','inSolar','inListrik','inCo2','inB3','inSpill',
       'inLd','inOverdue',
       'inCrude','inMorbF','inAbsS','inSpellS','inPak','inWork',
-      'inBoggedCount','inMisfireCount','inLastTriDate','inLastBoggedDate','inLastMisfireDate'
+      'inLastTriDate','inLastBoggedDate','inLastMisfireDate'
     ];
 
     function setInputHighlight(isEmptyPeriod) {
@@ -4265,6 +4551,25 @@
       }
     }
 
+    function getFilteredPendingQueue() {
+      const activeQueue = dbPendingState.activeQueue || [];
+      if (!selectedPendingSiteFilter || selectedPendingSiteFilter === 'ALL') {
+        return activeQueue;
+      }
+      return activeQueue.filter(p => p.site === selectedPendingSiteFilter);
+    }
+
+    function updatePendingOutstandingCounter() {
+      const filteredQueue = getFilteredPendingQueue();
+      const remainingTotal = filteredQueue.reduce((sum, p) => {
+        const tot = Number(p.totalIncident ?? p.totalIncidentShaers ?? 0);
+        const alloc = Number(p.assignedCount ?? p.allocated ?? 0);
+        return sum + Math.max(0, tot - alloc);
+      }, 0);
+      const countEl = document.getElementById('splitOutstandingCount');
+      if (countEl) countEl.innerText = remainingTotal;
+    }
+
     function syncPendingQueueDropdown(pendingObj) {
       if (pendingObj) {
         dbPendingState = pendingObj;
@@ -4272,10 +4577,23 @@
       const activeQueue = dbPendingState.activeQueue || [];
       const legacyGroup = dbPendingState.legacyGroup || { totalCases: 0, periodCount: 0, items: [] };
 
+      // Populasi dropdown Filter Site antrean verifikasi
+      const sFilter = document.getElementById('pendingIncidentSiteFilter');
+      if (sFilter) {
+        const sites = Array.from(new Set(activeQueue.map(p => p.site).filter(Boolean))).sort();
+        if (selectedPendingSiteFilter !== 'ALL' && !sites.includes(selectedPendingSiteFilter)) {
+          selectedPendingSiteFilter = 'ALL';
+        }
+        sFilter.innerHTML = `<option value="ALL">Semua Site</option>` +
+          sites.map(s => `<option value="${escapeHtml(s)}" ${selectedPendingSiteFilter === s ? 'selected' : ''}>${escapeHtml(SITE_DISPLAY_LABELS[s] || s)}</option>`).join('');
+      }
+
+      // Populasi dropdown periode sesuai filter site yang aktif
+      const filteredQueue = getFilteredPendingQueue();
       const pSel = document.getElementById('pendingIncidentPeriodSelect');
-      if (activeQueue.length > 0) {
+      if (filteredQueue.length > 0) {
         pSel.style.display = 'inline-block';
-        pSel.innerHTML = activeQueue.map(p => {
+        pSel.innerHTML = filteredQueue.map(p => {
           const tot = p.totalIncident ?? p.totalIncidentShaers ?? 0;
           const alloc = p.assignedCount ?? p.allocated ?? 0;
           return `<option value="${p.site}|${p.tahun}|${p.bulan}">${p.site} - ${MONTH_LABELS_ID[p.bulan] || p.bulan} ${p.tahun} (${tot} Kasus • Action ${alloc}/${tot})</option>`;
@@ -4285,11 +4603,32 @@
         pSel.innerHTML = '';
       }
 
-      const legacyBar = document.getElementById('legacyArchiveBar');
-      if (legacyGroup.totalCases > 0) {
-        legacyBar.classList.add('open');
-      } else {
-        legacyBar.classList.remove('open');
+      updatePendingOutstandingCounter();
+
+      const btnLegacy = document.getElementById('btnLegacyArchive');
+      if (btnLegacy) {
+        btnLegacy.style.display = legacyGroup.totalCases > 0 ? 'inline-block' : 'none';
+      }
+    }
+
+    function onPendingSiteFilterChange() {
+      const sFilter = document.getElementById('pendingIncidentSiteFilter');
+      selectedPendingSiteFilter = sFilter ? (sFilter.value || 'ALL') : 'ALL';
+      syncPendingQueueDropdown(null);
+
+      const filteredQueue = getFilteredPendingQueue();
+      if (filteredQueue.length > 0) {
+        const curSite = document.getElementById('inSite').value;
+        const curY = Number(document.getElementById('inTahun').value);
+        const curM = Number(document.getElementById('inBulan').value);
+        const matchInFiltered = filteredQueue.some(q => q.site === curSite && q.tahun === curY && q.bulan === curM);
+        if (!matchInFiltered) {
+          const first = filteredQueue[0];
+          document.getElementById('inSite').value = first.site;
+          document.getElementById('inTahun').value = first.tahun;
+          document.getElementById('inBulan').value = first.bulan;
+          recallSiteData(false);
+        }
       }
     }
 
@@ -4331,11 +4670,39 @@
         }
       }
 
+      const misfireBox = document.getElementById(`incMisfireHolesWrap_${idx}`);
+      if (misfireBox) {
+        if (newCat === 'Misfire') {
+          misfireBox.classList.add('open');
+          const holesInput = document.getElementById(`incMisfireHoles_${idx}`);
+          if (holesInput) holesInput.focus();
+        } else {
+          misfireBox.classList.remove('open');
+          currentActiveIncidentList[idx].misfireHoles = 0;
+          const holesInput = document.getElementById(`incMisfireHoles_${idx}`);
+          if (holesInput) holesInput.value = '';
+        }
+      }
+
       const triItems = currentActiveIncidentList
         .filter(it => ['Fatality', 'LWC', 'RWC', 'MTC'].includes(it.category) && it.ymd)
         .sort((a, b) => b.ymd.localeCompare(a.ymd));
       if (triItems.length > 0) {
         document.getElementById('inLastTriDate').value = triItems[0].ymd;
+      }
+
+      const boggedItems = currentActiveIncidentList
+        .filter(it => it.category === 'Bogged MPU' && it.ymd)
+        .sort((a, b) => b.ymd.localeCompare(a.ymd));
+      if (boggedItems.length > 0) {
+        document.getElementById('inLastBoggedDate').value = boggedItems[0].ymd;
+      }
+
+      const misfireItems = currentActiveIncidentList
+        .filter(it => it.category === 'Misfire' && it.ymd)
+        .sort((a, b) => b.ymd.localeCompare(a.ymd));
+      if (misfireItems.length > 0) {
+        document.getElementById('inLastMisfireDate').value = misfireItems[0].ymd;
       }
 
       onIncidentSplitChange();
@@ -4357,10 +4724,18 @@
       currentActiveIncidentList[idx].spillLiter = normalized !== '' ? (Number(normalized) || 0) : 0;
     }
 
+    function onPerIncMisfireHolesInput(idx, inputEl) {
+      if (!currentActiveIncidentList[idx]) return;
+      const digits = String(inputEl.value || '').replace(/[^\d]/g, '');
+      if (inputEl.value !== digits) inputEl.value = digits;
+      currentActiveIncidentList[idx].misfireHoles = digits !== '' ? Number(digits) : 0;
+    }
+
     function getCurrentSplitSummary() {
-      const counts = { Fatality: 0, LWC: 0, RWC: 0, MTC: 0, FAI: 0, PD: 0, Spill: 0 };
+      const counts = { Fatality: 0, LWC: 0, RWC: 0, MTC: 0, FAI: 0, PD: 0, Spill: 0, 'Bogged MPU': 0, Misfire: 0 };
       let totalPdLossRupiah = 0;
       let totalSpillLiter = 0;
+      let totalMisfireHoles = 0;
       let anyAssigned = false;
 
       currentActiveIncidentList.forEach(item => {
@@ -4373,6 +4748,9 @@
           if (item.category === 'Spill') {
             totalSpillLiter += Number(item.spillLiter || 0);
           }
+          if (item.category === 'Misfire') {
+            totalMisfireHoles += Number(item.misfireHoles || 0);
+          }
         }
       });
 
@@ -4384,12 +4762,24 @@
         counts.FAI = Number(lastRecalledRecord.fac || 0);
         counts.PD = Number(lastRecalledRecord.propertyDamage || 0);
         counts.Spill = Number(lastRecalledRecord.spillIncident || 0);
+        counts['Bogged MPU'] = Number(lastRecalledRecord.boggedMpu || 0);
+        counts.Misfire = Number(lastRecalledRecord.misfireCount || 0);
         totalPdLossRupiah = Number(lastRecalledRecord.propertyDamageLoss || 0);
         totalSpillLiter = Number(lastRecalledRecord.spillLiter || 0);
+        totalMisfireHoles = Number(lastRecalledRecord.misfireHoles || 0);
       }
 
-      const allocated = counts.Fatality + counts.LWC + counts.RWC + counts.MTC + counts.FAI + counts.PD + counts.Spill;
-      return { counts, allocated, totalPdLossRupiah, totalSpillLiter: Number(totalSpillLiter.toFixed(2)), anyAssigned };
+      const allocated =
+        counts.Fatality + counts.LWC + counts.RWC + counts.MTC + counts.FAI +
+        counts.PD + counts.Spill + counts['Bogged MPU'] + counts.Misfire;
+      return {
+        counts,
+        allocated,
+        totalPdLossRupiah,
+        totalSpillLiter: Number(totalSpillLiter.toFixed(2)),
+        totalMisfireHoles,
+        anyAssigned
+      };
     }
 
     function updateIncidentSplitUI(totalIncFromShaers, siteCode, year, month, serverDetailList) {
@@ -4408,7 +4798,9 @@
           ['MTC', Number(lastRecalledRecord.mtc || 0)],
           ['FAI', Number(lastRecalledRecord.fac || 0)],
           ['PD', Number(lastRecalledRecord.propertyDamage || 0)],
-          ['Spill', Number(lastRecalledRecord.spillIncident || 0)]
+          ['Spill', Number(lastRecalledRecord.spillIncident || 0)],
+          ['Bogged MPU', Number(lastRecalledRecord.boggedMpu || 0)],
+          ['Misfire', Number(lastRecalledRecord.misfireCount || 0)]
         ];
         const sumCats = cats.reduce((s, c) => s + c[1], 0);
         if (sumCats === 1) {
@@ -4421,7 +4813,8 @@
         return Object.assign({}, item, {
           category: resolvedCat || '',
           pdCost: item.pdCost ? Number(item.pdCost) : 0,
-          spillLiter: item.spillLiter ? Number(item.spillLiter) : 0
+          spillLiter: item.spillLiter ? Number(item.spillLiter) : 0,
+          misfireHoles: item.misfireHoles ? Number(item.misfireHoles) : 0
         });
       });
 
@@ -4437,7 +4830,7 @@
       }
 
       panel.classList.add('open');
-      document.getElementById('splitTargetIncidentCount').innerText = target;
+      updatePendingOutstandingCounter();
 
       const pSel = document.getElementById('pendingIncidentPeriodSelect');
       const curOptionVal = `${siteCode}|${year}|${month}`;
@@ -4460,14 +4853,18 @@
           { val: 'MTC', label: 'MTC (Medical Treatment)' },
           { val: 'FAI', label: 'FAI (First Aid Injury)' },
           { val: 'PD', label: 'PD (Property Damage)' },
-          { val: 'Spill', label: 'Spill Incident' }
+          { val: 'Spill', label: 'Spill Incident' },
+          { val: 'Bogged MPU', label: 'Bogged MPU' },
+          { val: 'Misfire', label: 'Misfire' }
         ];
 
         refContainer.innerHTML = currentActiveIncidentList.map((item, idx) => {
           const isPd = item.category === 'PD';
           const isSpill = item.category === 'Spill';
+          const isMisfire = item.category === 'Misfire';
           const formattedCost = item.pdCost > 0 ? formatRupiahDots(item.pdCost) : '';
           const formattedLiter = item.spillLiter > 0 ? String(item.spillLiter) : '';
+          const formattedHoles = item.misfireHoles > 0 ? String(item.misfireHoles) : '';
           return `
             <div class="inc-ref-item">
               <div style="flex:1;min-width:260px;">
@@ -4484,6 +4881,10 @@
                 <div id="incSpillLiterWrap_${idx}" class="pd-cost-box ${isSpill ? 'open' : ''}">
                   <label for="incSpillLiter_${idx}">Jumlah Tumpahan (Liter)</label>
                   <input type="text" inputmode="decimal" id="incSpillLiter_${idx}" class="pd-cost-input" value="${formattedLiter}" placeholder="Contoh: 250 atau 1250" oninput="onPerIncSpillLiterInput(${idx}, this)">
+                </div>
+                <div id="incMisfireHolesWrap_${idx}" class="pd-cost-box ${isMisfire ? 'open' : ''}">
+                  <label for="incMisfireHoles_${idx}">Jumlah Lubang Misfire</label>
+                  <input type="text" inputmode="numeric" id="incMisfireHoles_${idx}" class="pd-cost-input" value="${formattedHoles}" placeholder="Contoh: 1 atau 3" oninput="onPerIncMisfireHolesInput(${idx}, this)">
                 </div>
               </div>
             </div>
@@ -4517,8 +4918,8 @@
 
     function onIncidentSplitChange() {
       const { counts, allocated } = getCurrentSplitSummary();
-      const bogged = Number(document.getElementById('inBoggedCount').value || 0);
-      const misfire = Number(document.getElementById('inMisfireCount').value || 0);
+      const bogged = Number(counts['Bogged MPU'] || 0);
+      const misfire = Number(counts.Misfire || 0);
 
       const badge = document.getElementById('splitValidationBadge');
 
@@ -4643,7 +5044,6 @@
             inCrude: r.crudeMorb, inMorbF: r.morbFreq,
             inAbsS: r.absSeverity, inSpellS: r.spellSeverity,
             inPak: r.pakRate, inWork: r.workability,
-            inBoggedCount: r.boggedMpu, inMisfireCount: r.misfireCount,
             inLastTriDate: r.lastTriDate, inLastBoggedDate: r.lastBoggedDate, inLastMisfireDate: r.lastMisfireDate
           };
           Object.entries(map).forEach(([elId, val]) => {
@@ -5042,6 +5442,7 @@
             tahun: y,
             bulan: m,
             manHours: undefined,
+            headcount: undefined,
             take5Actual: undefined,
             saoActual: undefined,
             hazardActual: undefined,
@@ -5094,9 +5495,15 @@
           const iSite = findColIdx(headers, ['site', 'location'], ['site', 'location']);
           const iYm = findColIdx(headers, ['time period', 'year/month', 'year month', 'period', 'month'], ['time period', 'year/month', 'year month', 'period', 'month']);
           const iDateFallback = findColIdx(headers, ['date entered', 'entered date', 'date'], ['date']);
-          const iEmp = headers.findIndex(h => h.includes('employee') && h.includes('hours'));
-          const iCon = headers.findIndex(h => h.includes('contractor') && h.includes('hours'));
+          // Kolom Jam Kerja (Hours) — kecualikan 'temporary' agar tidak salah cocok dengan Temporary Employee Hours
+          const iEmp = headers.findIndex(h => h.includes('employee') && h.includes('hours') && !h.includes('temporary'));
+          const iCon = headers.findIndex(h => h.includes('contractor') && h.includes('hours') && !h.includes('temporary'));
           const iTemp = headers.findIndex(h => h.includes('temporary') && h.includes('hours'));
+
+          // Kolom Jumlah Pekerja (Headcount) — pastikan bukan kolom Hours
+          const iEmpCount = headers.findIndex(h => (h.includes('no of employee') || h.includes('number of employee') || h === 'employees') && !h.includes('hour') && !h.includes('temporary'));
+          const iConCount = headers.findIndex(h => (h.includes('no of contractor') || h.includes('number of contractor') || h === 'contractors') && !h.includes('hour') && !h.includes('temporary'));
+          const iTempCount = headers.findIndex(h => h.includes('temporary') && h.includes('employee') && !h.includes('hour'));
 
           let parsedCount = 0;
           for (let r = dataStartRow; r < rows.length; r++) {
@@ -5113,6 +5520,13 @@
             const conVal = iCon >= 0 ? parseNumberCell(row[iCon]) : 0;
             const tempVal = iTemp >= 0 ? parseNumberCell(row[iTemp]) : 0;
             slot.manHours = (slot.manHours || 0) + empVal + conVal + tempVal;
+
+            if (iEmpCount >= 0 || iConCount >= 0 || iTempCount >= 0) {
+              const empCnt = iEmpCount >= 0 ? parseNumberCell(row[iEmpCount]) : 0;
+              const conCnt = iConCount >= 0 ? parseNumberCell(row[iConCount]) : 0;
+              const tempCnt = iTempCount >= 0 ? parseNumberCell(row[iTempCount]) : 0;
+              slot.headcount = (slot.headcount || 0) + empCnt + conCnt + tempCnt;
+            }
             parsedCount++;
           }
           loadedFiles.push(`${file.name} (Man-Hours: ${parsedCount} baris, header baris ${headerInfo.headerRowIdx + 1})`);
@@ -5535,6 +5949,7 @@
             <td class="num">${fmtNumOrDash(r.openShaers)}</td>
             <td class="num">${fmtNumOrDash(r.take5Actual)}</td>
             <td class="num">${fmtNumOrDash(r.saoActual)}</td>
+            <td class="num">${fmtNumOrDash(r.headcount)}</td>
             <td class="num">${fmtNumOrDash(r.manHours)}</td>
           </tr>
         `;
@@ -5628,7 +6043,7 @@
       const tahun = Number(document.getElementById('inTahun').value);
       const bulan = Number(document.getElementById('inBulan').value);
 
-      const { counts, allocated, totalPdLossRupiah, totalSpillLiter } = getCurrentSplitSummary();
+      const { counts, allocated, totalPdLossRupiah, totalSpillLiter, totalMisfireHoles } = getCurrentSplitSummary();
 
       if (activeTargetIncidentTotal > 0 && allocated !== activeTargetIncidentTotal) {
         toast.style.color = '#DC2626';
@@ -5636,8 +6051,8 @@
         return;
       }
 
-      const boggedCount = Number(document.getElementById('inBoggedCount').value || 0);
-      const misfireCount = Number(document.getElementById('inMisfireCount').value || 0);
+      const boggedCount = Number(counts['Bogged MPU'] || 0);
+      const misfireCount = Number(counts.Misfire || 0);
       const hasTri = (counts.Fatality + counts.LWC + counts.RWC + counts.MTC) > 0;
 
       const lastTriDate = document.getElementById('inLastTriDate').value;
@@ -5702,8 +6117,9 @@
         propertyDamage: counts.PD,
         propertyDamageLoss: totalPdLossRupiah,
         incidentDetails: currentActiveIncidentList,
-        boggedMpu: val('inBoggedCount'),
-        misfireCount: val('inMisfireCount'),
+        boggedMpu: boggedCount,
+        misfireCount: misfireCount,
+        misfireHoles: totalMisfireHoles,
         lastTriDate: lastTriDate,
         lastBoggedDate: lastBoggedDate,
         lastMisfireDate: lastMisfireDate,
